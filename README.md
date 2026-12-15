@@ -1,1 +1,56 @@
-# staff-portal-nswrp
+# New South Wales Staff Portal — preview
+
+This is a browser-only prototype of the staff portal.
+
+## Open it
+Open `index.html` in a modern browser.
+
+## Included in this preview
+- First-account administrator setup
+- Demo staff accounts and role labels
+- Area creation/removal and per-account area access
+- Page creation/editing with Markdown-style formatting
+- Portal name and accent-colour settings
+- Staff directory and area selector
+
+## Important security limitation
+This preview stores all data in the browser's local storage. It is not secure authentication, does not synchronize between users or devices, and does not enforce permissions on a server. Do not use it for real staff-sensitive information or real account passwords.
+
+To publish a production portal with genuine multi-user accounts and protected areas, it needs a hosted backend (authentication, database, and server-side access rules) plus a hosting provider and domain configuration.
+
+
+## Enhanced preview updates
+- Refreshed responsive dashboard styling with a darker, polished NSW-inspired theme.
+- Added hover, press, focus, page-entry and modal transitions, plus softer interface click sounds.
+- Added Settings controls to mute interface sounds and enable reduced motion.
+- Fixed first administrator account creation so its password is retained for later demo sign-in.
+
+The sound is generated locally by the browser and does not require audio files. It only plays after a user interaction. The security limitations above still apply.
+
+
+## Directory and login update
+- Staff Directory now supports adding, editing, and removing staff member display names, Roblox usernames, and ranks.
+- Sign-in includes remember-email and keep-me-signed-in options. Passwords are not stored by the remember-email option.
+- This remains a browser-only prototype. Do not use real or confidential staff credentials; production authentication needs a secure backend.
+
+
+Account registration: After the first administrator is created, users can choose Sign in or Create an account. Self-registered accounts receive Viewer access to General Staff by default; an administrator can change roles and area permissions in Settings. This is a local browser prototype only, not secure production authentication.
+
+
+Account approval: The first account created in an empty portal is the administrator (Admin) and is approved immediately. Every later self-registration is saved as Pending and cannot sign in until an administrator approves it in Settings > Registered accounts. Approved new accounts receive Viewer access by default. This is still a browser-local prototype; approval and account data are not secure across devices and can be modified by someone with access to the browser storage. Use a server-side authentication/database system before production.
+
+
+Fix note: Corrected email-format validation in the self-registration form so standard email addresses are accepted.
+
+
+## Department roles and page controls
+- Departments can each be configured with a required role in Settings.
+- Accounts can hold multiple roles; users only see departments for which they have the configured role and department access.
+- Editors and administrators can edit, delete, and reorder pages.
+- These are browser-preview controls only; use server-side authentication and authorization before publishing confidential information.
+
+
+## Added interface options
+- Saved light/dark display mode in Settings.
+- Administrator-only User creation requests panel in Settings.
+- Administrators can right-click visible text to edit it; edits are saved in this browser.
