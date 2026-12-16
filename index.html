@@ -293,7 +293,6 @@ async function loadSharedPortal(){
 }
 function save(){if(!sb||!state.current||!remoteBootComplete||(!isAdmin()&&role()!=='Editor'))return;const payload=sharedPayload();remoteSaveChain=remoteSaveChain.then(async()=>{const {error}=await sb.from('portal_state').update({data:payload}).eq('id',true);if(error){console.error('Shared portal save failed:',error);toast('Could not save shared changes. Check your connection.')}}).catch(e=>console.error('Shared portal save failed:',e))}
 async function updateProfile(id,changes){if(!isAdmin())throw new Error('Administrator access required.');const {error}=await sb.from('profiles').update(changes).eq('id',id);if(error)throw error;await refreshProfiles()}
-let authMode='login';
 function setAuthMode(mode){authMode=mode==='create'?'create':'login';renderAuth()}
 function renderAuth(){
  const remembered=localStorage.getItem('nsw_staff_portal_remember_email')||'';
