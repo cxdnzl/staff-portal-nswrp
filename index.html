@@ -293,8 +293,11 @@ async function loadSharedPortal(){
 }
 function save(){if(!sb||!state.current||!remoteBootComplete||(!isAdmin()&&role()!=='Editor'))return;const payload=sharedPayload();remoteSaveChain=remoteSaveChain.then(async()=>{const {error}=await sb.from('portal_state').update({data:payload}).eq('id',true);if(error){console.error('Shared portal save failed:',error);toast('Could not save shared changes. Check your connection.')}}).catch(e=>console.error('Shared portal save failed:',e))}
 async function updateProfile(id,changes){if(!isAdmin())throw new Error('Administrator access required.');const {error}=await sb.from('profiles').update(changes).eq('id',id);if(error)throw error;await refreshProfiles()}
+let authMode='login';
+function setAuthMode(mode){authMode=mode==='create'?'create':'login';renderAuth()}
 function renderAuth(){
  const remembered=localStorage.getItem('nsw_staff_portal_remember_email')||'';
+ const creating=authMode==='create';
  document.getElementById('app').innerHTML=`
   <div class="auth">
    <div class="authbox">
@@ -302,19 +305,18 @@ function renderAuth(){
      <div class="crest">NSW</div>
      <div><b>${esc(state.portalName||defaultState.portalName)}</b><small class="muted">STAFF ACCESS PORTAL</small></div>
     </div>
-    <h2>Welcome back</h2>
-    <p class="muted small">Sign in to access the shared NSW Roleplay staff portal.</p>
+    <h2>${creating?'Request an account':'Welcome back'}</h2>
+    <p class="muted small">${creating?'Create your staff login. Your account will remain pending until an administrator approves it.':'Sign in to access the shared NSW Roleplay staff portal.'}</p>
     ${state.loginNoticeEnabled&&state.loginNoticeText?`<div class="notice">${esc(state.loginNoticeText)}</div>`:''}
     <label for="email">Email address</label>
     <input id="email" type="email" autocomplete="username" placeholder="name@example.com" value="${esc(remembered)}">
     <label for="password">Password</label>
-    <input id="password" type="password" autocomplete="current-password" placeholder="Enter password" onkeydown="if(event.key==='Enter')login()">
-    <div class="rememberrow">
-     <input id="rememberEmail" type="checkbox" ${remembered?'checked':''}>
-     <label for="rememberEmail" style="margin:0">Remember my email on this device</label>
-    </div>
-    <button style="width:100%;margin-top:18px" onclick="login()">Sign in <span aria-hidden="true">→</span></button>
-    <p class="small muted" style="margin-top:13px;text-align:center">Staff accounts are created and managed by the portal administrator.</p>
+    <input id="password" type="password" autocomplete="${creating?'new-password':'current-password'}" placeholder="${creating?'Create a password (at least 8 characters)':'Enter password'}" onkeydown="if(event.key==='Enter')${creating?'registerAccount()':'login()'}">
+    ${creating?`<label for="confirmPassword">Confirm password</label><input id="confirmPassword" type="password" autocomplete="new-password" placeholder="Re-enter your password" onkeydown="if(event.key==='Enter')registerAccount()">`:''}
+    ${!creating?`<div class="rememberrow"><input id="rememberEmail" type="checkbox" ${remembered?'checked':''}><label for="rememberEmail" style="margin:0">Remember my email on this device</label></div>`:''}
+    <button style="width:100%;margin-top:18px" onclick="${creating?'registerAccount()':'login()'}">${creating?'Submit account request':'Sign in'} <span aria-hidden="true">→</span></button>
+    <div class="auth-switch" style="text-align:center;margin-top:16px"><span class="muted small">${creating?'Already have an account?':'New to the portal?'}</span> <button class="auth-link" onclick="setAuthMode('${creating?'login':'create'}')">${creating?'Sign in':'Create an account'}</button></div>
+    <p class="small muted" style="margin-top:13px;text-align:center">${creating?'Registration requires administrator approval before portal access.':'New staff can request an account; access is granted after administrator approval.'}</p>
    </div>
   </div>`;
 }
@@ -332,7 +334,26 @@ async function finishSupabaseLogin(user){
  }catch(e){console.error(e);await sb.auth.signOut();state.current=null;alert('The shared portal could not load. Check the Supabase portal_state table and its read policy.');renderAuth()}
 }
 async function login(){const email=document.getElementById('email')?.value.trim().toLowerCase()||'',password=document.getElementById('password')?.value||'';if(!email||!password)return alert('Enter your email and password.');rememberLogin(email);const {data,error}=await sb.auth.signInWithPassword({email,password});if(error)return alert(error.message);await finishSupabaseLogin(data.user)}
-async function registerAccount(){alert('Account registration is currently closed. Contact the portal administrator to have an account created.')}
+async function registerAccount(){
+ const email=document.getElementById('email')?.value.trim().toLowerCase()||'';
+ const password=document.getElementById('password')?.value||'';
+ const confirm=document.getElementById('confirmPassword')?.value||'';
+ if(!email||!email.includes('@'))return alert('Enter a valid email address.');
+ if(password.length<8)return alert('Choose a password with at least 8 characters.');
+ if(password!==confirm)return alert('The passwords do not match.');
+ const button=document.querySelector('.authbox button[onclick="registerAccount()"]');
+ if(button){button.disabled=true;button.textContent='Submitting…'}
+ try{
+  const {data,error}=await sb.auth.signUp({email,password,options:{data:{requested_role:'Viewer'}}});
+  if(error)throw error;
+  if(data.user&&data.session){
+   await sb.auth.signOut();
+   document.getElementById('app').innerHTML='<div class="auth"><div class="authbox"><div class="brand"><div class="crest">NSW</div><div><b>'+esc(defaultState.portalName)+'</b><small class="muted">STAFF ACCESS PORTAL</small></div></div><div class="notice"><b>Account request submitted</b><br>Your account has been created and is waiting for administrator approval. You can sign in once it has been approved.</div><button style="width:100%" onclick="setAuthMode(\'login\')">Back to sign in</button></div></div>';
+  }else{
+   document.getElementById('app').innerHTML='<div class="auth"><div class="authbox"><div class="brand"><div class="crest">NSW</div><div><b>'+esc(defaultState.portalName)+'</b><small class="muted">STAFF ACCESS PORTAL</small></div></div><div class="notice"><b>Check your email</b><br>If email confirmation is enabled, follow the confirmation link. Your account will remain pending until an administrator approves it.</div><button style="width:100%" onclick="setAuthMode(\'login\')">Back to sign in</button></div></div>';
+  }
+ }catch(e){alert('Could not submit account request: '+(e.message||'Please try again.'));if(button){button.disabled=false;button.textContent='Submit account request'}}
+}
 function createFirst(){return registerAccount()}
 async function logout(){remoteBootComplete=false;state.current=null;state.accounts=[];if(sharedChannel){sb.removeChannel(sharedChannel);sharedChannel=null}await sb.auth.signOut();renderAuth()}
 function setSignedIn(id){state.current=id;render()}
