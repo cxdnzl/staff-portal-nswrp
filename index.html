@@ -321,7 +321,7 @@ function renderAuth(){
 }
 async function finishSupabaseLogin(user){
  const {data:p,error}=await sb.from('profiles').select('id,email,role,roles,areas,status,created_at').eq('id',user.id).single();
- if(error||!p){await sb.auth.signOut();alert('Your account profile could not be found. Please contact the portal administrator.');renderAuth();return}
+ if(error||!p){console.error('Profile lookup failed:',{code:error?.code,message:error?.message,details:error?.details,hint:error?.hint,userId:user.id});await sb.auth.signOut();alert('Profile lookup failed: '+(error?.message||'No profile row was returned')+(error?.code?' (Code: '+error.code+')':'' )+'\\nPlease send this message to the portal developer.');renderAuth();return}
  if(p.status==='Pending'){await sb.auth.signOut();document.getElementById('app').innerHTML='<div class="auth"><div class="authbox"><div class="brand"><div class="crest">NSW</div><div><b>'+esc(defaultState.portalName)+'</b><small class="muted">STAFF ACCESS PORTAL</small></div></div><div class="notice"><b>Approval pending</b><br>Your account request has been received. An administrator must approve it before you can enter the portal.</div><button style="width:100%" onclick="setAuthMode(\'login\')">Back to sign in</button></div></div>';return}
  if(p.status==='Rejected'){await sb.auth.signOut();alert('This account was not approved. Please contact an administrator.');renderAuth();return}
  state.current=user.id;state.accounts=[localAccountFromProfile(p)];
