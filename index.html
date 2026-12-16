@@ -167,7 +167,17 @@ function adminExtraSettingsView(){
  ['showWelcomePanel','Show welcome heading','Display the welcome heading on Overview.'],
  ['allowCustomWorkspacePages','Allow custom workspace pages','Allow admins to add custom sidebar pages.'],
  ['enableAuditLog','Record activity log','Keep a local log of important portal actions.'],
- ['allowStaffDirectory','Enable staff directory','Make the Staff Directory available to staff.']
+ ['allowStaffDirectory','Enable staff directory','Make the Staff Directory available to staff.'],
+ ['showAccountCreationDates','Show account creation dates','Display when each staff account was created.'],
+ ['showAccountIds','Show account reference IDs','Display a short account reference for support and troubleshooting.'],
+ ['showAccountStatusBadges','Show account status badges','Display account status labels in the account list.'],
+ ['showStaffCount','Show total staff count','Display the total number of registered staff accounts.'],
+ ['showPendingRequestCount','Show pending request count','Display the number of applications awaiting review.'],
+ ['showDepartmentDescriptions','Show department descriptions','Display department descriptions above workspace pages.'],
+ ['allowStaffDirectoryExport','Allow staff list export','Allow an Admin-only staff directory CSV export.'],
+ ['showAccountRoleSummary','Show account role summary','Display assigned roles in each registered account card.'],
+ ['showAccountDepartmentSummary','Show department access summary','Display department access controls in each registered account card.'],
+ ['showRegistrationStatus','Show registration status','Display whether new account requests are enabled.']
  ];
  let html='<div id="nav-extra" class="card" style="margin-top:15px"><h3>Additional administrator settings</h3><p class="small muted">Portal-wide controls. Only administrators can change these settings.</p>';
  rows.forEach(([key,title,desc])=>{const checked=['maintenanceMode','loginNoticeEnabled','enableAuditLog'].includes(key)?!!state[key]:state[key]!==false;html+='<div class="settingline"><div><b>'+title+'</b><div class="small muted">'+desc+'</div></div><input class="switch" type="checkbox" '+(checked?'checked':'')+' onchange="setAdminSetting(\''+key+'\',this.checked)"></div>'});
