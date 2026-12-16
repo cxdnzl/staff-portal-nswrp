@@ -295,8 +295,28 @@ function save(){if(!sb||!state.current||!remoteBootComplete||(!isAdmin()&&role()
 async function updateProfile(id,changes){if(!isAdmin())throw new Error('Administrator access required.');const {error}=await sb.from('profiles').update(changes).eq('id',id);if(error)throw error;await refreshProfiles()}
 function renderAuth(){
  const remembered=localStorage.getItem('nsw_staff_portal_remember_email')||'';
- const m='<div class="auth"><div class="authbox"><div class="brand"><div class="crest">NSW</div><div><b>'+esc(state.portalName||defaultState.portalName)+'</b><small class="muted">STAFF ACCESS PORTAL</small></div></div><h2>Welcome back</h2><p class="muted small">Sign in to access the shared NSW Roleplay staff portal.</p><label>Email address</label><input id="email" type="email" autocomplete="username" placeholder="name@example.com" value="'+esc(remembered)+'"><label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Enter password" onkeydown="if(event.key===\\'Enter\\')login()"><div class="rememberrow"><input id="rememberEmail" type="checkbox" '+(remembered?'checked':'')+'><label for="rememberEmail" style="margin:0">Remember my email on this device</label></div><button style="width:100%;margin-top:18px" onclick="login()">Sign in <span aria-hidden="true">→</span></button><p class="small muted" style="margin-top:13px;text-align:center">Staff accounts are created and managed by the portal administrator.</p></div></div>';
- document.getElementById('app').innerHTML=m;
+ document.getElementById('app').innerHTML=`
+  <div class="auth">
+   <div class="authbox">
+    <div class="brand">
+     <div class="crest">NSW</div>
+     <div><b>${esc(state.portalName||defaultState.portalName)}</b><small class="muted">STAFF ACCESS PORTAL</small></div>
+    </div>
+    <h2>Welcome back</h2>
+    <p class="muted small">Sign in to access the shared NSW Roleplay staff portal.</p>
+    ${state.loginNoticeEnabled&&state.loginNoticeText?`<div class="notice">${esc(state.loginNoticeText)}</div>`:''}
+    <label for="email">Email address</label>
+    <input id="email" type="email" autocomplete="username" placeholder="name@example.com" value="${esc(remembered)}">
+    <label for="password">Password</label>
+    <input id="password" type="password" autocomplete="current-password" placeholder="Enter password" onkeydown="if(event.key==='Enter')login()">
+    <div class="rememberrow">
+     <input id="rememberEmail" type="checkbox" ${remembered?'checked':''}>
+     <label for="rememberEmail" style="margin:0">Remember my email on this device</label>
+    </div>
+    <button style="width:100%;margin-top:18px" onclick="login()">Sign in <span aria-hidden="true">→</span></button>
+    <p class="small muted" style="margin-top:13px;text-align:center">Staff accounts are created and managed by the portal administrator.</p>
+   </div>
+  </div>`;
 }
 async function finishSupabaseLogin(user){
  const {data:p,error}=await sb.from('profiles').select('id,email,role,roles,areas,status,created_at').eq('id',user.id).single();
