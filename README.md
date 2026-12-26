@@ -3615,3 +3615,16 @@ together — there is nothing to push batch by batch.
   sidebar, mobile drawer, top bar, sign-in screen and browser tab
   (favicon), saves for everyone, and can be removed to return to the
   crest letters.
+- **Right-click add menu:** Right-click anywhere in the portal (or
+  long-press on touch) to open **＋ Add things** — quick options to add a
+  page, announcement/message, staff member, staff action, event, training
+  module, link/document, FAQ, poll, exam (Admin only), top-bar page,
+  sidebar page/heading, request, roster shift and award/spotlight, plus
+  Search anything, Portal Guide, Overview, My Settings, Settings (Admin
+  only), Refresh data and Copy page link. The menu is context-aware:
+  right-clicking text (Admin) offers Edit this text, a content page offers
+  edit/duplicate/pin/add heading/callout, a staff member offers profile/
+  edit/add action, and the sidebar offers add page/heading and rename
+  heading. Staff only see options their role allows. Admins can turn it
+  off in Settings > Portal Controls; each person can turn it off in
+  My Settings. Shift + right-click opens the normal browser menu.

@@ -788,6 +788,18 @@ body.reduced-motion .bz-card:hover{transform:none}
 .ss-item{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;background:transparent!important;color:var(--text)!important;box-shadow:none!important;border:1px solid transparent!important;padding:9px 10px!important;font-weight:600}
 .ss-item:hover,.ss-item.active{background:color-mix(in srgb,var(--accent) 14%,transparent)!important;border-color:var(--line)!important;transform:none!important}
 .user-avatar{width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid #5865F2;flex:0 0 38px}
+
+/* Right-click add menu */
+.rc-menu{position:fixed;z-index:1200;width:264px;max-height:min(78vh,620px);overflow-y:auto;background:color-mix(in srgb,var(--panel) 94%,transparent);backdrop-filter:blur(14px);border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:calc(var(--radius)*.9);box-shadow:0 24px 70px #000b,0 0 0 1px #ffffff10 inset;padding:7px;animation:rcIn calc(.22s*var(--anim)) cubic-bezier(.34,1.4,.64,1) both;transform-origin:top left}
+@keyframes rcIn{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+.rc-head{padding:8px 10px 6px;font:800 11px Manrope;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.rc-sep{height:1px;background:var(--line);margin:6px 4px}
+.rc-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:1px solid transparent;box-shadow:none;color:var(--text);padding:9px 10px;border-radius:10px;font-weight:650;font-size:13.5px;transition:background .14s,transform .14s,border-color .14s}
+.rc-item:hover,.rc-item.rc-active{background:color-mix(in srgb,var(--accent) 16%,var(--panel2));border-color:color-mix(in srgb,var(--accent) 45%,transparent);transform:translateX(2px);filter:none;box-shadow:none}
+.rc-item .rc-ico{width:22px;text-align:center;flex:0 0 22px}
+.rc-item .rc-hint{margin-left:auto;color:var(--muted);font-size:11px;font-weight:600}
+.rc-foot{padding:7px 10px 5px;color:var(--muted);font-size:11px;line-height:1.45;border-top:1px solid var(--line);margin-top:6px}
+body[data-reduced="1"] .rc-menu{animation:none}
 </style>
 </head>
 <body>
@@ -809,7 +821,7 @@ const defaultState={version:2,accounts:[],staffMembers:[],staffActions:[],activi
   {id:'information',label:'Information',icon:'ℹ',heading:'Information',body:'# Information\nWelcome to the **New South Wales Roleplay** staff portal.\n\n> [!] Check announcements regularly for updates.\n\n- Be respectful to all staff and players\n- Follow the chain of command\n- Ask a team leader if you are unsure',enabled:true,visibleRoles:[]},
   {id:'discord-bots',label:'Discord bots',icon:'🤖',heading:'Discord bots',body:'# Discord bots\nInformation about our Discord bots will be posted here.\n\n- Bot commands\n- Bot status\n- How to request a new bot',enabled:true,visibleRoles:[]}],
  messages:[{id:'welcome-msg',title:'Welcome to the new portal',body:'The staff portal has been rebuilt. Check the Information and Discord bots pages in the top bar.',colour:'#e0b52d',pinned:true,visibleRoles:[],at:Date.now()}],
- allowRegistration:true,requireAccountApproval:true,defaultUserRole:'Viewer',showDiscordSignIn:true,discordButtonLabel:'Continue with Discord',showLinkDiscord:true,showSidebarSearch:true,sidebarSearchPlaceholder:'Search anything…',
+ allowRegistration:true,requireAccountApproval:true,defaultUserRole:'Viewer',showDiscordSignIn:true,discordButtonLabel:'Continue with Discord',showLinkDiscord:true,showSidebarSearch:true,sidebarSearchPlaceholder:'Search anything…',showRightClickMenu:true,rightClickLongPress:true,
  announcementEnabled:false,announcementMessage:'',announcementColour:'#e0b52d',announcementDismissible:true,announcementVisibleRoles:[],
  confirmPageDelete:true,showStaffDirectory:true,
  pages:[
@@ -1366,7 +1378,7 @@ function settingsControls(){return '<div class="card" style="margin-bottom:16px"
  '<label>Login notice message</label><textarea rows="2" id="loginNoticeText" maxlength="500">'+esc(state.loginNoticeText||'')+'</textarea><div class="actions"><button onclick="saveLoginNotice()">Save login notice</button></div>'+
  textRow('loginHeading','Login heading','Big heading on the sign-in screen.',state.loginHeading)+
  textRow('loginSubtext','Login subtext','Text under the login heading.',state.loginSubtext)+
- textRow('registrationHelpText','Registration help text','Help text shown for new staff.',state.registrationHelpText)+switchRow('showDiscordSignIn','Show Continue with Discord button','Show the Discord sign-in button on the sign-in screen. Discord must also be enabled in Supabase Auth providers.')+switchRow('showLinkDiscord','Show Link Discord account button','Show Link Discord account in My Settings and the sidebar so signed-in staff can link Discord to their portal account. Supabase Discord provider and Allow manual linking must also be enabled.')+textRow('discordButtonLabel','Discord button label','Text on the Discord sign-in button.',state.discordButtonLabel||'Continue with Discord')+switchRow('showSidebarSearch','Show sidebar search','Search box at the top of the left sidebar so staff can find anything.')+textRow('sidebarSearchPlaceholder','Sidebar search placeholder','Hint text inside the sidebar search box.',state.sidebarSearchPlaceholder||'Search anything…')+'</div>'}
+ textRow('registrationHelpText','Registration help text','Help text shown for new staff.',state.registrationHelpText)+switchRow('showDiscordSignIn','Show Continue with Discord button','Show the Discord sign-in button on the sign-in screen. Discord must also be enabled in Supabase Auth providers.')+switchRow('showLinkDiscord','Show Link Discord account button','Show Link Discord account in My Settings and the sidebar so signed-in staff can link Discord to their portal account. Supabase Discord provider and Allow manual linking must also be enabled.')+textRow('discordButtonLabel','Discord button label','Text on the Discord sign-in button.',state.discordButtonLabel||'Continue with Discord')+switchRow('showSidebarSearch','Show sidebar search','Search box at the top of the left sidebar so staff can find anything.')+textRow('sidebarSearchPlaceholder','Sidebar search placeholder','Hint text inside the sidebar search box.',state.sidebarSearchPlaceholder||'Search anything…')+switchRow('showRightClickMenu','Right-click add menu','Right-click anywhere in the portal for quick add options. Staff only see options their role allows.')+switchRow('rightClickLongPress','Long-press add menu (touch)','Long-press on touch screens opens the same right-click add menu.')+'</div>'}
 function saveLoginNotice(){if(!isAdmin())return;state.loginNoticeText=document.getElementById('loginNoticeText').value.trim().slice(0,500);save();render();toast('Login notice saved.')}
 function settingsMessages(){return '<div class="card" style="margin-bottom:16px"><h3>Announcement banner</h3>'+
  switchRow('announcementEnabled','Show announcement banner','Display a message across the top of the workspace.',false)+
@@ -1473,13 +1485,14 @@ function mySettingsInner(){const p=me()?.preferences||{};
  line('Show my checklist on Overview','Your personal to-do checklist.',sw('showChecklist',!!p.showChecklist))+
  line('Show my email in the sidebar','Hide your email address from the sidebar if preferred.',sw('showEmail',p.showEmail!==false))+
  line('Show sidebar search','Search box at the top of the sidebar. Hide it for you only.',sw('showSidebarSearch',p.showSidebarSearch!==false))+
+ line('Right-click add menu','Right-click anywhere for quick add options. Turn off for you only.',sw('rightClickMenu',p.rightClickMenu!==false))+
  '</div>'}
 function setUserPreference(key,value){if(!me())return;me().preferences=me().preferences||{};me().preferences[key]=value;save({shared:false});render()}
 function setPreference(key,value){setUserPreference(key,value)}
 function saveDisplayName(){if(!me())return;me().displayName=document.getElementById('myDisplayName').value.trim().slice(0,50);save({shared:false});render();toast('Display name saved.')}
 function applyContentEdits(){const edits=state.contentEdits||{};if(!Object.keys(edits).length)return;
  document.querySelectorAll('#app h1,#app h2,#app h3,#app p,#app b,#app span').forEach(el=>{if(el.children.length===0&&edits[el.textContent])el.textContent=edits[el.textContent]})}
-document.addEventListener('contextmenu',e=>{if(!isAdmin()||!state.current)return;const el=e.target.closest('h1,h2,h3,p,b,span');if(!el||el.children.length||!el.textContent.trim()||el.closest('button,input,textarea,select'))return;
+document.addEventListener('contextmenu',e=>{if(typeof rcMenuEnabled==='function'&&rcMenuEnabled())return;if(!isAdmin()||!state.current)return;const el=e.target.closest('h1,h2,h3,p,b,span');if(!el||el.children.length||!el.textContent.trim()||el.closest('button,input,textarea,select'))return;
  e.preventDefault();const old=el.textContent;promptAction('Edit text (admin)',old,v=>{if(v.trim()&&v!==old){state.contentEdits=state.contentEdits||{};state.contentEdits[old]=v.trim();save();render();toast('Text updated for everyone.')}})});
 
 
@@ -24941,6 +24954,100 @@ render=function(){_renderLinkDiscord();
 const _finishSupabaseLoginLinkDiscord=finishSupabaseLogin;
 finishSupabaseLogin=async function(user){await _finishSupabaseLoginLinkDiscord(user);
  if(state.current)await handleDiscordLinkReturn()};
+
+
+/* ---------- Right-click "add things" menu ---------- */
+let rcActions=[],rcActiveIndex=-1,rcLongTimer=null,rcLongFired=false;
+function rcMenuEnabled(){return !!(state.current&&me()&&state.showRightClickMenu!==false&&(me().preferences||{}).rightClickMenu!==false)}
+function rcClamp(x,y,w,h){return{x:Math.max(8,Math.min(x,(window.innerWidth||1024)-w-8)),y:Math.max(8,Math.min(y,(window.innerHeight||768)-h-8))}}
+function closeRightClickMenu(){document.querySelectorAll('.rc-menu').forEach(el=>el.remove());rcActions=[];rcActiveIndex=-1}
+function rcRun(i){const fn=rcActions[i];closeRightClickMenu();if(fn)fn()}
+function rcGuard(ok,msg){if(ok)return true;toast(msg||'That option is not available for your role.');return false}
+function rcAddHeading(){if(!rcGuard(isAdmin(),'Only Admins can add sidebar headings.'))return;promptAction('New sidebar heading','',v=>{const title=(v||'').trim().slice(0,40);if(!title)return;if((state.sidebarGroups||[]).some(g=>g.title.toLowerCase()===title.toLowerCase()))return toast('That heading already exists.');state.sidebarGroups.push({id:uid('group'),title,items:[]});logActivity('Created sidebar heading '+title);save();render();toast('Heading added for everyone.')})}
+function rcRefreshData(){toast('Refreshing portal data…');Promise.resolve(typeof refreshProfiles==='function'?refreshProfiles():null).then(()=>{render();toast('Portal data refreshed.')}).catch(()=>{render();toast('Refresh failed — check your connection.')})}
+function rcCopy(text){const done=()=>toast('Copied: '+text);if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done).catch(()=>toast(text));else toast(text)}
+function rcEditText(el){if(!rcGuard(isAdmin(),'Only Admins can edit text.'))return;const old=el.textContent;promptAction('Edit text (admin)',old,v=>{if(v.trim()&&v!==old){state.contentEdits=state.contentEdits||{};state.contentEdits[old]=v.trim();save();render();toast('Text updated for everyone.')}})}
+function rcAddBlock(kind){const pg=(state.pages||[]).find(x=>String(x.id)===String((state.page||'').slice(5)));if(!pg||!rcGuard(canEditPage(),'Page editing is not available for your role.'))return;openPageEditor(pg.id);setTimeout(()=>{if(kind==='heading')insertText('\n# New heading\n');else if(kind==='callout')insertText('\n> [!] Important note\n');else insertText('\nWrite something…\n')},80)}
+function rcMenuItems(target){
+ const items=[];const add=(icon,label,fn,hint)=>items.push({icon,label,fn,hint:hint||''});
+ const sep=()=>items.push({sep:true});
+ const admin=isAdmin(),editor=canEdit();
+ const textEl=target&&target.closest?target.closest('h1,h2,h3,p,b,span'):null;
+ const editableText=textEl&&!textEl.children.length&&textEl.textContent.trim()&&!textEl.closest('button,input,textarea,select,a');
+ const inSidebar=!!(target&&target.closest&&target.closest('.sidebar'));
+ const navLabel=target&&target.closest?target.closest('.navlabel'):null;
+ let staffId=null;
+ if(target&&target.closest){const holder=target.closest('.item,.card');const btn=holder?holder.querySelector('[onclick*="openStaffProfile"],[onclick*="openStaffForm"]'):null;const oc=btn?btn.getAttribute('onclick')||'':'';const m=oc.match(/openStaff(?:Profile|Form)\('([^']+)'\)/);if(m)staffId=m[1]}
+ const pageId=(state.page||'').startsWith('page:')?state.page.slice(5):null;
+ const topId=(state.page||'').startsWith('top:')?state.page.slice(4):null;
+ const cp=typeof customPageByName==='function'?customPageByName(state.page):null;
+ if(admin&&editableText)add('✎','Edit this text',()=>rcEditText(textEl),'Admin');
+ if(staffId){add('👤','View staff profile',()=>openStaffProfile(staffId));if(canManageDirectory())add('✎','Edit staff member',()=>openStaffForm(staffId));if(editor)add('📋','Add staff action',()=>openActionForm());sep()}
+ if(pageId){if(canEditPage()){add('✎','Edit this page',()=>openPageEditor(pageId));add('＋','Add heading to page',()=>rcAddBlock('heading'));add('💡','Add callout to page',()=>rcAddBlock('callout'));add('📌','Pin / unpin page',()=>togglePinPage(pageId))}if(canCreatePage())add('⧉','Duplicate this page',()=>duplicatePage(pageId));sep()}
+ if(topId&&admin){add('✎','Edit this top-bar page',()=>editTopBarPage(topId));sep()}
+ if(cp&&admin){add('✎','Edit this sidebar page',()=>editCustomNavPage(cp.id));sep()}
+ if(inSidebar&&admin){add('＋','Add sidebar page',()=>editCustomNavPage());add('＋','Add sidebar heading',()=>rcAddHeading());if(navLabel){const title=(navLabel.querySelector('span')||{}).textContent;const g=(state.sidebarGroups||[]).find(x=>x.title===title);if(g)add('✎','Rename heading “'+g.title+'”',()=>renameSidebarGroup(g.id))}sep()}
+ add('➕','Add things',null,'');items.pop();
+ if(canCreatePage())add('📄','Add page',()=>newPage());
+ if(editor)add('📣','Add announcement / message',()=>editMessage());
+ if(canManageDirectory())add('👥','Add staff member',()=>openStaffForm());
+ if(editor)add('📋','Add staff action',()=>openActionForm());
+ if(editor)add('🗓','Add event',()=>editEvent());
+ if(admin)add('🎓','Add training module',()=>editTrainingModule(),'Admin');
+ if(editor)add('🔗','Add link / document',()=>editLink());
+ if(editor)add('❓','Add FAQ',()=>editFaq());
+ if(admin)add('📊','Add poll',()=>editPoll(),'Admin');
+ if(admin)add('📝','Schedule exam',()=>byEditExam(),'Admin');
+ if(admin)add('🔝','Add top-bar page',()=>editTopBarPage(),'Admin');
+ if(admin)add('🧭','Add sidebar page',()=>editCustomNavPage(),'Admin');
+ if(admin)add('＋','Add sidebar heading',()=>rcAddHeading(),'Admin');
+ add('📨','Add request',()=>newRequest());
+ if(editor)add('🕐','Add roster shift',()=>editShift());
+ if(admin)add('🌟','Add award / spotlight',()=>editSpotlight(),'Admin');
+ sep();
+ add('🔍','Search anything',()=>openCommandPalette(),'Ctrl K');
+ add('📖','Portal Guide',()=>go('Portal Guide'));
+ add('🏠','Go to Overview',()=>go('Overview'));
+ add('✨','My Settings',()=>go('My Settings'));
+ if(canSeeAnySettings())add('⚙','Settings',()=>go('Settings'),admin?'Admin':'');
+ add('↻','Refresh data',()=>rcRefreshData());
+ add('🔗','Copy page link',()=>rcCopy(location.href.split('#')[0]));
+ return items;
+}
+function openRightClickMenu(x,y,target){
+ if(!rcMenuEnabled())return false;
+ closeRightClickMenu();
+ const items=rcMenuItems(target);rcActions=items.map(i=>i.fn||null);rcActiveIndex=items.findIndex(i=>!i.sep&&i.fn);
+ const menu=document.createElement('div');menu.className='rc-menu';menu.setAttribute('role','menu');menu.setAttribute('aria-label','Right-click add menu');
+ menu.innerHTML='<div class="rc-head">＋ Add things</div>'+items.map((i,idx)=>i.sep?'<div class="rc-sep"></div>':'<button type="button" class="rc-item'+(idx===rcActiveIndex?' rc-active':'')+'" data-rc="'+idx+'" role="menuitem"><span class="rc-ico">'+esc(i.icon)+'</span><span>'+esc(i.label)+'</span>'+(i.hint?'<span class="rc-hint">'+esc(i.hint)+'</span>':'')+'</button>').join('')+'<div class="rc-foot">Right-click anywhere for quick add options.<br>Shift + right-click for the browser menu.</div>';
+ document.body.appendChild(menu);
+ const pos=rcClamp(x,y,menu.offsetWidth||264,menu.offsetHeight||420);menu.style.left=pos.x+'px';menu.style.top=pos.y+'px';
+ menu.querySelectorAll('[data-rc]').forEach(btn=>{btn.addEventListener('click',ev=>{ev.stopPropagation();rcRun(Number(btn.dataset.rc))});btn.addEventListener('mouseenter',()=>{rcActiveIndex=Number(btn.dataset.rc);menu.querySelectorAll('.rc-item').forEach(b=>b.classList.toggle('rc-active',Number(b.dataset.rc)===rcActiveIndex))})});
+ if(typeof playUiSound==='function')playUiSound('click');
+ return true;
+}
+document.addEventListener('contextmenu',e=>{
+ if(e.shiftKey||!rcMenuEnabled())return;
+ if(e.target.closest&&e.target.closest('input,textarea,select,[contenteditable="true"]'))return;
+ e.preventDefault();openRightClickMenu(e.clientX,e.clientY,e.target);
+});
+document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('.rc-menu')))closeRightClickMenu()});
+document.addEventListener('scroll',()=>closeRightClickMenu(),true);
+document.addEventListener('keydown',e=>{
+ const menu=document.querySelector('.rc-menu');if(!menu)return;
+ const btns=[...menu.querySelectorAll('[data-rc]')];if(!btns.length)return;
+ if(e.key==='Escape'){e.preventDefault();closeRightClickMenu()}
+ else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const dir=e.key==='ArrowDown'?1:-1;let pos=btns.findIndex(b=>Number(b.dataset.rc)===rcActiveIndex);pos=(pos+dir+btns.length)%btns.length;rcActiveIndex=Number(btns[pos].dataset.rc);btns.forEach(b=>b.classList.toggle('rc-active',Number(b.dataset.rc)===rcActiveIndex));btns[pos].scrollIntoView({block:'nearest'})}
+ else if(e.key==='Enter'){e.preventDefault();rcRun(rcActiveIndex)}
+});
+document.addEventListener('touchstart',e=>{
+ if(!rcMenuEnabled()||state.rightClickLongPress===false)return;
+ const t=e.touches&&e.touches[0];if(!t)return;const target=e.target;
+ if(target.closest&&target.closest('input,textarea,select,button,a'))return;
+ clearTimeout(rcLongTimer);rcLongFired=false;
+ rcLongTimer=setTimeout(()=>{rcLongFired=true;openRightClickMenu(t.clientX,t.clientY,target)},550);
+},{passive:true});
+['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(rcLongTimer),{passive:true}));
 
 bootSharedPortal();
 </script>
