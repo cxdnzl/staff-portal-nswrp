@@ -3553,3 +3553,17 @@ together — there is nothing to push batch by batch.
   like the Ctrl+K search; normal staff never see admin settings in results.
   Admins can hide it or change the placeholder in Settings > Portal
   Controls; each user can hide it in My Settings.
+
+## Exam scheduling permissions
+
+- **Exams & Assessments is visible to General Staff** and other staff:
+  they can view the exam schedule and register/withdraw for open exams.
+- **Only Admins can schedule, create, edit or delete exams.** The
+  "Schedule exam", Edit and Delete controls are hidden for non-admins,
+  and the underlying handlers (`byEditExam`, `bySaveExam`,
+  `byDeleteExam`) block non-admins with an "Admins schedule exams — you
+  can view the schedule" message. This applies to Viewer, Editor, IA,
+  Leadership and Quota accounts unless they also have the Admin role.
+- Exam results keep their existing restricted rules: Leadership/Admin
+  record, release and see all results; candidates see only their own
+  released result.

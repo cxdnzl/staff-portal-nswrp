@@ -23462,7 +23462,7 @@ function byDeleteRecord(kind,id){const item=byFind(kind,id);if(!item)return;
  else if(item._src==='mine'&&item._ownerId===me()?.id){const p=byPrefs();p[cfg.mine]=(p[cfg.mine]||[]).filter(x=>x.id!==id);save({shared:false})}
  else{const p=byPrefs();p[cfg.over]={...(p[cfg.over]||{}),[id]:{deleted:true,at:Date.now(),by:bhMyName()}};save({shared:false})}}
 function byDelete(kind,id){const item=byFind(kind,id);if(!item)return;
- if(!byCanManage(kind,item))return toast('That record can only be deleted by '+(kind==='research'?'an Admin':kind==='report'?'Leadership or Admins':'its creator, Leadership or Admins')+'.');
+ if(!byCanManage(kind,item))return toast(kind==='exam'?'Only Admins can delete exams. General Staff can view the exam schedule, but cannot make, edit or delete exams.':'That record can only be deleted by '+(kind==='research'?'an Admin':kind==='report'?'Leadership or Admins':'its creator, Leadership or Admins')+'.');
  confirmAction('Delete this record?','Delete this '+BY_KINDS[kind].label.toLowerCase()+' for everyone? This cannot be undone.',()=>{
   byDeleteRecord(kind,id);render();toast(BY_KINDS[kind].label+' deleted.')})}
 function byIsLeadership(){return bnIsLeadership()}
@@ -23473,6 +23473,7 @@ function byVisible(kind){
   return canSee(x.visibleRoles)||byMine(x)})}
 function byCanSeeRecord(kind,x){return !!x&&byVisible(kind).some(y=>y.id===x.id)}
 function byCanManage(kind,x){
+ if(kind==='exam')return isAdmin();
  if(kind==='research')return isAdmin();
  if(kind==='report')return byIsLeadership();
  return byMine(x)||byIsLeadership()}
@@ -23858,9 +23859,10 @@ function examsView(){byEnsure();
   .filter(x=>!q||[x.title,x.ref,x.type,x.subject,x.location,x.examiner].join(' ').toLowerCase().includes(q))
   .sort((a,b)=>String(a.date||'9999').localeCompare(String(b.date||'9999')));
  const lead=byIsLeadership();
- return byHead('📝','Exams & Assessments','Exam and assessment scheduling with registrations. Results are restricted: Leadership/Admin see all results, candidates see only their own released result, and nobody else sees results or counts.',
-   '<button onclick="byEditExam()">＋ Schedule exam</button>')
-  +byBanner('Scheduling is open to all staff with per-record role visibility. Results are restricted as described above. Fictional in-game assessments only.')
+ return byHead('📝','Exams & Assessments','Exam and assessment scheduling with registrations. General Staff can view the exam schedule and register, but only Admins can schedule, edit or delete exams. Results are restricted: Leadership/Admin see all results, candidates see only their own released result, and nobody else sees results or counts.',
+   isAdmin()?'<button onclick="byEditExam()">＋ Schedule exam</button>':'')
+  +byBanner(isAdmin()?'Admins schedule exams here. General Staff can view the schedule and register, but cannot make, edit or delete exams. Results are restricted as described above. Fictional in-game assessments only.':'Admins schedule exams — you can view the schedule and register for open exams, but you cannot make, edit or delete exams. Results are restricted as described above. Fictional in-game assessments only.')
+  +(isAdmin()?'':'<div class="notice" style="margin-bottom:14px">📝 <b>Admins schedule exams — you can view the schedule.</b> General Staff and other staff can see upcoming exams and register, but only Admins can create, edit or delete exams.</div>')
   +byStats([[all.filter(x=>['Scheduled','Open for registration'].includes(x.status)).length,'Upcoming'],
    [all.filter(byExamOpen).length,'Open for registration'],
    [all.reduce((n,x)=>n+byRegList(x).filter(r=>r.status!=='Withdrawn').length,0),'Registrations'],
@@ -23902,11 +23904,12 @@ function examsView(){byEnsure();
      +(mine?'<button class="secondary small" onclick="byWithdrawExam(\''+esc(x.id)+'\')">Withdraw registration</button>':'')
      +(lead?'<button class="secondary small" onclick="byRecordResult(\''+esc(x.id)+'\')">🔒 Record result (Leadership)</button>':''))
    +'</div></div>'}).join('')
-   :'<div class="empty">No exams match. Schedule the first one above.</div>')}
+   :(isAdmin()?'<div class="empty">No exams match. Schedule the first one above.</div>':'<div class="empty">No exams match. Admins schedule exams — check back for upcoming exams.</div>'))}
 function byEditExam(id){byEnsure();
  if(byGuard('showExamsAssessments','Exams & assessments'))return;
+ if(!isAdmin())return toast('Admins schedule exams — you can view the schedule, but only Admins can make or edit exams.');
  const x=id?byFind('exam',id):null;
- if(x&&!byCanManage('exam',x))return toast('That exam can only be edited by its creator, Leadership or Admins.');
+ if(x&&!byCanManage('exam',x))return toast('Only Admins can edit exams. General Staff can view the exam schedule.');
  openModal('<h2>📝 '+(x?'Edit':'Schedule')+' exam / assessment (roleplay)</h2>'
   +'<label>Title</label><input id="byExamTitle" maxlength="140" value="'+esc(x?.title||'')+'" placeholder="e.g. Sergeant Written Exam">'
   +'<div class="two"><div><label>Reference (blank = auto)</label><input id="byExamRef" maxlength="30" value="'+esc(x?.ref||'')+'" placeholder="EX-…"></div>'
@@ -23926,8 +23929,9 @@ function byEditExam(id){byEnsure();
   +'<button onclick="bySaveExam(\''+esc(id||'')+'\')">Save exam</button></div>')}
 function bySaveExam(id){byEnsure();
  if(byGuard('showExamsAssessments','Exams & assessments'))return;
+ if(!isAdmin())return toast('Admins schedule exams — you can view the schedule, but only Admins can make or edit exams.');
  const existing=id?byFind('exam',id):null;
- if(existing&&!byCanManage('exam',existing))return toast('That exam can only be edited by its creator, Leadership or Admins.');
+ if(existing&&!byCanManage('exam',existing))return toast('Only Admins can edit exams. General Staff can view the exam schedule.');
  const g=i=>document.getElementById(i).value.trim();
  const data={title:g('byExamTitle'),
   ref:(g('byExamRef')||byGenRef('EX','exam','ref')).toUpperCase(),
@@ -23952,7 +23956,7 @@ function bySaveExam(id){byEnsure();
  byUpsert('exam',id||null,data);
  logActivity('Saved an exam schedule (roleplay)');
  closeModal();render();toast('Exam saved.')}
-function byDeleteExam(id){byDelete('exam',id)}
+function byDeleteExam(id){if(!isAdmin())return toast('Only Admins can delete exams. General Staff can view the exam schedule, but cannot make, edit or delete exams.');byDelete('exam',id)}
 function byRegisterExam(id){const x=byFind('exam',id);if(!x)return;
  if(byGuard('showExamsAssessments','Exams & assessments'))return;
  if(!byCanSeeRecord('exam',x))return toast('That exam is not visible to your role.');
