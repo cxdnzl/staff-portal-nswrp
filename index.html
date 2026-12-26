@@ -280,8 +280,8 @@ const originalRender=render;
 render=function(){originalRender();applyContentEdits()};
 
 /* Shared portal backend */
-const SUPABASE_URL='https://hlcdchuyazanltnykcfb.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY='sb_publishable_hRsYRQTY14DuccXwyt_EUQ_7WpihRo3';
+const SUPABASE_URL='https://fqgjzokwlekgevkbtihf.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_xYqONUo6k9Dr2XRLqoQPFQ_YBJrvjIn';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 let remoteSaveChain=Promise.resolve(),sharedChannel=null,remoteBootComplete=false;
 function sharedPayload(){const copy={...state};delete copy.accounts;delete copy.current;delete copy.page;delete copy.selectedArea;delete copy.needsAreaSelection;delete copy.demoPassword;delete copy.theme;delete copy.uiSounds;delete copy.reducedMotion;return JSON.parse(JSON.stringify(copy))}

@@ -70,3 +70,6 @@ Fix note: Corrected email-format validation in the self-registration form so sta
   the device and retried automatically next sign-in.
 - Navigation and personal changes no longer trigger a shared save, so
   Viewers do not get save-failed errors.
+- Current shared backend: Supabase project `fqgjzokwlekgevkbtihf`
+  (NSWRP Staff Portal, Sydney). Fresh setup SQL is in
+  `supabase-setup.sql`. The first registered account becomes Admin.
