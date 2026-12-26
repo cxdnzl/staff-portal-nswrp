@@ -144,3 +144,14 @@ project are unchanged; shared content was reset to fresh defaults.
 - Style settings: portal font, background pattern, card style and button
   shape (Admin, shared) with personal font override.
 - Help pop-up with shortcuts, favicon/meta, print-friendly stylesheet.
+
+### Batch 4 — Sounds, more colours, mobile drawer, accessibility
+- Sound editor (Settings > Motion, Admin-only, saves shared): sound packs
+  Classic/Soft/Arcade/Radio/Chime/Silent, hover/success/error/navigation
+  sound toggles, test-sound buttons. Staff override pack/volume in My Settings.
+- Seasonal theme presets: Christmas, Halloween, Easter Pastel, Remembrance
+  (Original Navy/Gold remains the exact default).
+- Per-area accent colours (General Staff/IA/Leadership/Quota) and rank badge
+  colours, editable in Appearance & Colours, saved for everyone.
+- Mobile navigation drawer with overlay, skip-to-content link, ARIA roles,
+  personal high-contrast toggle.
