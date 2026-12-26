@@ -73,3 +73,38 @@ Fix note: Corrected email-format validation in the self-registration form so sta
 - Current shared backend: Supabase project `fqgjzokwlekgevkbtihf`
   (NSWRP Staff Portal, Sydney). Fresh setup SQL is in
   `supabase-setup.sql`. The first registered account becomes Admin.
+
+## Version 2 — rebuilt portal (27 Dec 2026)
+Whole new advanced portal, same navy/gold colours and same areas
+(General Staff, IA, Leadership, Quota). Accounts and the Supabase
+project are unchanged; shared content was reset to fresh defaults.
+
+- Motion on every click: ripples, press/hover effects, animated page,
+  modal, toast, sidebar, top bar and settings transitions (respecting
+  the personal Reduced motion setting).
+- Top bar on every section with **Information** and **Discord bots**
+  pages by default. Admins can create/edit/delete/reorder top bar
+  pages in Settings > Top Bar Pages.
+- Role/rank visibility: top bar pages, custom sidebar pages, content
+  pages, announcement banner and messages can each be limited to
+  selected roles. Admins always see everything.
+- Settings reorganised with its own sidebar: Appearance & Colours,
+  Top Bar Pages, Navigation, Departments & Roles, Accounts &
+  Requests, Portal Controls, Announcements & Messages, Content &
+  Directory, Advanced, My Experience.
+- Colour editor: background, panels, sidebar, borders, text, muted,
+  accent, danger, success, button text and input colours, with live
+  preview, hex inputs, presets and reset. Saves for everyone.
+- Richer editor blocks: headings, lists, callouts, warnings, success
+  boxes, dividers and link buttons, with live preview and optional
+  autosave.
+- All previous settings kept, plus 25+ new ones including: portal
+  subtitle, crest letters, welcome message, footer text, sidebar
+  width, corner radius, global text size, background glow, card
+  shadow, top bar height, sticky top bar, show/hide top bar,
+  animation speed, compact mode by default, default landing page,
+  login heading, login subtext, registration help text, maintenance
+  message, session note, announcement colour, dismissible banner,
+  quota target, staff action types editor, directory rank badges,
+  directory search toggle, confirm staff removal, page editor
+  autosave, sound volume and personal animation speed.
