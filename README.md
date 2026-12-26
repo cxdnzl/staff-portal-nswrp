@@ -179,3 +179,11 @@ project are unchanged; shared content was reset to fresh defaults.
   confetti-on-success and cursor-trail toggles (Admin, shared).
 - Sound packs: Police radio, Nature, Retro. Sound pitch slider
   (Admin shared + personal override).
+
+### Batch 8 — Polls, Roster, Favourites
+- Polls page: Admin creates polls with role visibility; staff vote once
+  (stored on their profile), live result bars for everyone.
+- Roster page: shift planner with staff, date, section, times, notes and
+  role visibility.
+- Favourite pages: star button in the top bar, Favourites sidebar section,
+  recent-page tracking.
