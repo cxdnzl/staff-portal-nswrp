@@ -172,3 +172,10 @@ project are unchanged; shared content was reset to fresh defaults.
 - Activity log: filter by staff email + CSV export.
 - What's New changelog page (admin editable) and a first-login onboarding
   tour (replayable in My Settings).
+
+### Batch 7 — More colours & sounds
+- Theme presets: NSW Blue, Fire Red, Outback, Neon Nights, Carbon Gold.
+- Gradient background editor (second colour, angle, animated toggle),
+  confetti-on-success and cursor-trail toggles (Admin, shared).
+- Sound packs: Police radio, Nature, Retro. Sound pitch slider
+  (Admin shared + personal override).
