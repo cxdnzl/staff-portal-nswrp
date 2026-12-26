@@ -131,3 +131,11 @@ project are unchanged; shared content was reset to fresh defaults.
   (g then o/d/a/e/m), notifications centre, quota leaderboard, page
   templates, duplicate page, page snapshots/restore, and Admin-only
   portal backup export/restore in Settings > Advanced.
+
+## Batch 2 extras
+- Directory sorted by editable rank hierarchy, rank filter, staff profile
+  cards with rank-change history and recent actions.
+- Staff Actions search + type filter + CSV export.
+- Scheduled announcement banner (show from / until), department banners
+  per area, Overview widget toggles (stats/messages/pages), activity-log
+  search, and a personal checklist on Overview (My Settings toggle).
