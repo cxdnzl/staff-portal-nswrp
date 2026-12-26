@@ -155,3 +155,12 @@ project are unchanged; shared content was reset to fresh defaults.
   colours, editable in Appearance & Colours, saved for everyone.
 - Mobile navigation drawer with overlay, skip-to-content link, ARIA roles,
   personal high-contrast toggle.
+
+### Batch 5 — Resources pages
+- New sidebar Resources section (each toggleable in Settings > Content):
+  Training (admin modules, role visibility, personal progress %),
+  Calendar (events/shifts, role visibility), Links & Documents library,
+  FAQ builder, Requests (staff submit, Admin approves/rejects; stored on the
+  requester's profile so non-editors can submit).
+- Discord bot status cards on the Discord bots top-bar page, editable in
+  Settings > Content & Directory. Request types editable there too.
