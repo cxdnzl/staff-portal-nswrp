@@ -3628,3 +3628,20 @@ together — there is nothing to push batch by batch.
   heading. Staff only see options their role allows. Admins can turn it
   off in Settings > Portal Controls; each person can turn it off in
   My Settings. Shift + right-click opens the normal browser menu.
+
+## Organised sidebar sections (nav layout v2)
+
+Sidebar pages are grouped by meaning into collapsible sections with icons and page counts. Each staff member's collapsed/expanded choices are remembered personally; the section containing the current page auto-expands. **Expand all / Collapse all** buttons sit above the sections. Admins can turn organised sections off in Settings (restores Workspace / Resources grouping).
+
+- 🏠 **Main** (8): Overview, Portal Guide, Changelog, Inbox, Noticeboard, Countdowns, Requests, My Settings
+- ⭐ **Favourites** and 🕘 **Recent** (personal, shown after Main when present)
+- 👥 **People & Staff** (20): Staff Directory, Staff Actions, Staff Tools, Awards, Awards Nominations, Shout-Outs, Mentoring, Onboarding, Offboarding, Probation Tracker, Recruitment, Performance Reviews, Promotions, Commendations & Warnings, Leave, Carpool, Licence Register, Uniform Register, Wellbeing, Chaplaincy & Peer Support
+- 🎓 **Training & Exams** (9): Training, Training Scenarios, Course Catalogue, Exams & Assessments, Conferences & Seminars, Research Library, Fitness Log, Range Scores, First Aid Log
+- 🚓 **Operations** (31): Dispatch Board, Duty Board, Roster, Shift Swaps, Shift Bidding, Briefing Board, Handover Notes, Patrol Log, Operation Planner, Intel Board, Calendar, Event Planner, Public Order & Events, Bookings, Visitor Log, Keys Register, Lost & Found, Safety Reports, Traffic Infringements, Parking Enforcement, School Zone Patrols, Road Safety Campaigns, Pursuit Log, K9 Unit, Drone / Air Wing, Marine Unit, Search & Rescue, Disaster & Emergency Log, Bushfire & Flood Watch, Animal Control, Volunteers (VIPS)
+- 📋 **Records & Reports** (18): Incident Reports, Evidence Locker, Exhibit Tracking, Forensics Log, Bodycam Footage, Interview Rooms, Witness Statements, Missing Persons, Warrant & BOLO, Custody Log, Bail Conditions, Court Dates, Court Briefs, Use of Force, Complaints Register, Testing Log, Firearms Register, Statistics
+- 📚 **Resources** (13): SOP Library, Knowledge Base, Links, FAQ, Radio Codes, Penal Codes, Rank Guide, Templates, Forms, Meetings, Page Editor, Bookmarks, Daily Quote
+- 🤝 **Community** (25): News, Gallery, Polls, Surveys, Idea Box, Photo Contest, Social Planner, Media Releases, Charity Fundraising, Staff Social Club, Yearbook, Community Log, Community Projects, Victim Support Referrals, Youth Diversion Programs, Neighbourhood Watch, Business Liaison, Diversity & Inclusion, Reconciliation & Culture, Sustainability Tracker, Cybercrime Reports, Graffiti & Vandalism, Abandoned Vehicles, Noise Complaints, Lost Property Auction
+- 🛠️ **Admin & Management** (24): Settings (Admin-only), Budget Tracker, Innovation Board, Risk Register, Audit Schedule, Policy Review Cycle, Grant Applications, Partnerships & MOUs, Archive & Retention, End-of-Year Report, IT Helpdesk, Equipment, Vehicle Checks, Fleet Servicing, Fuel Log, Impound Register, Radio & Comms, Station Directory, Station Maintenance, Station Supplies, Cleaning Roster, Grounds Maintenance, Armory Checkout, Uniform Inspections
+- 📌 **Custom Pages / custom headings**: admin-created sidebar pages and headings are preserved after the built-in sections; built-in pages are never duplicated from old saved groupings.
+
+All 148 built-in pages appear exactly once. Settings remains Admin-only and hidden from normal staff in the sidebar, search, Ctrl K and Portal Guide. Sidebar search, Ctrl K and the Portal Guide use the same section labels. Information and Discord bots remain top-bar pages.

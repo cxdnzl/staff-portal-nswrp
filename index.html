@@ -44,6 +44,13 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:600;margin:13p
 .brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.16em;margin-top:4px;text-transform:uppercase}
 .navlabel{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 8px 0 12px;color:#6f829e;font-size:10px;font-weight:800;letter-spacing:.17em;text-transform:uppercase;margin-bottom:-12px}
 nav{display:grid;gap:6px}
+.nav-sec-tools{display:flex;gap:6px;padding:0 4px;margin-bottom:-8px}.nav-sec-tools button{flex:1;padding:6px 8px;font-size:11px}
+.navlabel .nav-sec-toggle{display:flex;align-items:center;gap:6px;flex:1;min-width:0;background:transparent;border:0;box-shadow:none;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;padding:4px 0;text-align:left;cursor:pointer}
+.navlabel .nav-sec-toggle:hover{color:#fff;transform:none;filter:none}
+.nav-sec-count{background:#ffffff14;border:1px solid #ffffff22;color:#c4d2e6;border-radius:999px;padding:1px 7px;font-size:10px;letter-spacing:0}
+.nav-sec-chev{transition:transform calc(.25s*var(--anim)) ease;display:inline-block}
+.nav-sec-collapsed .nav-sec-chev{transform:rotate(-90deg)}
+nav.nav-sec-items{transition:opacity calc(.25s*var(--anim)) ease}
 .navbtn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;color:#c4d2e6;box-shadow:none;border:1px solid transparent;padding:11px 13px;border-radius:12px;font-weight:700;transition:all calc(.2s*var(--anim)) ease}
 .navbtn:hover{background:#ffffff10;color:#fff;transform:translateX(4px);box-shadow:none;filter:none}
 .navbtn:active{transform:translateX(2px) scale(.98)}
@@ -1013,10 +1020,7 @@ function render(){applyTheme();
  const areas=accessibleAreas();if(!areas.includes(state.selectedArea))state.selectedArea=areas[0];
  const p=me()?.preferences||{};
  const sidebar='<aside class="sidebar"><div class="brand">'+crestHtml()+'<div><b>'+esc(state.portalName)+'</b><small>'+esc(state.portalSubtitle||'Staff Access')+'</small></div></div>'+
-  sidebarSearchHtml()+navItems().map(({group,items})=>'<div class="navlabel"><span>'+esc(group.title)+'</span>'+(isAdmin()?'<span class="row" style="gap:3px"><button class="iconbtn" title="Rename heading" onclick="renameSidebarGroup(\''+esc(group.id)+'\')">✎</button><button class="iconbtn" title="Move heading up" onclick="moveSidebarHeading(\''+esc(group.id)+'\',-1)">↑</button><button class="iconbtn" title="Move heading down" onclick="moveSidebarHeading(\''+esc(group.id)+'\',1)">↓</button></span>':'')+'</div><nav>'+
-   items.map(name=>{const cp=customPageByName(name);if(cp&&!canSee(cp.visibleRoles))return '';
-    return '<div class="nav-entry"><button class="navbtn '+(state.page===name?'active':'')+'" onclick="'+(cp?'goCustomPage(\''+esc(cp.id)+'\')':'go(\''+esc(name)+'\')')+'"><span class="dot"></span><span>'+esc(name)+'</span></button>'+
-    (isAdmin()&&state.showSidebarEditPencils!==false&&cp?'<button class="iconbtn" title="Edit page" onclick="editCustomNavPage(\''+esc(cp.id)+'\')">✎</button>':'')+'</div>'}).join('')+'</nav>').join('')+
+  sidebarSearchHtml()+sidebarNavHtml()+
   '<div class="sidebottom"><div class="row" style="align-items:center;gap:10px">'+(discordAvatar()?'<img class="user-avatar" src="'+esc(discordAvatar())+'" alt="">':'')+'<div class="small" style="color:#c4d2e6"><b>'+esc(me()?.displayName||discordName()||me()?.email||'')+'</b>'+(discordName()&&!me()?.displayName?'<div style="color:#8ea2ff;font-size:11px">Discord · '+esc(discordName())+'</div>':'')+(p.showEmail!==false&&me()?.displayName?'<div style="color:var(--muted)">'+esc(me()?.email||'')+'</div>':'')+
   (state.showRoleBadges!==false?'<div class="row" style="margin-top:7px">'+accountRoles(me()).map(r=>'<span class="pill">'+esc(r)+'</span>').join('')+'</div>':'')+'</div>'+
   '<button class="secondary" onclick="logout()">Sign out</button></div></aside>';
@@ -24986,7 +24990,7 @@ function rcMenuItems(target){
  if(pageId){if(canEditPage()){add('✎','Edit this page',()=>openPageEditor(pageId));add('＋','Add heading to page',()=>rcAddBlock('heading'));add('💡','Add callout to page',()=>rcAddBlock('callout'));add('📌','Pin / unpin page',()=>togglePinPage(pageId))}if(canCreatePage())add('⧉','Duplicate this page',()=>duplicatePage(pageId));sep()}
  if(topId&&admin){add('✎','Edit this top-bar page',()=>editTopBarPage(topId));sep()}
  if(cp&&admin){add('✎','Edit this sidebar page',()=>editCustomNavPage(cp.id));sep()}
- if(inSidebar&&admin){add('＋','Add sidebar page',()=>editCustomNavPage());add('＋','Add sidebar heading',()=>rcAddHeading());if(navLabel){const title=(navLabel.querySelector('span')||{}).textContent;const g=(state.sidebarGroups||[]).find(x=>x.title===title);if(g)add('✎','Rename heading “'+g.title+'”',()=>renameSidebarGroup(g.id))}sep()}
+ if(inSidebar&&admin){add('＋','Add sidebar page',()=>editCustomNavPage());add('＋','Add sidebar heading',()=>rcAddHeading());if(navLabel){const gid=navLabel.dataset?navLabel.dataset.groupId:'';const g=(state.sidebarGroups||[]).find(x=>x.id===gid);if(g&&g.id!=='workspace')add('✎','Rename heading “'+g.title+'”',()=>renameSidebarGroup(g.id))}sep()}
  add('➕','Add things',null,'');items.pop();
  if(canCreatePage())add('📄','Add page',()=>newPage());
  if(editor)add('📣','Add announcement / message',()=>editMessage());
@@ -25048,6 +25052,136 @@ document.addEventListener('touchstart',e=>{
  rcLongTimer=setTimeout(()=>{rcLongFired=true;openRightClickMenu(t.clientX,t.clientY,target)},550);
 },{passive:true});
 ['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(rcLongTimer),{passive:true}));
+
+/* ---------- Organised sidebar sections (nav layout v2) ---------- */
+const NAV_LAYOUT_VERSION=2;
+const NAV_SECTIONS=[
+ ['sec-main','🏠','Main','Overview|Portal Guide|Changelog|Inbox|Noticeboard|Countdowns|Requests|My Settings'],
+ ['sec-people','👥','People & Staff','Staff Directory|Staff Actions|Staff Tools|Awards|Awards Nominations|Shout-Outs|Mentoring|Onboarding|Offboarding|Probation Tracker|Recruitment|Performance Reviews|Promotions|Commendations & Warnings|Leave|Carpool|Licence Register|Uniform Register|Wellbeing|Chaplaincy & Peer Support'],
+ ['sec-training','🎓','Training & Exams','Training|Training Scenarios|Course Catalogue|Exams & Assessments|Conferences & Seminars|Research Library|Fitness Log|Range Scores|First Aid Log'],
+ ['sec-operations','🚓','Operations','Dispatch Board|Duty Board|Roster|Shift Swaps|Shift Bidding|Briefing Board|Handover Notes|Patrol Log|Operation Planner|Intel Board|Calendar|Event Planner|Public Order & Events|Bookings|Visitor Log|Keys Register|Lost & Found|Safety Reports|Traffic Infringements|Parking Enforcement|School Zone Patrols|Road Safety Campaigns|Pursuit Log|K9 Unit|Drone / Air Wing|Marine Unit|Search & Rescue|Disaster & Emergency Log|Bushfire & Flood Watch|Animal Control|Volunteers (VIPS)'],
+ ['sec-records','📋','Records & Reports','Incident Reports|Evidence Locker|Exhibit Tracking|Forensics Log|Bodycam Footage|Interview Rooms|Witness Statements|Missing Persons|Warrant & BOLO|Custody Log|Bail Conditions|Court Dates|Court Briefs|Use of Force|Complaints Register|Testing Log|Firearms Register|Statistics'],
+ ['sec-resources','📚','Resources','SOP Library|Knowledge Base|Links|FAQ|Radio Codes|Penal Codes|Rank Guide|Templates|Forms|Meetings|Page Editor|Bookmarks|Daily Quote'],
+ ['sec-community','🤝','Community','News|Gallery|Polls|Surveys|Idea Box|Photo Contest|Social Planner|Media Releases|Charity Fundraising|Staff Social Club|Yearbook|Community Log|Community Projects|Victim Support Referrals|Youth Diversion Programs|Neighbourhood Watch|Business Liaison|Diversity & Inclusion|Reconciliation & Culture|Sustainability Tracker|Cybercrime Reports|Graffiti & Vandalism|Abandoned Vehicles|Noise Complaints|Lost Property Auction'],
+ ['sec-admin','🛠️','Admin & Management','Settings|Budget Tracker|Innovation Board|Risk Register|Audit Schedule|Policy Review Cycle|Grant Applications|Partnerships & MOUs|Archive & Retention|End-of-Year Report|IT Helpdesk|Equipment|Vehicle Checks|Fleet Servicing|Fuel Log|Impound Register|Radio & Comms|Station Directory|Station Maintenance|Station Supplies|Cleaning Roster|Grounds Maintenance|Armory Checkout|Uniform Inspections']];
+const NAV_SECTION_OF={};NAV_SECTIONS.forEach(([id,icon,title,pages])=>pages.split('|').forEach(pg=>NAV_SECTION_OF[pg]=title));
+function navSectionTitle(page){return NAV_SECTION_OF[page]||'More tools'}
+const _navItemsOrganised=navItems;
+navItems=function(){
+ const original=_navItemsOrganised();
+ if(state.useOrganisedSections===false)return original;
+ const customTitles=new Set((state.customNavPages||[]).map(p=>p.title));
+ const visibleCustom=new Set();
+ const all=[];const seen=new Set();
+ let favourites=[];
+ const customGroups=[];
+ original.forEach(({group,items})=>{
+  if(group.id==='favourites'){favourites=items.filter(n=>n!=='Settings');return}
+  if(group.id!=='workspace'&&group.id!=='resources'){
+   const kept=(items||[]).filter(n=>customTitles.has(n));
+   kept.forEach(n=>visibleCustom.add(n));
+   customGroups.push({group:{id:group.id,title:group.title,icon:'📌',custom:true},items:kept});
+   (items||[]).forEach(n=>{if(!customTitles.has(n)&&!seen.has(n)){seen.add(n);all.push(n)}});
+   return}
+  (items||[]).forEach(n=>{if(customTitles.has(n))visibleCustom.add(n);else if(!seen.has(n)){seen.add(n);all.push(n)}})});
+ /* custom pages not placed in any group (or only in Workspace) */
+ const placed=new Set();customGroups.forEach(g=>g.items.forEach(n=>placed.add(n)));
+ const looseCustom=[...visibleCustom].filter(n=>!placed.has(n));
+ const out=[];
+ NAV_SECTIONS.forEach(([id,icon,title,pages])=>{
+  const list=pages.split('|').filter(pg=>seen.has(pg));
+  if(list.length)out.push({group:{id,title,icon},items:list})});
+ const known=new Set(Object.keys(NAV_SECTION_OF));
+ const unknown=all.filter(n=>!known.has(n));
+ if(unknown.length)out.push({group:{id:'sec-more',title:'More tools',icon:'🧰'},items:unknown});
+ /* Favourites + Recent right after Main */
+ const favVisible=favourites.filter(n=>seen.has(n)||visibleCustom.has(n));
+ const insertAt=out.length&&out[0].group.id==='sec-main'?1:0;
+ const extras=[];
+ if(favVisible.length)extras.push({group:{id:'favourites',title:'Favourites',icon:'⭐'},items:favVisible});
+ const recent=((me()?.preferences?.recent)||[]).filter((n,i,a)=>n!=='Settings'&&a.indexOf(n)===i&&(seen.has(n)||visibleCustom.has(n))).slice(0,6);
+ if(recent.length)extras.push({group:{id:'recent',title:'Recent',icon:'🕘'},items:recent});
+ out.splice(insertAt,0,...extras);
+ if(looseCustom.length)out.push({group:{id:'sec-custom',title:'Custom Pages',icon:'📌',custom:true},items:looseCustom});
+ customGroups.forEach(g=>out.push(g));
+ return out};
+function navCollapsedMap(){return (me()?.preferences?.navCollapsed)||{}}
+function toggleNavSection(id){
+ const a=me();if(!a)return;a.preferences=a.preferences||{};
+ const map={...(a.preferences.navCollapsed||{})};
+ map[id]=!map[id];a.preferences.navCollapsed=map;save({shared:false});render()}
+function setAllNavSections(collapsed){
+ const a=me();if(!a)return;a.preferences=a.preferences||{};
+ const map={};navItems().forEach(({group})=>{map[group.id]=collapsed});
+ a.preferences.navCollapsed=map;save({shared:false});render()}
+function sidebarNavHtml(){
+ const collapsed=navCollapsedMap();
+ const groups=navItems();
+ let html='<div class="nav-sec-tools"><button class="secondary" onclick="setAllNavSections(false)">Expand all</button>'
+  +'<button class="secondary" onclick="setAllNavSections(true)">Collapse all</button></div>';
+ html+=groups.map(({group,items})=>{
+  const visibleItems=(items||[]).filter(name=>{const cp=customPageByName(name);return !cp||canSee(cp.visibleRoles)});
+  if(!visibleItems.length&&!group.custom)return '';
+  const isCollapsed=!!collapsed[group.id]&&!visibleItems.includes(state.page);
+  const adminTools=(isAdmin()&&group.custom&&group.id!=='sec-custom')
+   ?'<span class="row" style="gap:3px"><button class="iconbtn" title="Rename heading" onclick="renameSidebarGroup(\''+esc(group.id)+'\')">✎</button>'
+    +'<button class="iconbtn" title="Move heading up" onclick="moveSidebarHeading(\''+esc(group.id)+'\',-1)">↑</button>'
+    +'<button class="iconbtn" title="Move heading down" onclick="moveSidebarHeading(\''+esc(group.id)+'\',1)">↓</button></span>':'';
+  return '<div class="navlabel'+(isCollapsed?' nav-sec-collapsed':'')+'" data-group-id="'+esc(group.id)+'" data-group-title="'+esc(group.title)+'">'
+   +'<button class="nav-sec-toggle" aria-expanded="'+(!isCollapsed)+'" onclick="toggleNavSection(\''+esc(group.id)+'\')">'
+   +'<span class="nav-sec-chev">▾</span><span>'+esc(group.icon||'')+' '+esc(group.title)+'</span>'
+   +'<span class="nav-sec-count">'+visibleItems.length+'</span></button>'+adminTools+'</div>'
+   +(isCollapsed?'':'<nav class="nav-sec-items">'
+    +visibleItems.map(name=>{const cp=customPageByName(name);
+      return '<div class="nav-entry"><button class="navbtn '+(state.page===name?'active':'')+'" onclick="'+(cp?'goCustomPage(\''+esc(cp.id)+'\')':'go(\''+esc(name)+'\')')+'"><span class="dot"></span><span>'+esc(name)+'</span></button>'
+      +(isAdmin()&&state.showSidebarEditPencils!==false&&cp?'<button class="iconbtn" title="Edit page" onclick="editCustomNavPage(\''+esc(cp.id)+'\')">✎</button>':'')+'</div>'}).join('')
+    +'</nav>')}).join('');
+ return html}
+/* Portal Guide grouping matches the organised sidebar sections */
+bzGuideGrouped=function(){
+ const groups=navItems().filter(g=>g.group.id!=='favourites'&&g.group.id!=='recent');
+ const descs={'Main':'Start here — overview, guide, inbox and your settings.',
+  'People & Staff':'Directory, actions, awards, mentoring, leave and wellbeing.',
+  'Training & Exams':'Training, courses, exams, scenarios and fitness.',
+  'Operations':'Dispatch, roster, patrol, traffic, specialist units and events.',
+  'Records & Reports':'Incidents, evidence, custody, court and statistics.',
+  'Resources':'SOPs, knowledge base, links, codes, guides and templates.',
+  'Community':'News, polls, gallery, community projects and support.',
+  'Admin & Management':'Settings, budget, risk, audit, fleet, station and IT.',
+  'More tools':'Other pages available to your role.',
+  'Custom Pages':'Pages created by your administrators.'};
+ return groups.map(({group,items})=>{
+  const pages=(items||[]).filter(n=>{const cp=customPageByName(n);return !cp||canSee(cp.visibleRoles)});
+  return {title:group.title,icon:group.icon||'📌',desc:descs[group.title]||'Custom section created by your administrators.',
+   keywords:group.title.toLowerCase()+' '+pages.join(' ').toLowerCase(),pages}}).filter(g=>g.pages.length)};
+/* Search / Ctrl K results carry their section label */
+const _commandItemsOrganised=commandItems;
+commandItems=function(){const items=_commandItemsOrganised();
+ items.forEach(i=>{const m=String(i.action||'').match(/go\('([^']+)'\)/);
+  if(m&&NAV_SECTION_OF[m[1]]){i.hint=NAV_SECTION_OF[m[1]];if(!i.type||i.type==='Pages')i.type=NAV_SECTION_OF[m[1]]}});
+ return items};
+/* Admin toggle in Settings */
+const _settingsContentOrganised=settingsContent;
+settingsContent=function(){const base=_settingsContentOrganised();
+ if(!isAdmin())return base;
+ return base+'<div class="card" style="margin-top:16px"><h3>🧭 Organised sidebar sections (Admin only)</h3>'
+ +'<p class="small muted">Sidebar pages grouped into Main, People &amp; Staff, Training &amp; Exams, Operations, '
+ +'Records &amp; Reports, Resources, Community and Admin &amp; Management (nav layout v'+NAV_LAYOUT_VERSION+'). '
+ +'Custom headings and pages are kept after the built-in sections. Staff can collapse sections; their choices are remembered personally.</p>'
+ +switchRow('useOrganisedSections','Use organised sections','Group sidebar pages into meaning-based sections for everyone. Off restores Workspace / Resources grouping.')
+ +'<div class="actions" style="justify-content:flex-start;flex-wrap:wrap">'
+ +'<button class="secondary" onclick="setAllNavSections(false)">Expand all sections</button>'
+ +'<button class="secondary" onclick="setAllNavSections(true)">Collapse all sections</button>'
+ +'<button class="secondary" onclick="go(\'Portal Guide\')">Portal Guide</button></div></div>'};
+const _changelogOrganised=changelogView;
+changelogView=function(){
+ return '<div class="card" style="margin-bottom:16px"><h3>🧭 Sidebar organised into sections</h3>'
+ +'<p class="muted">Sidebar pages are now grouped by meaning: 🏠 Main, 👥 People &amp; Staff, 🎓 Training &amp; Exams, '
+ +'🚓 Operations, 📋 Records &amp; Reports, 📚 Resources, 🤝 Community and 🛠️ Admin &amp; Management, with ⭐ Favourites '
+ +'and 🕘 Recent after Main. Sections collapse (your choices are remembered), show page counts, and custom headings/pages '
+ +'are preserved. Search, Ctrl K and the Portal Guide use the same section labels. Admins can turn organised sections off in Settings.</p></div>'
+ +_changelogOrganised()};
+
 
 bootSharedPortal();
 </script>
