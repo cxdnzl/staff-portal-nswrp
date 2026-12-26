@@ -139,3 +139,8 @@ project are unchanged; shared content was reset to fresh defaults.
 - Scheduled announcement banner (show from / until), department banners
   per area, Overview widget toggles (stats/messages/pages), activity-log
   search, and a personal checklist on Overview (My Settings toggle).
+
+## Batch 3 extras
+- Style settings: portal font, background pattern, card style and button
+  shape (Admin, shared) with personal font override.
+- Help pop-up with shortcuts, favicon/meta, print-friendly stylesheet.
