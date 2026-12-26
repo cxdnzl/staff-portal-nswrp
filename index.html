@@ -39,6 +39,7 @@ label{display:block;color:var(--muted);font-size:13px;font-weight:600;margin:13p
 .brand{display:flex;align-items:center;gap:12px;padding:5px 8px;min-width:0}
 .crest{width:46px;height:46px;flex:0 0 46px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#263d5d,#13243c);border:1px solid color-mix(in srgb,var(--accent) 70%,#fff);color:var(--accent);font:800 13px Manrope;letter-spacing:.04em;box-shadow:inset 0 1px #ffffff16,0 8px 20px #0003;transition:transform .25s}
 .brand:hover .crest{transform:rotate(-4deg) scale(1.06)}
+.crest.portal-icon{overflow:hidden;padding:0}.crest.portal-icon img{width:100%;height:100%;display:block}.icon-drop{border:1.5px dashed var(--line);border-radius:14px;padding:16px;text-align:center;color:var(--muted);transition:border-color .2s,background .2s}.icon-drop:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 6%,transparent)}
 .brand b{display:block;font:800 13px Manrope;letter-spacing:.025em;line-height:1.35}
 .brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.16em;margin-top:4px;text-transform:uppercase}
 .navlabel{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 8px 0 12px;color:#6f829e;font-size:10px;font-weight:800;letter-spacing:.17em;text-transform:uppercase;margin-bottom:-12px}
@@ -817,7 +818,7 @@ const defaultState={version:2,accounts:[],staffMembers:[],staffActions:[],activi
   {id:3,title:'Leadership Guidance',area:'Leadership',visibleRoles:[],body:'# Leadership\nLeadership guidance and management resources live here.'},
   {id:4,title:'Quota Information',area:'Quota',visibleRoles:[],body:'# Quota\nQuota tracking and performance information lives here.'}],
  accent:'#e0b52d',colours:{...ORIGINAL_COLOURS},portalName:'New South Wales Staff Portal',
- portalSubtitle:'Staff Access',crestLetters:'NSW',
+ portalSubtitle:'Staff Access',crestLetters:'NSW',portalIcon:'',portalIconShape:'rounded',portalIconFit:'cover',portalIconBg:'#101b2d',
  sidebarWidth:264,cornerRadius:16,fontScale:1,glowIntensity:13,shadowIntensity:32,
  topBarHeight:70,topBarSticky:true,showTopBar:true,defaultLandingPage:'Overview',
  welcomeMessage:'',footerText:'New South Wales Roleplay — Staff Portal',loginHeading:'Welcome back',
@@ -981,7 +982,7 @@ function applyTheme(){const p=me()?.preferences||{};const light=(p.theme||'dark'
  document.documentElement.style.scrollBehavior=mo.smoothScroll===false?'auto':'smooth';
  document.querySelectorAll('.list>.item,.grid>.card').forEach((el,i)=>el.style.setProperty('--i',i%12));
  syncMouseGlow();
- r.setProperty('--gradient2',state.gradientColour2||'#1d4e79');r.setProperty('--gradient-angle',(state.gradientAngle??135)+'deg');document.body.classList.toggle('gradient-bg',!!state.gradientBg&&!state.gradientAnim);document.body.classList.toggle('gradient-anim',!!state.gradientBg&&!!state.gradientAnim&&!(p.reducedMotion||state.reducedMotion));document.body.dataset.font=p.font||state.portalFont||'dm';document.body.dataset.pattern=state.backgroundPattern||'none';document.body.dataset.cards=state.cardStyle||'solid';document.body.dataset.buttons=state.buttonShape||'rounded';document.title=state.portalName||defaultState.portalName}
+ r.setProperty('--gradient2',state.gradientColour2||'#1d4e79');r.setProperty('--gradient-angle',(state.gradientAngle??135)+'deg');document.body.classList.toggle('gradient-bg',!!state.gradientBg&&!state.gradientAnim);document.body.classList.toggle('gradient-anim',!!state.gradientBg&&!!state.gradientAnim&&!(p.reducedMotion||state.reducedMotion));document.body.dataset.font=p.font||state.portalFont||'dm';document.body.dataset.pattern=state.backgroundPattern||'none';document.body.dataset.cards=state.cardStyle||'solid';document.body.dataset.buttons=state.buttonShape||'rounded';document.title=state.portalName||defaultState.portalName;try{const fav=document.querySelector('link[rel="icon"]');if(fav&&state.portalIcon)fav.href=state.portalIcon}catch(e){}}
 function navItems(){const items=[];
  for(const g of state.sidebarGroups||[]){const vis=(g.items||[]).filter(name=>{
    if(name==='Staff Directory')return state.showStaffDirectory!==false&&state.allowStaffDirectory!==false;
@@ -999,7 +1000,7 @@ function render(){applyTheme();
  if(state.needsAreaSelection){renderAreaPicker();return}
  const areas=accessibleAreas();if(!areas.includes(state.selectedArea))state.selectedArea=areas[0];
  const p=me()?.preferences||{};
- const sidebar='<aside class="sidebar"><div class="brand"><div class="crest">'+esc(state.crestLetters||'NSW')+'</div><div><b>'+esc(state.portalName)+'</b><small>'+esc(state.portalSubtitle||'Staff Access')+'</small></div></div>'+
+ const sidebar='<aside class="sidebar"><div class="brand">'+crestHtml()+'<div><b>'+esc(state.portalName)+'</b><small>'+esc(state.portalSubtitle||'Staff Access')+'</small></div></div>'+
   sidebarSearchHtml()+navItems().map(({group,items})=>'<div class="navlabel"><span>'+esc(group.title)+'</span>'+(isAdmin()?'<span class="row" style="gap:3px"><button class="iconbtn" title="Rename heading" onclick="renameSidebarGroup(\''+esc(group.id)+'\')">✎</button><button class="iconbtn" title="Move heading up" onclick="moveSidebarHeading(\''+esc(group.id)+'\',-1)">↑</button><button class="iconbtn" title="Move heading down" onclick="moveSidebarHeading(\''+esc(group.id)+'\',1)">↓</button></span>':'')+'</div><nav>'+
    items.map(name=>{const cp=customPageByName(name);if(cp&&!canSee(cp.visibleRoles))return '';
     return '<div class="nav-entry"><button class="navbtn '+(state.page===name?'active':'')+'" onclick="'+(cp?'goCustomPage(\''+esc(cp.id)+'\')':'go(\''+esc(name)+'\')')+'"><span class="dot"></span><span>'+esc(name)+'</span></button>'+
@@ -1008,7 +1009,7 @@ function render(){applyTheme();
   (state.showRoleBadges!==false?'<div class="row" style="margin-top:7px">'+accountRoles(me()).map(r=>'<span class="pill">'+esc(r)+'</span>').join('')+'</div>':'')+'</div>'+
   '<button class="secondary" onclick="logout()">Sign out</button></div></aside>';
  const topPages=(state.topBarPages||[]).filter(t=>t.enabled!==false&&canSee(t.visibleRoles));
- const topbar=state.showTopBar===false?'':'<div class="topbar '+(state.topBarSticky!==false?'sticky':'')+'" role="banner"><button class="ghost small menu-btn" aria-label="Open menu" onclick="toggleSidebar()">☰ Menu</button>'+
+ const topbar=state.showTopBar===false?'':'<div class="topbar '+(state.topBarSticky!==false?'sticky':'')+'" role="banner"><button class="ghost small menu-btn" aria-label="Open menu" onclick="toggleSidebar()">☰ Menu</button>'+(state.portalIcon?crestHtml('width:34px;height:34px;flex-basis:34px;border-radius:10px'):'')+
   (state.showAreaSwitcher!==false?'<select aria-label="Section" onchange="switchArea(this.value)">'+areas.map(a=>'<option '+(a===state.selectedArea?'selected':'')+' value="'+esc(a)+'">'+esc(a)+'</option>').join('')+'</select>':'<b>'+esc(state.selectedArea)+'</b>')+
   '<div class="topbar-pages">'+topPages.map(t=>'<button class="topbar-btn '+(state.page==='top:'+t.id?'active':'')+'" onclick="openTopBarPage(\''+esc(t.id)+'\')">'+esc(t.icon||'')+' '+esc(t.label)+'</button>').join('')+'</div>'+
   '<div style="flex:1"></div>'+
@@ -1027,10 +1028,10 @@ function switchArea(area){state.selectedArea=area;if(me())me().lastArea=area;sav
 function openTopBarPage(id){state.page='top:'+id;save({shared:false});render();window.scrollTo({top:0,behavior:'smooth'})}
 function enterArea(area){state.selectedArea=area;state.needsAreaSelection=false;if(me())me().lastArea=area;const p=me()?.preferences||{};state.page=p.startPage||state.defaultLandingPage||'Overview';save({shared:false});render()}
 function renderAreaPicker(){applyTheme();const areas=accessibleAreas();
- document.getElementById('app').innerHTML='<div class="auth"><div style="width:min(860px,100%)"><div class="brand" style="margin-bottom:18px"><div class="crest">'+esc(state.crestLetters||'NSW')+'</div><div><b>'+esc(state.portalName)+'</b><small>'+esc(state.portalSubtitle||'Staff Access')+'</small></div></div><h1>Choose your section</h1><p class="muted">Pick a workspace area to enter. You can switch at any time from the top bar.</p><div class="area-grid">'+
+ document.getElementById('app').innerHTML='<div class="auth"><div style="width:min(860px,100%)"><div class="brand" style="margin-bottom:18px">'+crestHtml()+'<div><b>'+esc(state.portalName)+'</b><small>'+esc(state.portalSubtitle||'Staff Access')+'</small></div></div><h1>Choose your section</h1><p class="muted">Pick a workspace area to enter. You can switch at any time from the top bar.</p><div class="area-grid">'+
  areas.map((a,i)=>'<button class="area-card" onclick="enterAreaByIndex('+i+')"><b>'+esc(a)+'</b><span>'+esc(state.areaDescriptions?.[a]||'')+'</span></button>').join('')+
  '</div><div class="actions" style="justify-content:flex-start"><button class="secondary" onclick="logout()">Sign out</button></div></div></div>'}
-function renderMaintenance(){applyTheme();document.getElementById('app').innerHTML='<div class="auth"><div class="authbox"><div class="brand"><div class="crest">'+esc(state.crestLetters||'NSW')+'</div><div><b>'+esc(state.portalName)+'</b><small>'+esc(state.portalSubtitle||'Staff Access')+'</small></div></div><h2>Portal maintenance</h2><p class="muted" style="line-height:1.6">'+esc(state.maintenanceMessage||'The portal is temporarily unavailable while administrators carry out maintenance. Please try again later.')+'</p><button class="secondary" style="width:100%" onclick="logout()">Sign out</button></div></div>'}
+function renderMaintenance(){applyTheme();document.getElementById('app').innerHTML='<div class="auth"><div class="authbox"><div class="brand">'+crestHtml()+'<div><b>'+esc(state.portalName)+'</b><small>'+esc(state.portalSubtitle||'Staff Access')+'</small></div></div><h2>Portal maintenance</h2><p class="muted" style="line-height:1.6">'+esc(state.maintenanceMessage||'The portal is temporarily unavailable while administrators carry out maintenance. Please try again later.')+'</p><button class="secondary" style="width:100%" onclick="logout()">Sign out</button></div></div>'}
 function view(){const page=state.page||'Overview';
  if(page.startsWith('top:')){const t=(state.topBarPages||[]).find(x=>x.id===page.slice(4));if(!t||!canSee(t.visibleRoles))return '<div class="empty">This page is not available for your role.</div>';
   return '<div class="heading"><div><h1>'+esc(t.icon||'')+' '+esc(t.heading||t.label)+'</h1><div class="muted">'+esc(state.selectedArea)+'</div></div>'+(isAdmin()?'<button class="secondary" onclick="editTopBarPage(\''+esc(t.id)+'\')">✎ Edit page</button>':'')+'</div><div class="card">'+markdown(t.body)+'</div>'+(t.id==='discord-bots'?botCardsView():'')}
@@ -1168,7 +1169,7 @@ function settingsAppearance(){const c={...ORIGINAL_COLOURS,...(state.colours||{}
  return '<div class="card" style="margin-bottom:16px"><h3>Portal identity</h3>'+
  textRow('portalName','Portal name','Shown in the sidebar and sign-in screen.',state.portalName)+
  textRow('portalSubtitle','Portal subtitle','Small text under the portal name.',state.portalSubtitle)+
- textRow('crestLetters','Crest letters','Letters inside the crest badge (e.g. NSW).',state.crestLetters)+
+ textRow('crestLetters','Crest letters','Letters inside the crest badge (e.g. NSW). Used when no portal icon image is set.',state.crestLetters)+portalIconSettingsHtml()+
  textRow('welcomeMessage','Welcome message','Heading on Overview. Leave blank for “Welcome, name”.',state.welcomeMessage)+
  textRow('footerText','Footer text','Shown at the bottom of every page.',state.footerText)+'</div>'+
  '<div class="card" style="margin-bottom:16px"><h3>Theme presets</h3><p class="small muted">One click applies a full colour theme for everyone. Original Navy/Gold is your exact original palette.</p><div class="preset-grid">'+Object.entries(THEME_PRESETS).map(([id,t])=>'<button class="preset-card" style="background:linear-gradient(150deg,'+t.colours.panel2+','+t.colours.bg+')" onclick="applyThemePreset(\''+id+'\')"><b>'+t.name+'</b><div class="preset-dots"><span style="background:'+t.colours.bg+'"></span><span style="background:'+t.colours.panel2+'"></span><span style="background:'+t.colours.accent+'"></span><span style="background:'+t.colours.text+'"></span></div><span class="small muted">'+t.desc+'</span>'+(state.themePreset===id?' <span class="pill">Active</span>':'')+'</button>').join('')+'</div>'+
@@ -1435,7 +1436,7 @@ const ADMIN_EXTRA_ROWS=[
  ['showAccountRoleSummary','Show account role summary','Display assigned roles in each registered account card.'],
  ['showAccountDepartmentSummary','Show department access summary','Display department access controls in each account card.'],
  ['showRegistrationStatus','Show registration status','Display whether new account requests are enabled.']];
-function settingsAdvanced(){return (isAdmin()?'<div class="card" style="margin-bottom:16px"><h3>Backup & restore (Admin only)</h3><p class="small muted">Export the whole shared portal (pages, settings, colours, motion, directory) as JSON, or restore from a backup. Accounts are not included.</p><div class="toolbar"><button onclick="exportPortalBackup()">Export portal backup</button><button class="secondary" onclick="importPortalPrompt()">Import / restore backup</button><button class="secondary" onclick="exportTheme()">Export theme only</button></div></div>':'')+'<div class="card" style="margin-bottom:16px"><h3>Additional administrator settings</h3><p class="small muted">Portal-wide controls. Only administrators can change these.</p>'+
+function settingsAdvanced(){return (isAdmin()?saveDiagnosticsHtml():'')+(isAdmin()?'<div class="card" style="margin-bottom:16px"><h3>Backup & restore (Admin only)</h3><p class="small muted">Export the whole shared portal (pages, settings, colours, motion, directory) as JSON, or restore from a backup. Accounts are not included.</p><div class="toolbar"><button onclick="exportPortalBackup()">Export portal backup</button><button class="secondary" onclick="importPortalPrompt()">Import / restore backup</button><button class="secondary" onclick="exportTheme()">Export theme only</button></div></div>':'')+'<div class="card" style="margin-bottom:16px"><h3>Additional administrator settings</h3><p class="small muted">Portal-wide controls. Only administrators can change these.</p>'+
  ADMIN_EXTRA_ROWS.map(([key,title,desc])=>switchRow(key,title,desc,key!=='enableAuditLog')).join('')+'</div>'+
  '<div class="card"><div class="row between"><h3>Activity log</h3><input class="searchbox" placeholder="Search activity…" value="'+esc(auditQuery)+'" oninput="auditQuery=this.value;render();const el=document.querySelector(\'.searchbox\');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}"><button class="secondary small" onclick="exportActivityLog()">Export CSV</button><button class="danger small" onclick="clearActivityLog()">Clear log</button></div><label>Filter by staff email</label><input placeholder="e.g. admin@…" value="'+esc(auditUser)+'" oninput="auditUser=this.value;render()">'+
  ((state.activityLog||[]).length?'<div class="list">'+state.activityLog.filter(a=>(!auditQuery||(a.action+' '+(a.by||'')).toLowerCase().includes(auditQuery.toLowerCase()))&&(!auditUser||(a.by||'').toLowerCase().includes(auditUser.toLowerCase()))).slice(0,30).map(a=>'<div class="item"><div style="flex:1"><b>'+esc(a.action)+'</b><div class="small muted">'+esc(a.by||'')+' · '+new Date(a.at).toLocaleString()+'</div></div></div>').join('')+'</div>':'<div class="empty">No activity recorded yet. Turn on “Record activity log” above.</div>')+'</div>'}
@@ -1570,7 +1571,88 @@ const SUPABASE_URL='https://fqgjzokwlekgevkbtihf.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_xYqONUo6k9Dr2XRLqoQPFQ_YBJrvjIn';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 let remoteSaveChain=Promise.resolve(),sharedChannel=null,remoteBootComplete=false;
-function sharedPayload(){const copy={...state};delete copy.accounts;delete copy.current;delete copy.page;delete copy.selectedArea;delete copy.needsAreaSelection;delete copy.demoPassword;delete copy.theme;delete copy.uiSounds;delete copy.reducedMotion;return JSON.parse(JSON.stringify(copy))}
+/* --- Save diagnostics + slim shared payload (fix: save pending) --- */
+let lastSaveDiag={status:'Not saved yet this session',at:0,payloadKB:0,error:'',code:'',rev:0,attempts:0};
+let _baselineCache=null,_saveInFlight=false,_saveDirty=false,_saveWaiters=[],_retryTimer=null,_lastServerRev=0;
+const _ENSURE_FNS=['bbEnsure','bcEnsure','bdEnsure','beEnsure','bfEnsure','bgEnsure','bhEnsure','biEnsure','bjEnsure','bkEnsure','blEnsure','bmEnsure','bnEnsure','boEnsure','bpEnsure','bqEnsure','brEnsure','bsEnsure','btEnsure','buEnsure','bvEnsure','bwEnsure','bxEnsure','byEnsure'];
+function baselineState(){if(_baselineCache)return _baselineCache;const keep=state;
+ try{state=structuredClone(defaultState);state.accounts=[];state.current=null;
+  _ENSURE_FNS.forEach(n=>{try{const f=eval(n);if(typeof f==='function')f()}catch(e){}});
+  _baselineCache=JSON.parse(JSON.stringify(state))}
+ catch(e){console.warn('Baseline build failed',e);_baselineCache=JSON.parse(JSON.stringify(defaultState))}
+ finally{state=keep}return _baselineCache}
+function _stripVolatile(v){if(Array.isArray(v))return v.map(_stripVolatile);
+ if(v&&typeof v==='object'){const o={};for(const k of Object.keys(v)){if(k==='at'||k==='updatedAt')continue;o[k]=_stripVolatile(v[k])}return o}return v}
+const _SHARED_SKIP=new Set(['accounts','current','page','selectedArea','needsAreaSelection','demoPassword','theme','uiSounds','reducedMotion','_rev','_savedAt']);
+function slimPayloadObject(obj){const base=baselineState();const out={version:2};
+ for(const k of Object.keys(obj||{})){if(_SHARED_SKIP.has(k))continue;
+  try{if(JSON.stringify(_stripVolatile(obj[k]))!==JSON.stringify(_stripVolatile(base[k])))out[k]=JSON.parse(JSON.stringify(obj[k]))}catch(e){}}
+ return out}
+function sharedPayload(){return slimPayloadObject(state)}
+function fullSharedPayloadForBackup(){const copy={...state};_SHARED_SKIP.forEach(k=>delete copy[k]);return JSON.parse(JSON.stringify(copy))}
+function saveDiagnosticsHtml(){const d=lastSaveDiag;const a=me();
+ const kb=(JSON.stringify(sharedPayload()).length/1024).toFixed(1);
+ return '<div class="card" style="margin-bottom:16px"><h3>💾 Save diagnostics</h3>'
+ +'<p class="small muted" style="line-height:1.6">Shared saves now send only what changed from the built-in defaults, so a small settings change sends a small payload. Failed saves retry automatically when you are back online — you do not need to sign in again.</p>'
+ +'<div class="list">'
+ +'<div class="item"><div style="flex:1"><b>Last save</b><div class="small muted">'+esc(d.status)+(d.at?' · '+new Date(d.at).toLocaleTimeString():'')+'</div></div><span class="pill '+(d.error?'bad':'good')+'">'+(d.error?'Pending':'OK')+'</span></div>'
+ +'<div class="item"><div style="flex:1"><b>Payload size</b><div class="small muted">Next save ≈ '+kb+' KB'+(d.payloadKB?' · last attempt '+d.payloadKB+' KB':'')+' · revision '+(d.rev||_lastServerRev||0)+'</div></div></div>'
+ +'<div class="item"><div style="flex:1"><b>Your account</b><div class="small muted">'+esc(a?.email||'')+' · role '+esc(accountRoles(a).join(', '))+' · status '+esc(a?.status||'')+'</div></div></div>'
+ +(d.error?'<div class="item"><div style="flex:1"><b>Last error</b><div class="small" style="color:var(--danger);line-height:1.55">'+esc((d.code?d.code+': ':'')+d.error)+'</div></div></div>':'')
+ +'</div><div class="toolbar" style="margin-top:12px"><button onclick="retrySaveNow()">Retry save now</button><button class="secondary" onclick="render()">Refresh diagnostics</button></div></div>'}
+async function retrySaveNow(){toast('Retrying shared save…');try{await queueSharedSave();toast('Saved to the shared portal ✓');render()}catch(e){toast('Save still pending: '+(e?.message||'connection error'));render()}}
+function scheduleSaveRetry(){if(_retryTimer)return;_retryTimer=setTimeout(()=>{_retryTimer=null;flushPendingSharedSave()},15000)}
+try{window.addEventListener('online',()=>flushPendingSharedSave());
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)flushPendingSharedSave()});
+ setInterval(()=>{if(state.current&&remoteBootComplete&&localStorage.getItem('nswrp_pending_shared_save'))flushPendingSharedSave()},45000)}catch(e){}
+/* --- Portal icon (Settings > Portal identity) --- */
+function crestHtml(style=''){const icon=state.portalIcon||'';
+ const shape=state.portalIconShape||'rounded';const radius=shape==='circle'?'50%':shape==='square'?'4px':'15px';
+ if(icon)return '<div class="crest portal-icon" style="border-radius:'+radius+';background:'+esc(state.portalIconBg||'#101b2d')+';'+style+'"><img src="'+esc(icon)+'" alt="Portal icon" style="object-fit:'+esc(state.portalIconFit||'cover')+'"></div>';
+ return '<div class="crest" style="border-radius:'+radius+';'+style+'">'+esc(state.crestLetters||'NSW')+'</div>'}
+function portalIconSettingsHtml(){if(!isAdmin())return '';
+ const shape=state.portalIconShape||'rounded',fit=state.portalIconFit||'cover';
+ return '<label>Portal icon</label><div class="small muted" style="margin:-4px 0 10px;line-height:1.55">Upload an image for the icon at the top of the left sidebar. It also shows on the sign-in screen, top bar and browser tab, and saves for everyone. Images are resized to 256×256 so saving stays fast.</div>'
+ +'<div class="row" style="align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px">'+crestHtml('width:64px;height:64px;flex-basis:64px;font-size:17px')
+ +'<div class="small muted" style="flex:1;min-width:180px;line-height:1.55">'+(state.portalIcon?'Custom icon is on. Remove it to go back to the crest letters.':'No image yet — the crest letters are showing.')+'</div></div>'
+ +'<div class="icon-drop" ondragover="event.preventDefault()" ondrop="dropPortalIcon(event)"><b>Upload icon</b><div class="small" style="margin:6px 0 10px">Drag &amp; drop a PNG, JPG, WebP or SVG here, or</div>'
+ +'<label class="secondary" style="display:inline-block;padding:10px 15px;border-radius:11px;cursor:pointer;font-weight:800;color:var(--text)">Choose image<input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" style="display:none" onchange="uploadPortalIcon(this)"></label></div>'
+ +'<label>Or paste an image URL</label><div class="row" style="flex-wrap:nowrap"><input id="portalIconUrl" placeholder="https://…/icon.png" value="'+(state.portalIcon&&/^https?:/.test(state.portalIcon)?esc(state.portalIcon):'')+'"><button class="secondary" onclick="applyPortalIconUrl()">Use URL</button></div>'
+ +'<div class="two"><div><label>Icon shape</label><select onchange="setAdminSetting(\'portalIconShape\',this.value)">'+[['rounded','Rounded square'],['circle','Circle'],['square','Square']].map(([v,l])=>'<option value="'+v+'" '+(shape===v?'selected':'')+'>'+l+'</option>').join('')+'</select></div>'
+ +'<div><label>Image fit</label><select onchange="setAdminSetting(\'portalIconFit\',this.value)">'+[['cover','Cover (fill)'],['contain','Contain (whole image)']].map(([v,l])=>'<option value="'+v+'" '+(fit===v?'selected':'')+'>'+l+'</option>').join('')+'</select></div></div>'
+ +'<div class="settingline"><div><b>Icon background colour</b><div class="small muted">Behind the image, useful for transparent logos.</div></div><input type="color" value="'+esc(state.portalIconBg||'#101b2d')+'" onchange="setAdminSetting(\'portalIconBg\',this.value)"></div>'
+ +(state.portalIcon?'<div class="actions"><button class="danger" onclick="removePortalIcon()">Remove icon (back to crest letters)</button></div>':'')}
+function setPortalIcon(value){if(!isAdmin())return toast('Portal icon is for administrators only.');
+ state.portalIcon=value||'';logActivity(value?'Updated portal icon':'Removed portal icon');save();render();
+ toast(value?'Portal icon saved for everyone ✓':'Portal icon removed.')}
+function removePortalIcon(){setPortalIcon('')}
+function applyPortalIconUrl(){if(!isAdmin())return;const v=(document.getElementById('portalIconUrl')?.value||'').trim();
+ if(!/^https?:\/\/\S+$/.test(v))return toast('Paste a valid https:// image URL.');
+ if(v.length>2000)return toast('That URL is too long — upload the image instead.');
+ setPortalIcon(v)}
+function dropPortalIcon(ev){ev.preventDefault();const f=ev.dataTransfer?.files?.[0];if(f)processPortalIconFile(f)}
+function uploadPortalIcon(input){const f=input?.files?.[0];if(f)processPortalIconFile(f);if(input)input.value=''}
+function processPortalIconFile(file){if(!isAdmin())return toast('Portal icon is for administrators only.');
+ if(!/^image\/(png|jpeg|webp|svg\+xml)$/.test(file.type||''))return toast('Please choose a PNG, JPG, WebP or SVG image.');
+ if(file.size>8*1024*1024)return toast('That image is over 8 MB — please choose a smaller one.');
+ const reader=new FileReader();
+ reader.onerror=()=>toast('That image could not be read. Try another file.');
+ if(file.type==='image/svg+xml'){reader.onload=()=>{const text=String(reader.result||'');
+   if(text.length>60000)return toast('That SVG is too large — please choose one under 60 KB.');
+   setPortalIcon('data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(text))))};
+  reader.readAsText(file);return}
+ reader.onload=()=>{const img=new Image();
+  img.onerror=()=>toast('That image could not be opened. Try a PNG or JPG.');
+  img.onload=()=>{try{let size=256,quality=0.85,data='';
+    for(let attempt=0;attempt<6;attempt++){const canvas=document.createElement('canvas');canvas.width=size;canvas.height=size;
+     const ctx=canvas.getContext('2d');const scale=Math.max(size/img.width,size/img.height);
+     const w=img.width*scale,h=img.height*scale;ctx.drawImage(img,(size-w)/2,(size-h)/2,w,h);
+     data=canvas.toDataURL('image/webp',quality);if(!data.startsWith('data:image/webp'))data=canvas.toDataURL('image/jpeg',quality);
+     if(data.length<80000)break;quality-=0.15;if(quality<0.4){size=Math.round(size*0.75);quality=0.8}}
+    if(data.length>120000)return toast('That image is still too large after resizing — try a simpler image.');
+    setPortalIcon(data)}catch(e){console.error(e);toast('That image could not be resized. Try another file.')}};
+  img.src=String(reader.result||'')};
+ reader.readAsDataURL(file)}
 function personalKey(id){return 'nswrp_personal_'+(id||state.current||'guest')}
 function loadPersonal(id){try{return JSON.parse(localStorage.getItem(personalKey(id))||'{}')}catch{return{}}}
 function savePersonal(){const a=me();if(!a)return;try{localStorage.setItem(personalKey(a.id),JSON.stringify({displayName:a.displayName||'',preferences:a.preferences||{},lastArea:a.lastArea||''}))}catch(e){}
@@ -1585,11 +1667,11 @@ async function refreshProfiles(){const {data,error}=await sb.from('profiles').se
 async function loadSharedPortal(initial=false){
  const {data,error}=await sb.from('portal_state').select('data').eq('id',true).maybeSingle();if(error)throw error;
  if(!data)throw new Error('The shared portal data row is missing. Check the Supabase portal_state table.');
- const saved=data.data&&typeof data.data==='object'?data.data:{};delete saved.accounts;delete saved.current;
+ const saved=data.data&&typeof data.data==='object'?data.data:{};delete saved.accounts;delete saved.current;_lastServerRev=Number(saved._rev)||0;delete saved._rev;delete saved._savedAt;
  const current=state.current,accounts=state.accounts,page=state.page,selectedArea=state.selectedArea,needsAreaSelection=state.needsAreaSelection;
  const freshDefaults=saved.version!==2;
  const base=freshDefaults?{...structuredClone(defaultState),portalName:saved.portalName||defaultState.portalName}:{...structuredClone(defaultState),...saved};
- state={...base,accounts,current};
+ state={...base,accounts,current};state._rev=_lastServerRev;
  state.roles=Array.isArray(state.roles)&&state.roles.length?state.roles:structuredClone(defaultState.roles);
  state.areas=Array.isArray(state.areas)&&state.areas.length?state.areas:structuredClone(defaultState.areas);
  state.areaRoles={...defaultState.areaRoles,...(state.areaRoles||{})};
@@ -1610,28 +1692,73 @@ async function loadSharedPortal(initial=false){
   state.page=p.startPage||state.defaultLandingPage||'Overview';
   state.needsAreaSelection=state.requireAreaSelection!==false&&!p.rememberArea}
  else{state.page=page||'Overview';state.selectedArea=selectedArea||'General Staff';state.needsAreaSelection=!!needsAreaSelection}}
-function queueSharedSave(){const payload=sharedPayload(),userId=state.current;
- try{localStorage.setItem('nswrp_pending_shared_save',JSON.stringify({userId,payload,at:Date.now()}))}catch(e){}
- const task=remoteSaveChain.catch(()=>{}).then(async()=>{
-  const {data,error}=await sb.from('portal_state').update({data:payload}).eq('id',true).select('id').maybeSingle();
-  if(error)throw error;
-  if(!data)throw new Error('Supabase did not update the shared portal row. Check the portal_state UPDATE policy and can_edit_portal() function.');
-  try{const pending=JSON.parse(localStorage.getItem('nswrp_pending_shared_save')||'null');if(pending&&pending.userId===userId&&JSON.stringify(pending.payload)===JSON.stringify(payload))localStorage.removeItem('nswrp_pending_shared_save')}catch(e){}
+async function attemptSharedUpdate(payload){
+ let {data,error}=await sb.from('portal_state').update({data:payload}).eq('id',true).select('id').maybeSingle();
+ if(error&&(/jwt|token|unauthor|expired/i.test(error.message||'')||error.code==='PGRST301')){
+  try{await sb.auth.refreshSession()}catch(e){}
+  ({data,error}=await sb.from('portal_state').update({data:payload}).eq('id',true).select('id').maybeSingle())}
+ if(error)throw error;
+ if(!data){
+  const chk=await sb.from('portal_state').select('id').eq('id',true).maybeSingle();
+  if(chk.data)throw new Error('Supabase did not update the shared portal row. This is usually the portal_state UPDATE policy / can_edit_portal() check — your profile must be Admin or Editor and Active.');
+  const ins=await sb.from('portal_state').insert({id:true,data:payload}).select('id').maybeSingle();
+  if(ins.error)throw ins.error;
+  if(!ins.data)throw new Error('Supabase did not create the shared portal row. Check the portal_state INSERT policy and can_edit_portal() function.')}
+ return true}
+function queueSharedSave(){
+ if(_saveInFlight){_saveDirty=true;return new Promise((res,rej)=>_saveWaiters.push({res,rej}))}
+ return runSharedSave()}
+async function runSharedSave(){
+ _saveInFlight=true;const userId=state.current;
+ const payload=sharedPayload();
+ payload._rev=Math.max(Number(state._rev)||0,_lastServerRev)+1;payload._savedAt=Date.now();state._rev=payload._rev;
+ lastSaveDiag={...lastSaveDiag,status:'Saving…',payloadKB:(JSON.stringify(payload).length/1024).toFixed(1),rev:payload._rev,error:'',code:''};
+ try{localStorage.setItem('nswrp_pending_shared_save',JSON.stringify({userId,payload,at:Date.now()}))}catch(e){console.warn('Pending save could not be stored locally',e)}
+ try{
+  let lastErr=null;
+  for(let attempt=1;attempt<=3;attempt++){lastSaveDiag.attempts=attempt;
+   try{await attemptSharedUpdate(payload);lastErr=null;break}
+   catch(e){lastErr=e;console.error('Shared save attempt '+attempt+' failed:',e);
+    if(attempt<3&&navigator.onLine!==false)await new Promise(r=>setTimeout(r,800*attempt))}}
+  if(lastErr)throw lastErr;
+  _lastServerRev=payload._rev;
+  lastSaveDiag={status:'Saved to the shared portal ✓',at:Date.now(),payloadKB:(JSON.stringify(payload).length/1024).toFixed(1),error:'',code:'',rev:payload._rev,attempts:lastSaveDiag.attempts};
+  try{const pending=JSON.parse(localStorage.getItem('nswrp_pending_shared_save')||'null');
+   if(pending&&pending.userId===userId&&(pending.payload?._rev||0)<=payload._rev)localStorage.removeItem('nswrp_pending_shared_save')}catch(e){}
   try{localStorage.setItem(KEY,JSON.stringify(state));localStorage.setItem('nswrp_cached_portal',JSON.stringify(payload))}catch(e){}
-  return true});
- remoteSaveChain=task;return task}
-async function flushPendingSharedSave(){try{const pending=JSON.parse(localStorage.getItem('nswrp_pending_shared_save')||'null');
- if(!pending||pending.userId!==state.current||!(isAdmin()||role()==='Editor'))return;
+  return true;
+ }catch(e){
+  lastSaveDiag={status:'Save pending — will retry automatically',at:Date.now(),payloadKB:(JSON.stringify(payload).length/1024).toFixed(1),error:e?.message||'connection error',code:e?.code||'',rev:payload._rev,attempts:lastSaveDiag.attempts};
+  scheduleSaveRetry();throw e;
+ }finally{
+  _saveInFlight=false;
+  if(_saveDirty){_saveDirty=false;const waiters=_saveWaiters;_saveWaiters=[];
+   runSharedSave().then(v=>waiters.forEach(w=>w.res(v)),e=>waiters.forEach(w=>w.rej(e)))}}
+}
+async function flushPendingSharedSave(){try{
+ const pending=JSON.parse(localStorage.getItem('nswrp_pending_shared_save')||'null');
+ if(!pending||pending.userId!==state.current||!(isAdmin()||role()==='Editor')||!remoteBootComplete||_saveInFlight)return;
  if(pending.payload?.version!==2){localStorage.removeItem('nswrp_pending_shared_save');return}
- const {data,error}=await sb.from('portal_state').update({data:pending.payload}).eq('id',true).select('id').maybeSingle();
- if(!error&&data){localStorage.removeItem('nswrp_pending_shared_save');await loadSharedPortal(false)}}catch(e){console.warn('Pending shared save could not be flushed yet',e)}}
+ /* Slim any old full-size pending payload, and never overwrite newer server data. */
+ let payload=pending.payload;
+ if(!payload._rev)payload={...slimPayloadObject(payload),_rev:Math.max(Number(state._rev)||0,_lastServerRev)+1,_savedAt:Date.now()};
+ try{const {data}=await sb.from('portal_state').select('data').eq('id',true).maybeSingle();
+  const serverRev=Number(data?.data?._rev)||0;
+  if(serverRev>=payload._rev&&pending.at&&Date.now()-pending.at>60000){
+   console.info('Discarding stale pending save; newer shared data exists (rev '+serverRev+').');
+   localStorage.removeItem('nswrp_pending_shared_save');await loadSharedPortal(false);render();return}}catch(e){}
+ state._rev=Math.max(Number(state._rev)||0,payload._rev-1);
+ /* Re-save current state (which includes the pending change) with a fresh revision. */
+ await queueSharedSave();render();
+ }catch(e){console.warn('Pending shared save could not be flushed yet',e);scheduleSaveRetry()}}
 function save(options={}){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
  savePersonal();
  if(options.shared===false||!state.current)return Promise.resolve(true);
  if(!isAdmin()&&role()!=='Editor')return Promise.resolve(true);
  if(!remoteBootComplete){queueSharedSave().catch(()=>{});return Promise.resolve(true)}
  const task=queueSharedSave();
- task.then(()=>toast('Saved to the shared portal.')).catch(e=>{console.error('Shared portal save failed:',e);toast('Save pending — will retry when you next sign in. ('+(e?.message||'connection error')+')')});
+ task.then(()=>toast('Saved to the shared portal ✓')).catch(e=>{console.error('Shared portal save failed:',e);
+  toast('Save pending — will retry automatically. ('+((e?.code?e.code+': ':'')+(e?.message||'connection error'))+')')});
  return task}
 async function persistStaffDirectory(){if(!sb||!state.current||!remoteBootComplete)throw new Error('The shared portal has not finished loading. Please sign in again.');
  if(!canManageDirectory())throw new Error('Administrator or directory-manager access is required.');return queueSharedSave()}
@@ -1664,7 +1791,7 @@ function connectedProviders(){const p=authUser?.app_metadata?.providers;return A
 
 function renderAuth(){applyTheme();const remembered=localStorage.getItem('nsw_staff_portal_remember_email')||'';const creating=authMode==='create';
  document.getElementById('app').innerHTML='<div class="auth"><div class="authbox">'+
- '<div class="brand"><div class="crest">'+esc(state.crestLetters||'NSW')+'</div><div><b>'+esc(state.portalName||defaultState.portalName)+'</b><small>'+esc(state.portalSubtitle||'Staff Access Portal')+'</small></div></div>'+
+ '<div class="brand">'+crestHtml()+'<div><b>'+esc(state.portalName||defaultState.portalName)+'</b><small>'+esc(state.portalSubtitle||'Staff Access Portal')+'</small></div></div>'+
  '<h2>'+(creating?'Request an account':esc(state.loginHeading||'Welcome back'))+'</h2>'+
  '<p class="muted small" style="line-height:1.55">'+(creating?'Create your staff login. Your account will remain pending until an administrator approves it.':esc(state.loginSubtext||'Sign in to access the shared NSW Roleplay staff portal.'))+'</p>'+
  (state.loginNoticeEnabled&&state.loginNoticeText?'<div class="notice">'+esc(state.loginNoticeText)+'</div>':'')+
@@ -1680,7 +1807,7 @@ async function finishSupabaseLogin(user){authUser=user;
  try{if(location.hash&&/access_token|refresh_token/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)}catch(e){}
  const {data:p,error}=await sb.from('profiles').select('*').eq('id',user.id).single();
  if(error||!p){console.error('Profile lookup failed:',error);await sb.auth.signOut();toast('Profile lookup failed: '+(error?.message||'No profile row was returned'));renderAuth();return}
- if(p.status==='Pending'){await sb.auth.signOut();document.getElementById('app').innerHTML='<div class="auth"><div class="authbox"><div class="brand"><div class="crest">'+esc(state.crestLetters||'NSW')+'</div><div><b>'+esc(state.portalName)+'</b><small>Staff Access Portal</small></div></div><div class="notice"><b>Approval pending</b><br>Your account request has been received. An administrator must approve it before you can enter the portal.</div><button style="width:100%" onclick="setAuthMode(\'login\')">Back to sign in</button></div></div>';return}
+ if(p.status==='Pending'){await sb.auth.signOut();document.getElementById('app').innerHTML='<div class="auth"><div class="authbox"><div class="brand">'+crestHtml()+'<div><b>'+esc(state.portalName)+'</b><small>Staff Access Portal</small></div></div><div class="notice"><b>Approval pending</b><br>Your account request has been received. An administrator must approve it before you can enter the portal.</div><button style="width:100%" onclick="setAuthMode(\'login\')">Back to sign in</button></div></div>';return}
  if(p.status==='Rejected'){await sb.auth.signOut();toast('This account was not approved. Please contact an administrator.');renderAuth();return}
  state.current=user.id;state.accounts=[localAccountFromProfile(p)];
  try{await loadSharedPortal(true);await refreshProfiles();remoteBootComplete=true;await flushPendingSharedSave();
@@ -1703,7 +1830,7 @@ async function registerAccount(){const email=document.getElementById('email')?.v
  try{const {data,error}=await sb.auth.signUp({email,password,options:{data:{requested_role:state.defaultUserRole||'Viewer'}}});
   if(error)throw error;
   if(data.session)await sb.auth.signOut();
-  document.getElementById('app').innerHTML='<div class="auth"><div class="authbox"><div class="brand"><div class="crest">'+esc(state.crestLetters||'NSW')+'</div><div><b>'+esc(state.portalName)+'</b><small>Staff Access Portal</small></div></div><div class="notice"><b>Account request submitted</b><br>Your account has been created and is waiting for administrator approval. You can sign in once it has been approved.</div><button style="width:100%" onclick="setAuthMode(\'login\')">Back to sign in</button></div></div>'}
+  document.getElementById('app').innerHTML='<div class="auth"><div class="authbox"><div class="brand">'+crestHtml()+'<div><b>'+esc(state.portalName)+'</b><small>Staff Access Portal</small></div></div><div class="notice"><b>Account request submitted</b><br>Your account has been created and is waiting for administrator approval. You can sign in once it has been approved.</div><button style="width:100%" onclick="setAuthMode(\'login\')">Back to sign in</button></div></div>'}
  catch(e){toast('Could not submit account request: '+(e.message||'Please try again.'));if(button){button.disabled=false;button.textContent='Submit account request'}}}
 function createFirst(){return registerAccount()}
 async function logout(){authUser=null;remoteBootComplete=false;state.current=null;state.accounts=[];if(sharedChannel){sb.removeChannel(sharedChannel);sharedChannel=null}await sb.auth.signOut();authMode='login';renderAuth()}
@@ -1750,7 +1877,7 @@ function pageSnapshots(id){const pg=state.pages.find(x=>String(x.id)===String(id
  openModal('<h2>Page snapshots</h2><p class="muted small">'+esc(pg.title)+' — save a snapshot before big edits, restore any time.</p><div class="toolbar"><button onclick="savePageSnapshot(\''+esc(id)+'\')">Save snapshot now</button></div><div class="list" style="margin-top:14px">'+(snaps.length?snaps.map((sn,i)=>'<div class="item"><div style="flex:1"><b>'+esc(sn.title)+'</b><div class="small muted">'+new Date(sn.at).toLocaleString()+' · '+esc(sn.by||'')+'</div></div><button class="secondary small" onclick="restorePageSnapshot(\''+esc(id)+'\','+i+')">Restore</button></div>').join(''):'<div class="empty">No snapshots yet.</div>')+'</div><div class="actions"><button class="secondary" onclick="closeModal()">Close</button></div>')}
 function savePageSnapshot(id){const pg=state.pages.find(x=>String(x.id)===String(id));if(!pg)return;state.pageSnapshots=state.pageSnapshots||{};state.pageSnapshots[id]=[{title:pg.title,body:pg.body,area:pg.area,visibleRoles:pg.visibleRoles||[],at:Date.now(),by:me()?.email||''},...(state.pageSnapshots[id]||[])].slice(0,10);logActivity('Snapshot saved for '+pg.title);save();pageSnapshots(id);toast('Snapshot saved.')}
 function restorePageSnapshot(id,i){const pg=state.pages.find(x=>String(x.id)===String(id));const sn=((state.pageSnapshots||{})[id]||[])[i];if(!pg||!sn)return;Object.assign(pg,{title:sn.title,body:sn.body,area:sn.area,visibleRoles:sn.visibleRoles});logActivity('Restored snapshot of '+pg.title);closeModal();save();render();toast('Snapshot restored.')}
-function exportPortalBackup(){if(!isAdmin())return;downloadText('nswrp-portal-backup.json',JSON.stringify(sharedPayload(),null,2));logActivity('Exported portal backup');toast('Portal backup exported.')}
+function exportPortalBackup(){if(!isAdmin())return;downloadText('nswrp-portal-backup.json',JSON.stringify(fullSharedPayloadForBackup(),null,2));logActivity('Exported portal backup');toast('Portal backup exported.')}
 function importPortalPrompt(){if(!isAdmin())return;openModal('<h2>Restore portal backup</h2><p class="muted small">Paste a portal backup JSON. This replaces shared pages, settings, colours and motion for everyone. Accounts are untouched.</p><textarea id="portalImport" rows="10"></textarea><div class="actions"><button class="secondary" onclick="closeModal()">Cancel</button><button class="danger" onclick="importPortalBackup()">Restore backup</button></div>')}
 function importPortalBackup(){if(!isAdmin())return;try{const data=JSON.parse(document.getElementById('portalImport').value);if(!data||typeof data!=='object'||!Array.isArray(data.pages))throw new Error('Not a valid portal backup');const keep={accounts:state.accounts,current:state.current,page:state.page,selectedArea:state.selectedArea,needsAreaSelection:state.needsAreaSelection};state={...structuredClone(defaultState),...data,...keep};state.motion={...defaultState.motion,...(state.motion||{})};state.colours={...ORIGINAL_COLOURS,...(state.colours||{})};logActivity('Restored portal backup');closeModal();save();render();toast('Backup restored for everyone.')}catch(e){toast('Restore failed: '+e.message)}}
 function openNotifications(){const msgs=(state.messages||[]).filter(m=>canSee(m.visibleRoles)&&messageLive(m)).sort((a,b)=>(b.pinned-a.pinned)||(b.at-a.at));
@@ -1856,7 +1983,7 @@ const _directoryOvernight=staffDirectoryView;staffDirectoryView=function(){const
  const tools='<div class="card" style="margin-bottom:16px"><div class="row between" style="flex-wrap:wrap;gap:10px"><div><h3 style="margin:0">Directory tools</h3><div class="small muted">'+(state.staffMembers||[]).length+' staff · '+(state.areas||[]).map(a=>esc(a)+': '+(state.staffMembers||[]).filter(m=>(m.area||'General Staff')===a).length).join(' · ')+'</div></div><div class="toolbar"><button class="secondary" onclick="window.print()">🖨 Print directory</button>'+(canManageDirectory()?'<button class="secondary" onclick="overnightImportCsv()">⬆ Bulk import CSV</button>':'')+'</div></div>'+(anniv.length?'<div class="callout good" style="margin-top:12px">🎉 Work anniversary today: '+anniv.map(m=>esc(m.name)).join(', ')+'</div>':'')+'</div>';
  return tools+base};
 /* Training certificates, calendar month, polls export, roster hours */
-function overnightCertificate(moduleId){const m=(state.trainingModules||[]).find(x=>x.id===moduleId);if(!m)return;openModal('<div class="certificate"><div class="crest" style="margin:0 auto 14px">'+esc(state.crestLetters||'NSW')+'</div><h2>Certificate of Completion</h2><p class="muted">This certifies that</p><h3>'+esc(me()?.displayName||me()?.email||'Staff member')+'</h3><p class="muted">has completed</p><h3>'+esc(m.title)+'</h3><p class="small muted">'+melbourneNow().toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'})+' · '+esc(state.portalName)+'</p></div><div class="actions"><button class="secondary" onclick="closeModal()">Close</button><button onclick="window.print()">🖨 Print certificate</button></div>')}
+function overnightCertificate(moduleId){const m=(state.trainingModules||[]).find(x=>x.id===moduleId);if(!m)return;openModal('<div class="certificate">'+crestHtml('margin:0 auto 14px')+'<h2>Certificate of Completion</h2><p class="muted">This certifies that</p><h3>'+esc(me()?.displayName||me()?.email||'Staff member')+'</h3><p class="muted">has completed</p><h3>'+esc(m.title)+'</h3><p class="small muted">'+melbourneNow().toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'})+' · '+esc(state.portalName)+'</p></div><div class="actions"><button class="secondary" onclick="closeModal()">Close</button><button onclick="window.print()">🖨 Print certificate</button></div>')}
 const _trainingOvernight=trainingView;trainingView=function(){const base=_trainingOvernight();const prog=trainingProgress();const done=(state.trainingModules||[]).filter(m=>canSee(m.visibleRoles)&&m.items.length&&(prog[m.id]||[]).length>=m.items.length);
  return base+(done.length?'<div class="card" style="margin-top:16px"><h3>🏅 Your certificates</h3><div class="list">'+done.map(m=>'<div class="item"><div style="flex:1"><b>'+esc(m.title)+'</b><div class="small muted">100% complete</div></div><button class="secondary" onclick="overnightCertificate(\''+esc(m.id)+'\')">View certificate</button></div>').join('')+'</div></div>':'')};
 const _calendarOvernight=calendarView;calendarView=function(){const base=_calendarOvernight();const now=melbourneNow(),y=now.getFullYear(),mo=now.getMonth(),first=new Date(y,mo,1),days=new Date(y,mo+1,0).getDate(),start=(first.getDay()+6)%7;let cells='';for(let i=0;i<start;i++)cells+='<div class="cal-cell empty"></div>';

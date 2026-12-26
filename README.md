@@ -3593,3 +3593,25 @@ together — there is nothing to push batch by batch.
      users can link an additional identity.
   Until this is done, the button shows a friendly "Discord linking is
   being set up — ask an admin" message and email sign-in keeps working.
+
+## Save fix + Portal icon (27 Dec 2026)
+
+- **Save pending fix:** shared saves now send only what changed from the
+  built-in defaults (a settings change is ~1 KB instead of ~90 KB of
+  seeded example content). Saves coalesce when changed rapidly, retry
+  automatically (3 attempts, then every 15s / when back online / tab
+  refocused — no need to sign in again), refresh an expired session once,
+  and never let a stale pending save overwrite newer shared data
+  (revision check). The real Supabase error code/message is shown in the
+  toast and in **Settings > Advanced > Save diagnostics** (last save,
+  payload size, account role/status, last error, Retry save now).
+  If diagnostics shows a policy error, run `supabase-save-diagnostics.sql`
+  in the Supabase SQL Editor.
+- **Portal icon:** Settings > Appearance & Colours > Portal identity now
+  has **Upload icon** (drag & drop or choose PNG/JPG/WebP/SVG, or paste an
+  image URL). Uploads are resized to 256×256 (<80 KB target) so saving
+  stays fast. Shape (rounded/circle/square), fit (cover/contain) and
+  background colour options. The icon shows at the top of the left
+  sidebar, mobile drawer, top bar, sign-in screen and browser tab
+  (favicon), saves for everyone, and can be removed to return to the
+  crest letters.
