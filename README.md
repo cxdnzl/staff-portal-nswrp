@@ -192,3 +192,22 @@ project are unchanged; shared content was reset to fresh defaults.
 - Staff Spotlight widget on Overview (Admin editable, widget-order aware).
 - Pin/unpin content pages; pinned pages sort first with a 📌 badge.
 - Colour contrast checker in Appearance & Colours (text/muted/button ratios).
+
+### Batch 10 — Prepared locally, pending push approval (Lucas asleep)
+- Theme presets: Sydney Harbour, Lavender Calm, Mint Fresh, Rose Gold.
+- Sound packs: Dispatch, Bell. Personal quiet-hours mute (10pm–7am).
+- Page tags (editor field, pills on Overview), staff directory notes
+  field + CSV column, announcement templates.
+- Batch 10 pushed live with the yellow mouse glow (below).
+
+## Yellow mouse glow
+
+- A soft yellow glow (`#ffcf3f` by default) smoothly follows the mouse
+  around the whole screen — sign-in page and every portal section —
+  with eased, lagged movement (requestAnimationFrame + transform,
+  pointer-events: none, so it never blocks clicks).
+- On by default for everyone. Admin controls in Settings > Motion:
+  on/off, colour, size, intensity, follow speed and trail length;
+  these save shared for everyone. Personal override in My Settings:
+  on/off, colour and intensity. Reduced Motion or motion preset Off
+  disables it. Hidden on touch-only devices.
