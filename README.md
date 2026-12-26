@@ -164,3 +164,11 @@ project are unchanged; shared content was reset to fresh defaults.
   requester's profile so non-editors can submit).
 - Discord bot status cards on the Discord bots top-bar page, editable in
   Settings > Content & Directory. Request types editable there too.
+
+### Batch 6 — Overview widgets, scheduling, changelog, tour
+- Overview widget ordering (Settings > Content): stats, quota, upcoming
+  events, training progress, messages, checklist, pages, activity.
+- Message scheduling: show-from / hide-after per message.
+- Activity log: filter by staff email + CSV export.
+- What's New changelog page (admin editable) and a first-login onboarding
+  tour (replayable in My Settings).
