@@ -54,3 +54,19 @@ Fix note: Corrected email-format validation in the self-registration form so sta
 - Saved light/dark display mode in Settings.
 - Administrator-only User creation requests panel in Settings.
 - Administrators can right-click visible text to edit it; edits are saved in this browser.
+
+## Saving (shared portal)
+- Portal-wide data — pages, custom sidebar pages/headings, departments,
+  roles, announcements, staff directory, appearance, admin settings and
+  right-click text edits — saves to the Supabase `portal_state` row and is
+  shared with everyone. Admins and Editors can write it.
+- Accounts, approval status, roles and department access save to the
+  Supabase `profiles` table.
+- Personal settings (theme, sounds, text size, display name, last section,
+  etc.) save per user on the device. Run
+  `supabase-personal-settings.sql` once in Supabase to also save display
+  name/preferences across devices.
+- If a shared save cannot reach Supabase, it is kept as a pending save on
+  the device and retried automatically next sign-in.
+- Navigation and personal changes no longer trigger a shared save, so
+  Viewers do not get save-failed errors.
