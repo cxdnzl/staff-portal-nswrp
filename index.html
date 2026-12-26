@@ -5,16 +5,16 @@
 <title>New South Wales Staff Portal</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap');
-:root{--bg:#080d18;--panel:#111a2b;--panel2:#18243a;--line:#263651;--text:#f3f6fc;--muted:#96a6bd;--accent:#e0b52d;--danger:#e05b68;--good:#55c49a;--sidebar1:#101b2d;--sidebar2:#0b1423;--btntext:#151923;--input:#0a1322;--radius:16px;--sidebar-w:264px;--topbar-h:70px;--glow:13%;--shadow-a:.32;--anim:1;--font-scale:1}
+:root{--bg:#080d18;--panel:#111a2b;--panel2:#18243a;--line:#263651;--text:#f3f6fc;--muted:#96a6bd;--accent:#e0b52d;--danger:#e05b68;--good:#55c49a;--sidebar1:#101b2d;--sidebar2:#0b1423;--btntext:#151923;--input:#0a1322;--radius:16px;--sidebar-w:264px;--topbar-h:70px;--glow:13%;--shadow-a:.32;--anim:1;--font-scale:1;--nav-active:#e0b52d;--topbar-bg:#111a2b;--card-hover:#e0b52d;--scrollbar:#263651;--selection:#e0b52d;--link:#e0b52d;--pill:#e0b52d;--focus:#e0b52d;--glow-colour:#e0b52d;--sidebar-angle:180deg;--btn-angle:135deg;--ripple-colour:#ffffff;--ripple-opacity:.55;--hover-lift:-2px;--page-dur:.42s;--ease:cubic-bezier(.22,1,.36,1);--stagger:0ms}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;background:radial-gradient(ellipse at 75% -15%,color-mix(in srgb,var(--accent) var(--glow),transparent),transparent 38%),var(--bg);color:var(--text);font:calc(15px*var(--font-scale)) 'DM Sans',Inter,Segoe UI,Arial,sans-serif;min-height:100vh;transition:background .35s,color .35s}
+body{margin:0;background:radial-gradient(ellipse at 75% -15%,color-mix(in srgb,var(--glow-colour) var(--glow),transparent),transparent 38%),var(--bg);color:var(--text);font:calc(15px*var(--font-scale)) 'DM Sans',Inter,Segoe UI,Arial,sans-serif;min-height:100vh;transition:background .35s,color .35s}
 body.light-theme{--bg:#eef2f8;--panel:#ffffff;--panel2:#e6edf7;--line:#c9d5e6;--text:#14213a;--muted:#5a6d8a;--sidebar1:#16263f;--sidebar2:#0e1a2e;--input:#f4f7fc}
 button,input,select,textarea{font:inherit}
-button{position:relative;overflow:hidden;cursor:pointer;border:1px solid transparent;border-radius:11px;padding:10px 15px;background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 75%,#fff));color:var(--btntext);font-weight:800;box-shadow:0 5px 16px color-mix(in srgb,var(--accent) 18%,transparent);transition:transform calc(.18s*var(--anim)) ease,filter calc(.18s*var(--anim)) ease,box-shadow calc(.18s*var(--anim)) ease,background calc(.18s*var(--anim))}
-button:hover{filter:brightness(1.08);transform:translateY(-2px);box-shadow:0 9px 22px color-mix(in srgb,var(--accent) 23%,transparent)}
+button{position:relative;overflow:hidden;cursor:pointer;border:1px solid transparent;border-radius:11px;padding:10px 15px;background:linear-gradient(var(--btn-angle),var(--accent),color-mix(in srgb,var(--accent) 75%,#fff));color:var(--btntext);font-weight:800;box-shadow:0 5px 16px color-mix(in srgb,var(--accent) 18%,transparent);transition:transform calc(.18s*var(--anim)) ease,filter calc(.18s*var(--anim)) ease,box-shadow calc(.18s*var(--anim)) ease,background calc(.18s*var(--anim))}
+button:hover{filter:brightness(1.08);transform:translateY(var(--hover-lift));box-shadow:0 9px 22px color-mix(in srgb,var(--accent) 23%,transparent)}
 button:active{transform:translateY(1px) scale(.965);filter:brightness(.96)}
 button:disabled{opacity:.45;cursor:not-allowed;transform:none}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 button.secondary{background:var(--panel2);color:var(--text);border-color:var(--line);box-shadow:none}
 button.secondary:hover{border-color:var(--accent)}
 button.danger{background:#48232d;color:#ffdce0;border-color:#75404a;box-shadow:none}
@@ -22,7 +22,7 @@ body.light-theme button.danger{background:#fbe3e6;color:#8c2430;border-color:#e5
 button.ghost{background:transparent;color:var(--muted);box-shadow:none;border-color:transparent}
 button.ghost:hover{color:var(--text);background:var(--panel2)}
 button.small{padding:7px 11px;font-size:12px;border-radius:9px}
-.ripple{position:absolute;border-radius:50%;pointer-events:none;background:color-mix(in srgb,var(--accent) 45%,#fff);opacity:.55;transform:scale(0);animation:ripple calc(.55s*var(--anim)) ease-out forwards}
+.ripple{position:absolute;border-radius:50%;pointer-events:none;background:var(--ripple-colour);opacity:var(--ripple-opacity);transform:scale(0);animation:ripple calc(.55s*var(--anim)) ease-out forwards}
 @keyframes ripple{to{transform:scale(2.6);opacity:0}}
 input,select,textarea{width:100%;padding:12px 13px;background:var(--input);border:1px solid var(--line);border-radius:11px;color:var(--text);outline:none;transition:border-color .18s,box-shadow .18s,background .18s}
 input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 13%,transparent)}
@@ -32,7 +32,7 @@ input[type=range]{accent-color:var(--accent);padding:0;width:180px}
 label{display:block;color:var(--muted);font-size:13px;font-weight:600;margin:13px 0 7px}
 .hidden{display:none!important}.muted{color:var(--muted)}.small{font-size:12.5px}
 .shell{min-height:100vh;display:grid;grid-template-columns:var(--sidebar-w) minmax(0,1fr)}
-.sidebar{background:linear-gradient(180deg,var(--sidebar1) 0%,var(--sidebar2) 100%);border-right:1px solid var(--line);padding:24px 17px;display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100vh;overflow-y:auto;color:#f3f6fc;animation:slideIn calc(.45s*var(--anim)) ease both}
+.sidebar{background:linear-gradient(var(--sidebar-angle),var(--sidebar1) 0%,var(--sidebar2) 100%);border-right:1px solid var(--line);padding:24px 17px;display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100vh;overflow-y:auto;color:#f3f6fc;animation:slideIn calc(.45s*var(--anim)) ease both}
 @keyframes slideIn{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
 .brand{display:flex;align-items:center;gap:12px;padding:5px 8px;min-width:0}
 .crest{width:46px;height:46px;flex:0 0 46px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#263d5d,#13243c);border:1px solid color-mix(in srgb,var(--accent) 70%,#fff);color:var(--accent);font:800 13px Manrope;letter-spacing:.04em;box-shadow:inset 0 1px #ffffff16,0 8px 20px #0003;transition:transform .25s}
@@ -44,7 +44,7 @@ nav{display:grid;gap:6px}
 .navbtn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;color:#c4d2e6;box-shadow:none;border:1px solid transparent;padding:11px 13px;border-radius:12px;font-weight:700;transition:all calc(.2s*var(--anim)) ease}
 .navbtn:hover{background:#ffffff10;color:#fff;transform:translateX(4px);box-shadow:none;filter:none}
 .navbtn:active{transform:translateX(2px) scale(.98)}
-.navbtn.active{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 22%,transparent),color-mix(in srgb,var(--accent) 8%,transparent));border-color:color-mix(in srgb,var(--accent) 45%,transparent);color:#fff}
+.navbtn.active{background:linear-gradient(135deg,color-mix(in srgb,var(--nav-active) 22%,transparent),color-mix(in srgb,var(--nav-active) 8%,transparent));border-color:color-mix(in srgb,var(--nav-active) 45%,transparent);color:#fff}
 .navbtn .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);opacity:0;transform:scale(0);transition:all .2s;flex:0 0 7px}
 .navbtn.active .dot{opacity:1;transform:scale(1)}
 .nav-entry{display:flex;align-items:center;gap:3px}
@@ -53,21 +53,21 @@ nav{display:grid;gap:6px}
 .iconbtn:hover{color:var(--text)!important;border-color:var(--accent)!important}
 .sidebottom{margin-top:auto;border-top:1px solid var(--line);padding-top:16px;display:grid;gap:9px}
 .main{min-width:0;display:flex;flex-direction:column;min-height:100vh}
-.topbar{min-height:var(--topbar-h);display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 26px;background:color-mix(in srgb,var(--panel) 82%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);z-index:50;animation:dropIn calc(.45s*var(--anim)) ease both}
+.topbar{min-height:var(--topbar-h);display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 26px;background:color-mix(in srgb,var(--topbar-bg) 82%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);z-index:50;animation:dropIn calc(.45s*var(--anim)) ease both}
 .topbar.sticky{position:sticky;top:0}
 @keyframes dropIn{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:none}}
 .topbar-pages{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .topbar-btn{background:var(--panel2);color:var(--text);border:1px solid var(--line);box-shadow:none;padding:9px 16px;border-radius:999px}
 .topbar-btn:hover{border-color:var(--accent);color:var(--accent)}
-.topbar-btn.active{background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 75%,#fff));color:var(--btntext);border-color:transparent}
+.topbar-btn.active{background:linear-gradient(var(--btn-angle),var(--accent),color-mix(in srgb,var(--accent) 75%,#fff));color:var(--btntext);border-color:transparent}
 .topbar select{width:auto;padding:9px 12px;border-radius:999px}
 .content{padding:28px;max-width:1180px;width:100%;margin:0 auto;flex:1}
-.page-enter{animation:pageIn calc(.42s*var(--anim)) cubic-bezier(.22,1,.36,1) both}
+.page-enter{animation:pageIn calc(var(--page-dur)*var(--anim)) var(--ease) both}
 @keyframes pageIn{from{opacity:0;transform:translateY(16px) scale(.995)}to{opacity:1;transform:none}}
 .heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:20px}
 h1{font:800 30px Manrope;margin:0 0 6px;letter-spacing:-.01em}h2{font:800 23px Manrope}h3{font:800 17px Manrope;margin:0 0 10px}
 .card{background:linear-gradient(160deg,var(--panel2),var(--panel) 55%);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:0 calc(54px*var(--shadow-a)) calc(150px*var(--shadow-a)) rgb(0 0 0/var(--shadow-a));transition:transform calc(.22s*var(--anim)) ease,border-color .22s;animation:popIn calc(.45s*var(--anim)) ease both}
-.card:hover{border-color:color-mix(in srgb,var(--accent) 35%,var(--line))}
+.card:hover{border-color:color-mix(in srgb,var(--card-hover) 35%,var(--line))}
 .card.clickable{cursor:pointer}.card.clickable:hover{transform:translateY(-4px)}
 @keyframes popIn{from{opacity:0;transform:translateY(12px) scale(.99)}to{opacity:1;transform:none}}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
@@ -77,7 +77,7 @@ h1{font:800 30px Manrope;margin:0 0 6px;letter-spacing:-.01em}h2{font:800 23px M
 .list{display:grid;gap:10px}
 .item{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:calc(var(--radius)*.8);padding:14px 16px;transition:all calc(.2s*var(--anim)) ease;animation:popIn calc(.4s*var(--anim)) ease both}
 .item:hover{transform:translateX(3px);border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
-.pill{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:999px;background:color-mix(in srgb,var(--accent) 15%,transparent);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);color:var(--accent);font-size:11px;font-weight:800}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:999px;background:color-mix(in srgb,var(--pill) 15%,transparent);border:1px solid color-mix(in srgb,var(--pill) 45%,transparent);color:var(--pill);font-size:11px;font-weight:800}
 .pill.grey{background:var(--panel2);border-color:var(--line);color:var(--muted)}
 .pill.good{background:color-mix(in srgb,var(--good) 15%,transparent);border-color:var(--good);color:var(--good)}
 .pill.bad{background:color-mix(in srgb,var(--danger) 15%,transparent);border-color:var(--danger);color:var(--danger)}
@@ -129,12 +129,12 @@ h1{font:800 30px Manrope;margin:0 0 6px;letter-spacing:-.01em}h2{font:800 23px M
 .vis-chip:has(input:checked){background:color-mix(in srgb,var(--accent) 18%,var(--panel));border-color:var(--accent);color:var(--accent)}
 .md h1{font-size:26px}.md h2{font-size:21px;margin:20px 0 8px}.md h3{margin:16px 0 6px}
 .md p{line-height:1.65;margin:9px 0}.md ul,.md ol{line-height:1.7;padding-left:22px}
-.md a{color:var(--accent);font-weight:700}
+.md a{color:var(--link);font-weight:700}
 .md hr{border:none;border-top:1px solid var(--line);margin:20px 0}
 .callout{background:color-mix(in srgb,var(--accent) 10%,var(--panel));border-left:4px solid var(--accent);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:14px 0;line-height:1.6}
 .callout.danger{background:color-mix(in srgb,var(--danger) 10%,var(--panel));border-left-color:var(--danger)}
 .callout.good{background:color-mix(in srgb,var(--good) 10%,var(--panel));border-left-color:var(--good)}
-.md-btn{display:inline-block;margin:8px 6px 8px 0;padding:10px 18px;border-radius:11px;background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 75%,#fff));color:var(--btntext)!important;font-weight:800;text-decoration:none;transition:transform .18s}
+.md-btn{display:inline-block;margin:8px 6px 8px 0;padding:10px 18px;border-radius:11px;background:linear-gradient(var(--btn-angle),var(--accent),color-mix(in srgb,var(--accent) 75%,#fff));color:var(--btntext)!important;font-weight:800;text-decoration:none;transition:transform .18s}
 .md-btn:hover{transform:translateY(-2px)}
 .footer{padding:20px 28px;color:var(--muted);font-size:12.5px;text-align:center;border-top:1px solid var(--line)}
 .searchbox{max-width:340px}
@@ -144,6 +144,43 @@ h1{font:800 30px Manrope;margin:0 0 6px;letter-spacing:-.01em}h2{font:800 23px M
 @media(max-width:980px){.settings-layout{grid-template-columns:1fr}.settings-side{position:static;display:flex;overflow-x:auto;padding:10px}.settings-side .navbtn{white-space:nowrap;width:auto}}
 @media(max-width:900px){.shell{grid-template-columns:1fr}.sidebar{position:relative;height:auto;padding:14px;gap:12px}.sidebar nav{display:flex;overflow-x:auto}.sidebar .navbtn{white-space:nowrap;width:auto}.navlabel{display:none}.sidebottom{display:none}.content{padding:20px}.two{grid-template-columns:1fr}.banner{margin:14px 20px 0}}
 @media(max-width:560px){.topbar{padding:12px 15px}.content{padding:16px}.authbox{padding:23px}.card{padding:17px}h1{font-size:25px}}
+
+::selection{background:var(--selection);color:#111}::-webkit-scrollbar{width:11px;height:11px}::-webkit-scrollbar-thumb{background:var(--scrollbar);border-radius:99px;border:2px solid var(--bg)}::-webkit-scrollbar-track{background:transparent}
+body[data-motion="off"] *,body[data-motion="off"] *:before,body[data-motion="off"] *:after{animation:none!important;transition:none!important}
+body[data-motion="minimal"] .card,body[data-motion="minimal"] .item{animation:fadeIn calc(.25s*var(--anim)) ease both}
+body[data-motion="bouncy"]{--ease:cubic-bezier(.34,1.56,.64,1)}
+body[data-motion="snappy"]{--ease:cubic-bezier(.2,.9,.25,1)}
+body[data-transition="fade"] .page-enter{animation:fadeIn calc(var(--page-dur)*var(--anim)) ease both}
+body[data-transition="slide"] .page-enter{animation:slidePage calc(var(--page-dur)*var(--anim)) var(--ease) both}
+body[data-transition="zoom"] .page-enter{animation:zoomPage calc(var(--page-dur)*var(--anim)) var(--ease) both}
+body[data-transition="none"] .page-enter{animation:none}
+@keyframes slidePage{from{opacity:0;transform:translateX(34px)}to{opacity:1;transform:none}}
+@keyframes zoomPage{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+body[data-modal="fade"] .modal-panel{animation:fadeIn calc(.3s*var(--anim)) ease both}
+body[data-modal="zoom"] .modal-panel{animation:zoomPage calc(.35s*var(--anim)) var(--ease) both}
+body[data-modal="slide"] .modal-panel{animation:slidePage calc(.35s*var(--anim)) var(--ease) both}
+body[data-toast="fade"] .toast{animation:fadeIn calc(.3s*var(--anim)) ease both}
+body[data-toast="slide"] .toast{animation:slidePage calc(.35s*var(--anim)) var(--ease) both}
+body.glow-pulse{background-size:160% 160%;animation:glowPulse 7s ease-in-out infinite alternate}
+@keyframes glowPulse{from{background-position:70% 0}to{background-position:95% 18%}}
+body.crest-spin .crest{animation:crestFloat 3.2s ease-in-out infinite}
+@keyframes crestFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(-3deg)}}
+body.no-hover-lift button:hover,body.no-hover-lift .card.clickable:hover,body.no-hover-lift .item:hover{transform:none}
+body.no-entry-anim .sidebar,body.no-entry-anim .topbar{animation:none}
+body.stagger-on .list>.item,body.stagger-on .grid>.card{animation-delay:calc(var(--i,0)*var(--stagger))}
+.spinner{width:34px;height:34px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--accent);animation:spin .8s linear infinite;margin:18px auto}
+body[data-spinner="pulse"] .spinner{border:none;background:var(--accent);animation:pulseDot .9s ease-in-out infinite alternate}
+body[data-spinner="bars"] .spinner{border-radius:6px;animation:spin 1.4s steps(8) infinite}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulseDot{from{transform:scale(.55);opacity:.45}to{transform:scale(1);opacity:1}}
+.mouse-glow{position:fixed;width:420px;height:420px;border-radius:50%;pointer-events:none;z-index:0;background:radial-gradient(circle,color-mix(in srgb,var(--glow-colour) 13%,transparent),transparent 65%);transform:translate(-50%,-50%);transition:opacity .3s}
+.preset-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.preset-card{text-align:left;color:var(--text);padding:14px;border-radius:var(--radius);border:1px solid var(--line)}
+.preset-card:hover{transform:translateY(-4px) scale(1.01)}
+.preset-dots{display:flex;gap:6px;margin:9px 0}.preset-dots span{width:22px;height:22px;border-radius:50%;border:2px solid #ffffff33}
+.cmd-item{display:flex;justify-content:space-between;width:100%;text-align:left;background:var(--panel);color:var(--text);border:1px solid var(--line);box-shadow:none;margin-top:8px}
+.cmd-item:hover{border-color:var(--accent)}
+.kbd{background:var(--panel2);border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 7px;font-size:11px;font-weight:800}
+.leader-row{display:flex;align-items:center;gap:12px}.rank-medal{font-size:20px;width:34px;text-align:center}
 </style>
 </head>
 <body>
@@ -153,8 +190,8 @@ h1{font:800 30px Manrope;margin:0 0 6px;letter-spacing:-.01em}h2{font:800 23px M
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const KEY='nsw_staff_portal_demo_v1';
-const ORIGINAL_COLOURS={bg:'#080d18',panel:'#111a2b',panel2:'#18243a',sidebar:'#101b2d',sidebar2:'#0b1423',line:'#263651',text:'#f3f6fc',muted:'#96a6bd',accent:'#e0b52d',danger:'#e05b68',good:'#55c49a',btntext:'#151923',input:'#0a1322'};
-const COLOUR_FIELDS=[['bg','Page background'],['panel','Card background'],['panel2','Raised panels'],['sidebar','Sidebar top'],['sidebar2','Sidebar bottom'],['line','Borders / lines'],['text','Main text'],['muted','Muted text'],['accent','Accent (gold)'],['danger','Danger red'],['good','Success green'],['btntext','Button text'],['input','Input background']];
+const ORIGINAL_COLOURS={bg:'#080d18',panel:'#111a2b',panel2:'#18243a',sidebar:'#101b2d',sidebar2:'#0b1423',line:'#263651',text:'#f3f6fc',muted:'#96a6bd',accent:'#e0b52d',danger:'#e05b68',good:'#55c49a',btntext:'#151923',input:'#0a1322',navActive:'#e0b52d',topbar:'#111a2b',cardHover:'#e0b52d',scrollbar:'#263651',selection:'#e0b52d',link:'#e0b52d',pill:'#e0b52d',focus:'#e0b52d',glowColour:'#e0b52d',ripple:'#ffffff'};
+const COLOUR_FIELDS=[['bg','Page background'],['panel','Card background'],['panel2','Raised panels'],['sidebar','Sidebar top'],['sidebar2','Sidebar bottom'],['line','Borders / lines'],['text','Main text'],['muted','Muted text'],['accent','Accent (gold)'],['danger','Danger red'],['good','Success green'],['btntext','Button text'],['input','Input background'],['navActive','Active nav highlight'],['topbar','Top bar background'],['cardHover','Card hover border'],['scrollbar','Scrollbar'],['selection','Text selection'],['link','Links'],['pill','Badges / pills'],['focus','Focus outline'],['glowColour','Background glow colour'],['ripple','Click ripple colour']];
 const defaultState={version:2,accounts:[],staffMembers:[],staffActions:[],activityLog:[],
  areas:['General Staff','IA','Leadership','Quota'],roles:['Admin','Editor','Viewer','IA','Leadership','Quota'],
  areaRoles:{'General Staff':'Viewer','IA':'IA','Leadership':'Leadership','Quota':'Quota'},
@@ -184,6 +221,8 @@ const defaultState={version:2,accounts:[],staffMembers:[],staffActions:[],activi
  quotaTarget:10,staffActionTypes:['Warning','Promotion','Demotion','Training','Commendation','Note'],
  directoryShowRanks:true,directorySearchEnabled:true,confirmStaffDelete:true,pageEditorAutosave:false,
  compactDefault:false,animationSpeed:1,sessionNote:'',
+ motion:{preset:'smooth',transition:'rise',pageDuration:420,ripple:true,rippleSize:2.6,rippleOpacity:55,hoverLift:2,cardHover:true,entryAnim:true,modalStyle:'pop',toastStyle:'rise',stagger:false,staggerDelay:45,glowPulse:false,crestAnim:false,spinner:'ring',smoothScroll:true,mouseGlow:false,sidebarAngle:180,buttonAngle:135},
+ settingsVisibility:{},themePreset:'original',pageSnapshots:{},notificationsSeenAt:0,
  current:null,selectedArea:'General Staff',page:'Overview',contentEdits:{}};
 let state=structuredClone(defaultState);
 let authMode='login',settingsSection='appearance',directoryQuery='',dismissedBanner=false;
@@ -200,6 +239,11 @@ function canDeletePage(){return isAdmin()||(role()==='Editor'&&state.allowEditor
 function canMovePage(){return isAdmin()||(role()==='Editor'&&state.allowEditorPageMove!==false)}
 function canManageDirectory(){return isAdmin()||(role()==='Editor'&&state.allowDirectoryManagement!==false)}
 function canSee(visibleRoles){if(isAdmin())return true;if(!Array.isArray(visibleRoles)||!visibleRoles.length)return true;const mine=accountRoles(me());return visibleRoles.some(r=>mine.includes(r))}
+const MOTION_PRESETS={smooth:{transition:'rise',pageDuration:420,hoverLift:2,stagger:false},snappy:{transition:'slide',pageDuration:240,hoverLift:1,stagger:false},bouncy:{transition:'zoom',pageDuration:520,hoverLift:4,stagger:true},fade:{transition:'fade',pageDuration:380,hoverLift:0,stagger:false},slide:{transition:'slide',pageDuration:420,hoverLift:2,stagger:true},zoom:{transition:'zoom',pageDuration:420,hoverLift:3,stagger:false},minimal:{transition:'fade',pageDuration:220,hoverLift:0,stagger:false,ripple:false},off:{transition:'none',pageDuration:0,hoverLift:0,ripple:false,stagger:false}};
+function effectiveMotion(){const p=me()?.preferences||{};const base={...(defaultState.motion||{}),...(state.motion||{})};const preset=p.motionPreset||base.preset||'smooth';return{...base,...(MOTION_PRESETS[preset]||{}),preset,...(p.motion||{}),ripple:p.ripple!==undefined?p.ripple:(MOTION_PRESETS[preset]?.ripple!==undefined?MOTION_PRESETS[preset].ripple:base.ripple)}}
+function canSeeSettingsSection(id){if(isAdmin())return true;const allowed=(state.settingsVisibility||{})[id]||[];return allowed.some(r=>accountRoles(me()).includes(r))}
+function visibleSettingsSections(){return SETTINGS_SECTIONS.filter(([id])=>id==='experience'?false:canSeeSettingsSection(id))}
+function canSeeAnySettings(){return isAdmin()||visibleSettingsSections().length>0}
 function hasAreaRole(a,area){if(!a)return false;if(a.role==='Admin'||accountRoles(a).includes('Admin'))return true;const required=state.areaRoles?.[area]||'Viewer';return accountRoles(a).includes(required)||(a.areas||[]).includes(area)}
 function allowedAreas(a){return a&&(a.role==='Admin'||accountRoles(a).includes('Admin'))?state.areas:state.areas.filter(x=>hasAreaRole(a,x))}
 function accessibleAreas(){const a=allowedAreas(me()||{}).filter(x=>state.areas.includes(x));return a.length?a:['General Staff']}
@@ -213,7 +257,7 @@ function runModalCallback(){const cb=modalCallback;closeModal();if(cb)cb()}
 function promptAction(title,value,cb){modalCallback=cb;openModal('<h2>'+esc(title)+'</h2><label>Value</label><input id="promptValue" value="'+esc(value||'')+'" onkeydown="if(event.key===\'Enter\')submitPrompt()"><div class="actions"><button class="secondary" onclick="closeModal()">Cancel</button><button onclick="submitPrompt()">Save</button></div>');setTimeout(()=>document.getElementById('promptValue')?.focus(),60)}
 function submitPrompt(){const v=document.getElementById('promptValue').value;const cb=modalCallback;closeModal();if(cb)cb(v)}
 function playUiSound(){const p=me()?.preferences||{};if(p.sounds===false||state.uiSounds===false)return;try{const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;const ctx=playUiSound.ctx||(playUiSound.ctx=new Ctx());const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=660;const vol=(p.soundVolume??60)/100*0.05;g.gain.setValueAtTime(vol,ctx.currentTime);g.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+0.12);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+0.13)}catch(e){}}
-document.addEventListener('click',e=>{const b=e.target.closest('button,.navbtn,.area-card,.vis-chip,.switch');if(!b)return;playUiSound();const p=me()?.preferences||{};if(p.reducedMotion||state.reducedMotion)return;if(b.tagName==='BUTTON'){const r=b.getBoundingClientRect(),s=document.createElement('span');s.className='ripple';const d=Math.max(r.width,r.height);s.style.width=s.style.height=d+'px';s.style.left=(e.clientX-r.left-d/2)+'px';s.style.top=(e.clientY-r.top-d/2)+'px';b.appendChild(s);setTimeout(()=>s.remove(),650)}});
+document.addEventListener('click',e=>{const b=e.target.closest('button,.navbtn,.area-card,.vis-chip,.switch');if(!b)return;playUiSound();const p=me()?.preferences||{};const mo=effectiveMotion();if(p.reducedMotion||state.reducedMotion||mo.preset==='off'||mo.ripple===false)return;if(b.tagName==='BUTTON'){const r=b.getBoundingClientRect(),s=document.createElement('span');s.className='ripple';const d=Math.max(r.width,r.height);s.style.width=s.style.height=d+'px';s.style.left=(e.clientX-r.left-d/2)+'px';s.style.top=(e.clientY-r.top-d/2)+'px';s.style.setProperty('--ripple-scale',mo.rippleSize||2.6);b.appendChild(s);setTimeout(()=>s.remove(),700)}});
 function visPicker(idPrefix,selected){selected=selected||[];return '<label>Who can see this? (tick roles/ranks — none ticked = everyone)</label><div class="vis-grid">'+state.roles.map(r=>'<label class="vis-chip"><input type="checkbox" class="'+idPrefix+'-vis" value="'+esc(r)+'" '+(selected.includes(r)?'checked':'')+'> '+esc(r)+'</label>').join('')+'</div>'}
 function readVis(idPrefix){return [...document.querySelectorAll('.'+idPrefix+'-vis:checked')].map(x=>x.value)}
 function visLabel(v){return !v||!v.length?'<span class="pill grey">Everyone</span>':v.map(r=>'<span class="pill">'+esc(r)+'</span>').join(' ')}
@@ -234,23 +278,29 @@ function markdown(src){const lines=String(src||'').split('\n');let html='',inLis
   html+='<p>'+inline(line)+'</p>'}
  closeList();return '<div class="md">'+html+'</div>'}
 function applyTheme(){const p=me()?.preferences||{};const light=(p.theme||'dark')==='light';document.body.classList.toggle('light-theme',light);
- const c={...ORIGINAL_COLOURS,...(state.colours||{})};if(state.accent)c.accent=state.accent;const r=document.documentElement.style;
+ const c={...ORIGINAL_COLOURS,...(state.colours||{})};if(state.accent)c.accent=state.accent;if(p.personalAccent)c.accent=p.personalAccent;const r=document.documentElement.style;
  if(!light){r.setProperty('--bg',c.bg);r.setProperty('--panel',c.panel);r.setProperty('--panel2',c.panel2);r.setProperty('--line',c.line);r.setProperty('--text',c.text);r.setProperty('--muted',c.muted);r.setProperty('--input',c.input)}
  else{['--bg','--panel','--panel2','--line','--text','--muted','--input'].forEach(v=>r.removeProperty(v))}
- r.setProperty('--accent',c.accent);r.setProperty('--danger',c.danger);r.setProperty('--good',c.good);r.setProperty('--sidebar1',c.sidebar);r.setProperty('--sidebar2',c.sidebar2);r.setProperty('--btntext',c.btntext);
+ r.setProperty('--accent',c.accent);r.setProperty('--danger',c.danger);r.setProperty('--good',c.good);r.setProperty('--sidebar1',c.sidebar);r.setProperty('--sidebar2',c.sidebar2);r.setProperty('--btntext',c.btntext);r.setProperty('--nav-active',c.navActive);r.setProperty('--topbar-bg',c.topbar);r.setProperty('--card-hover',c.cardHover);r.setProperty('--scrollbar',c.scrollbar);r.setProperty('--selection',c.selection);r.setProperty('--link',c.link);r.setProperty('--pill',c.pill);r.setProperty('--focus',c.focus);r.setProperty('--glow-colour',c.glowColour);r.setProperty('--ripple-colour',c.ripple);
  r.setProperty('--sidebar-w',(state.sidebarWidth||264)+'px');r.setProperty('--radius',(state.cornerRadius??16)+'px');r.setProperty('--topbar-h',(state.topBarHeight||70)+'px');
  r.setProperty('--glow',(state.glowIntensity??13)+'%');r.setProperty('--shadow-a',String((state.shadowIntensity??32)/100));
  const speed=p.animationSpeed??state.animationSpeed??1;r.setProperty('--anim',String(speed===0?0.01:1/speed));
  const scale=(state.fontScale||1)*({small:.92,medium:1,large:1.08}[p.textSize||'medium']||1);r.setProperty('--font-scale',String(scale));
  document.body.classList.toggle('compact-layout',p.compactLayout??!!state.compactDefault);
  document.body.classList.toggle('reduced-motion',!!(p.reducedMotion??state.reducedMotion));
+ const mo=effectiveMotion();document.body.dataset.motion=(p.reducedMotion||state.reducedMotion)?'off':mo.preset;document.body.dataset.transition=mo.transition||'rise';document.body.dataset.modal=mo.modalStyle||'pop';document.body.dataset.toast=mo.toastStyle||'rise';document.body.dataset.spinner=mo.spinner||'ring';
+ r.setProperty('--page-dur',((mo.pageDuration??420)/1000)+'s');r.setProperty('--hover-lift',(-(mo.hoverLift??2))+'px');r.setProperty('--ripple-opacity',String((mo.rippleOpacity??55)/100));r.setProperty('--stagger',(mo.staggerDelay??45)+'ms');r.setProperty('--sidebar-angle',(mo.sidebarAngle??180)+'deg');r.setProperty('--btn-angle',(mo.buttonAngle??135)+'deg');
+ document.body.classList.toggle('no-hover-lift',mo.cardHover===false||(mo.hoverLift??2)===0);document.body.classList.toggle('no-entry-anim',mo.entryAnim===false);document.body.classList.toggle('glow-pulse',!!mo.glowPulse);document.body.classList.toggle('crest-spin',!!mo.crestAnim);document.body.classList.toggle('stagger-on',!!mo.stagger);
+ document.documentElement.style.scrollBehavior=mo.smoothScroll===false?'auto':'smooth';
+ document.querySelectorAll('.list>.item,.grid>.card').forEach((el,i)=>el.style.setProperty('--i',i%12));
+ let mg=document.getElementById('mouseGlow');if(mo.mouseGlow&&!(p.reducedMotion||state.reducedMotion)){if(!mg){mg=document.createElement('div');mg.id='mouseGlow';mg.className='mouse-glow';document.body.appendChild(mg);document.addEventListener('mousemove',e=>{const g=document.getElementById('mouseGlow');if(g){g.style.left=e.clientX+'px';g.style.top=e.clientY+'px'}})}}else if(mg)mg.remove();
  document.title=state.portalName||defaultState.portalName}
 function navItems(){const items=[];
  for(const g of state.sidebarGroups||[]){const vis=(g.items||[]).filter(name=>{
    if(name==='Staff Directory')return state.showStaffDirectory!==false&&state.allowStaffDirectory!==false;
-   if(name==='Settings')return true;
+   if(name==='Settings')return canSeeAnySettings();
    return true});
-  if(vis.length)items.push({group:g,items:vis})}
+  if(vis.length)items.push({group:{id:g.id,title:g.title},items:vis})}
  return items}
 function customPageByName(name){return (state.customNavPages||[]).find(p=>p.title===name)}
 function render(){applyTheme();
@@ -273,7 +323,7 @@ function render(){applyTheme();
   '<div class="topbar-pages">'+topPages.map(t=>'<button class="topbar-btn '+(state.page==='top:'+t.id?'active':'')+'" onclick="openTopBarPage(\''+esc(t.id)+'\')">'+esc(t.icon||'')+' '+esc(t.label)+'</button>').join('')+'</div>'+
   '<div style="flex:1"></div>'+
   (state.showRoleBadges!==false?'<div class="row">'+accountRoles(me()).map(r=>'<span class="pill grey">'+esc(r)+'</span>').join('')+'</div>':'')+
-  '<button class="ghost small" onclick="go(\'My Settings\')">My Settings</button><button class="ghost small" onclick="logout()">Sign out</button></div>';
+  '<button class="ghost small" onclick="openCommandPalette()">⌕ Search <span class="kbd">Ctrl K</span></button><button class="ghost small" onclick="openNotifications()">🔔'+(((state.messages||[]).filter(m=>canSee(m.visibleRoles)).length)?' <span class="pill">'+(state.messages||[]).filter(m=>canSee(m.visibleRoles)).length+'</span>':'')+'</button><button class="ghost small" onclick="go(\'My Settings\')">My Settings</button><button class="ghost small" onclick="logout()">Sign out</button></div>';
  let banner='';
  if(state.announcementEnabled&&state.announcementMessage&&!dismissedBanner&&!p.hideAnnouncements&&canSee(state.announcementVisibleRoles)){
   const col=state.announcementColour||'#e0b52d';
@@ -281,7 +331,7 @@ function render(){applyTheme();
  document.getElementById('app').innerHTML='<div class="shell">'+sidebar+'<div class="main">'+topbar+banner+'<main class="content"><div class="page-enter" id="pageContent">'+view()+'</div></main>'+(state.footerText?'<div class="footer">'+esc(state.footerText)+(state.sessionNote?' · '+esc(state.sessionNote):'')+'</div>':'')+'</div></div>';
  applyContentEdits()}
 function dismissBanner(){dismissedBanner=true;render()}
-function go(page){state.page=page;save({shared:false});render();window.scrollTo({top:0,behavior:'smooth'})}
+function go(page){if(page==='Settings'&&!canSeeAnySettings()){toast('Settings are for administrators only.');page='My Settings'}state.page=page;save({shared:false});render();window.scrollTo({top:0,behavior:'smooth'})}
 function switchArea(area){state.selectedArea=area;if(me())me().lastArea=area;save({shared:false});render()}
 function openTopBarPage(id){state.page='top:'+id;save({shared:false});render();window.scrollTo({top:0,behavior:'smooth'})}
 function enterArea(area){state.selectedArea=area;state.needsAreaSelection=false;if(me())me().lastArea=area;const p=me()?.preferences||{};state.page=p.startPage||state.defaultLandingPage||'Overview';save({shared:false});render()}
@@ -314,13 +364,13 @@ function overviewView(){const p=me()?.preferences||{};const areaPages=(state.pag
  '<div class="card"><div class="stat">'+(state.accounts||[]).filter(a=>a.status!=='Pending'&&a.status!=='Rejected').length+'</div><div class="muted small">Approved accounts</div></div>'+
  (isAdmin()?'<div class="card clickable" onclick="openSettingsSection(\'accounts\')"><div class="stat">'+(state.accounts||[]).filter(a=>a.status==='Pending').length+'</div><div class="muted small">Pending requests</div></div>':'<div class="card"><div class="stat">'+accountRoles(me()).length+'</div><div class="muted small">Your roles</div></div>')+
  '</div>'+
- (state.selectedArea==='Quota'?'<div class="card" style="margin-bottom:16px"><h3>Quota progress</h3><div class="progress"><span style="width:'+Math.min(100,quotaCount/Math.max(1,state.quotaTarget||10)*100)+'%"></span></div><p class="small muted">'+quotaCount+' of '+(state.quotaTarget||10)+' quota actions logged.</p></div>':'')+
+ (state.selectedArea==='Quota'?quotaLeaderboard()+'<div class="card" style="margin-bottom:16px"><h3>Quota progress</h3><div class="progress"><span style="width:'+Math.min(100,quotaCount/Math.max(1,state.quotaTarget||10)*100)+'%"></span></div><p class="small muted">'+quotaCount+' of '+(state.quotaTarget||10)+' quota actions logged.</p></div>':'')+
  (msgs.length?'<h3 style="margin:18px 0 12px">Announcements & messages</h3><div class="list" style="margin-bottom:18px">'+msgs.map(m=>'<div class="item" style="align-items:flex-start;border-left:4px solid '+esc(m.colour||'#e0b52d')+'"><div style="flex:1"><b>'+(m.pinned?'📌 ':'')+esc(m.title)+'</b><div class="muted" style="line-height:1.55;margin-top:4px">'+esc(m.body)+'</div><div class="small muted" style="margin-top:6px">'+new Date(m.at||Date.now()).toLocaleString()+'</div></div>'+(isAdmin()?'<button class="iconbtn" onclick="editMessage(\''+esc(m.id)+'\')">✎</button>':'')+'</div>').join('')+'</div>':'')+
  '<h3 style="margin:18px 0 12px">'+esc(state.selectedArea)+' pages</h3>'+
  (areaPages.length?'<div class="grid">'+areaPages.map(pg=>'<div class="card clickable" onclick="openPage(\''+esc(pg.id)+'\')"><h3>'+esc(pg.title)+'</h3><p class="muted small" style="line-height:1.55">'+esc(String(pg.body||'').replace(/[#*>-]/g,'').slice(0,140))+'…</p><span class="pill grey">'+esc(pg.area)+'</span></div>').join('')+'</div>':'<div class="empty">No pages in this section yet.'+(canCreatePage()?' <button class="small" onclick="newPage()">Create one</button>':'')+'</div>')+
  ((state.activityLog||[]).length&&state.enableAuditLog?'<div class="card" style="margin-top:18px"><h3>Recent activity</h3><div class="list">'+state.activityLog.slice(0,6).map(a=>'<div class="item"><div style="flex:1"><b>'+esc(a.action)+'</b><div class="small muted">'+esc(a.by||'')+' · '+new Date(a.at).toLocaleString()+'</div></div></div>').join('')+'</div></div>':'')}
 function openPage(id){state.page='page:'+id;save({shared:false});render();window.scrollTo({top:0,behavior:'smooth'})}
-function openSettingsSection(sec){settingsSection=sec;state.page='Settings';save({shared:false});render()}
+function openSettingsSection(sec){if(!canSeeSettingsSection(sec)){toast('That settings section is for administrators only.');return}settingsSection=sec;state.page='Settings';save({shared:false});render()}
 function staffDirectoryView(){if(state.showStaffDirectory===false||state.allowStaffDirectory===false)return '<div class="empty">The staff directory is currently disabled.</div>';
  const q=directoryQuery.toLowerCase();const list=(state.staffMembers||[]).filter(m=>!q||(m.name+' '+m.roblox+' '+m.rank).toLowerCase().includes(q));
  return '<div class="heading"><div><h1>Staff Directory</h1><div class="muted">'+esc(state.selectedArea)+' · '+(state.staffMembers||[]).length+' staff members</div></div><div class="toolbar">'+
@@ -351,10 +401,10 @@ function saveAction(){const staff=document.getElementById('actionStaff').value.t
  state.staffActions=state.staffActions||[];state.staffActions.unshift({id:uid('action'),staff,type:document.getElementById('actionType').value,notes:document.getElementById('actionNotes').value.trim(),area:state.selectedArea,by:me()?.displayName||me()?.email||'',at:Date.now()});
  logActivity('Logged staff action for '+staff);closeModal();save();render()}
 function deleteAction(id){confirmAction('Delete action?','Delete this staff action for everyone?',()=>{state.staffActions=state.staffActions.filter(a=>a.id!==id);save();render()})}
-function editorView(){const pages=(state.pages||[]).filter(p=>p.area===state.selectedArea&&canSee(p.visibleRoles));
- return '<div class="heading"><div><h1>Page Editor</h1><div class="muted">Pages in '+esc(state.selectedArea)+(state.maxPagesPerArea?' · limit '+state.maxPagesPerArea:'')+'</div></div>'+(canCreatePage()?'<button onclick="newPage()">＋ New page</button>':'')+'</div>'+
+function editorView(){const tpl=canCreatePage()?'<div class="toolbar" style="margin-bottom:14px"><span class="small muted">Templates:</span>'+['Blank','Procedure','Training checklist','Meeting notes','Policy'].map(t=>'<button class="secondary small" onclick="newPageFromTemplate(\''+t+'\')">'+t+'</button>').join('')+'</div>':'';const pages=(state.pages||[]).filter(p=>p.area===state.selectedArea&&canSee(p.visibleRoles));
+ return tpl+'<div class="heading"><div><h1>Page Editor</h1><div class="muted">Pages in '+esc(state.selectedArea)+(state.maxPagesPerArea?' · limit '+state.maxPagesPerArea:'')+'</div></div>'+(canCreatePage()?'<button onclick="newPage()">＋ New page</button>':'')+'</div>'+
  (pages.length?'<div class="list">'+pages.map((pg,i)=>'<div class="item"><div style="flex:1;min-width:0"><b>'+esc(pg.title)+'</b><div class="small muted">'+esc(String(pg.body||'').replace(/[#*>-]/g,'').slice(0,100))+'…</div><div class="row" style="margin-top:6px">'+visLabel(pg.visibleRoles)+'</div></div>'+
- '<button class="secondary small" onclick="openPage(\''+esc(pg.id)+'\')">View</button>'+
+ '<button class="secondary small" onclick="openPage(\''+esc(pg.id)+'\')">View</button>'+(canCreatePage()?'<button class="iconbtn" title="Duplicate page" onclick="duplicatePage(\''+esc(pg.id)+'\')">⧉</button>':'')+(canEditPage()?'<button class="iconbtn" title="Save snapshot / restore" onclick="pageSnapshots(\''+esc(pg.id)+'\')">◷</button>':'')+
  (canMovePage()?'<button class="iconbtn" onclick="movePage(\''+esc(pg.id)+'\',-1)" '+(i===0?'disabled':'')+'>↑</button><button class="iconbtn" onclick="movePage(\''+esc(pg.id)+'\',1)" '+(i===pages.length-1?'disabled':'')+'>↓</button>':'')+
  (canEditPage()?'<button class="iconbtn" onclick="openPageEditor(\''+esc(pg.id)+'\')">✎</button>':'')+
  (canDeletePage()?'<button class="iconbtn" onclick="deletePage(\''+esc(pg.id)+'\')">🗑</button>':'')+'</div>').join('')+'</div>':'<div class="empty">No pages in this section yet.</div>')}
@@ -381,14 +431,16 @@ function updatePreview(){const el=document.getElementById('pgBody'),pv=document.
 function savePageEditor(silent){const pg=state.pages.find(p=>String(p.id)===String(editingPageId));if(!pg)return;
  pg.title=document.getElementById('pgTitle').value.trim()||'Untitled page';pg.area=document.getElementById('pgArea').value;pg.body=document.getElementById('pgBody').value;pg.visibleRoles=readVis('pg');
  logActivity('Edited page '+pg.title);save();if(!silent){closeModal();render();toast('Page saved for everyone.')}else toast('Autosaved.')}
-const SETTINGS_SECTIONS=[['appearance','🎨 Appearance & Colours'],['topbar','🔝 Top Bar Pages'],['navigation','🧭 Navigation'],['departments','🏢 Departments & Roles'],['accounts','👥 Accounts & Requests'],['controls','🛡 Portal Controls'],['messages','📣 Announcements & Messages'],['content','📄 Content & Directory'],['advanced','⚙ Advanced'],['experience','✨ My Experience']];
-function settingsView(){if(!isAdmin())return '<div class="heading"><div><h1>Settings</h1><div class="muted">Only an administrator can change portal settings.</div></div></div><div class="card"><h3>Your account</h3>'+esc(me()?.email||'')+'<p class="muted">'+esc(accountRoles(me()).join(', '))+'</p><button onclick="go(\'My Settings\')">Open My Settings</button></div>';
- const sections={appearance:settingsAppearance,topbar:settingsTopBar,navigation:settingsNavigation,departments:settingsDepartments,accounts:settingsAccounts,controls:settingsControls,messages:settingsMessages,content:settingsContent,advanced:settingsAdvanced,experience:()=>mySettingsInner()};
- if(!sections[settingsSection])settingsSection='appearance';
- return '<div class="heading"><div><h1>Settings</h1><div class="muted">Everything here saves to the shared portal for everyone.</div></div><span class="pill">Admin</span></div>'+
- '<div class="settings-layout"><aside class="settings-side">'+SETTINGS_SECTIONS.map(([id,label])=>'<button class="navbtn '+(settingsSection===id?'active':'')+'" onclick="setSettingsSection(\''+id+'\')"><span class="dot"></span><span>'+label+'</span></button>').join('')+'</aside>'+
+const SETTINGS_SECTIONS=[['appearance','🎨 Appearance & Colours'],['motion','🎬 Motion'],['topbar','🔝 Top Bar Pages'],['navigation','🧭 Navigation'],['departments','🏢 Departments & Roles'],['accounts','👥 Accounts & Requests'],['controls','🛡 Portal Controls'],['messages','📣 Announcements & Messages'],['content','📄 Content & Directory'],['advanced','⚙ Advanced'],['access','🔐 Settings Access'],['experience','✨ My Experience']];
+function settingsView(){const visible=visibleSettingsSections();
+ if(!isAdmin()&&!visible.length)return '<div class="heading"><div><h1>My Settings</h1><div class="muted">Portal settings are for administrators only.</div></div></div>'+mySettingsInner();
+ const sections={appearance:settingsAppearance,motion:settingsMotion,topbar:settingsTopBar,navigation:settingsNavigation,departments:settingsDepartments,accounts:settingsAccounts,controls:settingsControls,messages:settingsMessages,content:settingsContent,advanced:settingsAdvanced,access:settingsAccess,experience:()=>mySettingsInner()};
+ const allowed=isAdmin()?SETTINGS_SECTIONS:[...visible,['experience','✨ My Experience']];
+ if(!allowed.some(([id])=>id===settingsSection))settingsSection=allowed[0][0];
+ return '<div class="heading"><div><h1>Settings</h1><div class="muted">'+(isAdmin()?'Everything here saves to the shared portal for everyone. Admin-only by default — delegate sections in Settings Access.':'You can view the sections an administrator shared with your role. Changes save only if you are Admin or Editor.')+'</div></div><span class="pill">'+(isAdmin()?'Admin':'Delegated')+'</span></div>'+
+ '<div class="settings-layout"><aside class="settings-side">'+allowed.map(([id,label])=>'<button class="navbtn '+(settingsSection===id?'active':'')+'" onclick="setSettingsSection(\''+id+'\')"><span class="dot"></span><span>'+label+'</span></button>').join('')+'</aside>'+
  '<div class="settings-content" id="settingsContent">'+sections[settingsSection]()+'</div></div>'}
-function setSettingsSection(id){settingsSection=id;render()}
+function setSettingsSection(id){if(id!=='experience'&&!canSeeSettingsSection(id)){toast('That settings section is for administrators only.');return}settingsSection=id;render()}
 function setAdminSetting(key,value){if(!isAdmin())return;state[key]=value;logActivity('Changed setting '+key);save();render()}
 function setAdminSettingQuiet(key,value){if(!isAdmin())return;state[key]=value;save()}
 function switchRow(key,title,desc,defaultOn=true){const checked=defaultOn?state[key]!==false:!!state[key];
@@ -404,6 +456,10 @@ function settingsAppearance(){const c={...ORIGINAL_COLOURS,...(state.colours||{}
  textRow('crestLetters','Crest letters','Letters inside the crest badge (e.g. NSW).',state.crestLetters)+
  textRow('welcomeMessage','Welcome message','Heading on Overview. Leave blank for “Welcome, name”.',state.welcomeMessage)+
  textRow('footerText','Footer text','Shown at the bottom of every page.',state.footerText)+'</div>'+
+ '<div class="card" style="margin-bottom:16px"><h3>Theme presets</h3><p class="small muted">One click applies a full colour theme for everyone. Original Navy/Gold is your exact original palette.</p><div class="preset-grid">'+Object.entries(THEME_PRESETS).map(([id,t])=>'<button class="preset-card" style="background:linear-gradient(150deg,'+t.colours.panel2+','+t.colours.bg+')" onclick="applyThemePreset(\''+id+'\')"><b>'+t.name+'</b><div class="preset-dots"><span style="background:'+t.colours.bg+'"></span><span style="background:'+t.colours.panel2+'"></span><span style="background:'+t.colours.accent+'"></span><span style="background:'+t.colours.text+'"></span></div><span class="small muted">'+t.desc+'</span>'+(state.themePreset===id?' <span class="pill">Active</span>':'')+'</button>').join('')+'</div>'+
+ '<div class="toolbar" style="margin-top:14px"><button class="secondary" onclick="randomiseTheme()">🎲 Randomise harmonious theme</button><button class="secondary" onclick="exportTheme()">Export theme JSON</button><button class="secondary" onclick="importThemePrompt()">Import theme JSON</button></div>'+
+ '<div class="settingline"><div><b>Sidebar gradient angle</b><div class="small muted">Direction of the sidebar gradient.</div></div><input type="range" min="0" max="360" step="5" value="'+(state.motion?.sidebarAngle??180)+'" onchange="setMotionSetting(\'sidebarAngle\',Number(this.value))"></div>'+
+ '<div class="settingline"><div><b>Button gradient angle</b><div class="small muted">Direction of gold button gradients.</div></div><input type="range" min="0" max="360" step="5" value="'+(state.motion?.buttonAngle??135)+'" onchange="setMotionSetting(\'buttonAngle\',Number(this.value))"></div></div>'+
  '<div class="card" style="margin-bottom:16px"><div class="row between"><div><h3>Colour editor</h3><p class="small muted">Edit every colour. Changes preview live and save for everyone.</p></div><div class="toolbar"><button class="secondary" onclick="resetColours()">Reset original colours</button><button onclick="saveColours()">Save colours for everyone</button></div></div>'+
  '<div class="colour-grid">'+COLOUR_FIELDS.map(([key,label])=>'<div class="colour-item"><b class="small">'+label+'</b><div class="row" style="margin-top:9px"><input type="color" id="col-'+key+'" value="'+esc(c[key])+'" oninput="previewColour(\''+key+'\',this.value)"><input type="text" id="colhex-'+key+'" value="'+esc(c[key])+'" onchange="previewColour(\''+key+'\',this.value)"></div></div>').join('')+'</div>'+
  '<label>Accent presets</label><div class="row">'+['#e0b52d','#3b82f6','#55c49a','#e05b68','#a78bfa','#f97316','#22d3ee','#f3f6fc'].map(col=>'<button class="swatch" style="background:'+col+'" title="'+col+'" onclick="previewColour(\'accent\',\''+col+'\');saveColours()"></button>').join('')+'</div></div>'+
@@ -424,6 +480,56 @@ function previewColour(key,value){if(!/^#[0-9a-fA-F]{6}$/.test(value))return;sta
 function saveColours(){if(!isAdmin())return;COLOUR_FIELDS.forEach(([key])=>{const v=document.getElementById('colhex-'+key)?.value;if(v&&/^#[0-9a-fA-F]{6}$/.test(v))previewColour(key,v)});
  logActivity('Updated portal colours');save();render();toast('Colours saved for everyone.')}
 function resetColours(){confirmAction('Reset colours?','Restore the original navy and gold palette for everyone?',()=>{state.colours={...ORIGINAL_COLOURS};state.accent=ORIGINAL_COLOURS.accent;save();render();toast('Original colours restored.')},false)}
+
+const THEME_PRESETS={
+ original:{name:'Original Navy/Gold',desc:'Your exact original palette',colours:{...ORIGINAL_COLOURS}},
+ midnight:{name:'Midnight Blue',desc:'Deep blue, neon white, cyan accent',colours:{...ORIGINAL_COLOURS,bg:'#04101f',panel:'#081c33',panel2:'#0d2a4a',sidebar:'#06182c',sidebar2:'#030d1a',line:'#1d4e79',accent:'#38e1ff',navActive:'#38e1ff',topbar:'#081c33',cardHover:'#38e1ff',link:'#38e1ff',pill:'#38e1ff',focus:'#38e1ff',glowColour:'#2563eb',selection:'#38e1ff',btntext:'#02131f'}},
+ crimson:{name:'Crimson Command',desc:'Dark red and warm gold',colours:{...ORIGINAL_COLOURS,bg:'#160709',panel:'#241014',panel2:'#35191f',sidebar:'#2a1116',sidebar2:'#170a0d',line:'#5c2a33',accent:'#f2b33d',navActive:'#f2b33d',topbar:'#241014',cardHover:'#e05b68',link:'#f2b33d',pill:'#f2b33d',focus:'#f2b33d',glowColour:'#b91c1c',selection:'#f2b33d'}},
+ emerald:{name:'Emerald Ops',desc:'Forest green with mint highlights',colours:{...ORIGINAL_COLOURS,bg:'#06130e',panel:'#0b2118',panel2:'#123324',sidebar:'#0d2a1e',sidebar2:'#06170f',line:'#1f513c',accent:'#3ddc97',navActive:'#3ddc97',topbar:'#0b2118',cardHover:'#3ddc97',link:'#3ddc97',pill:'#3ddc97',focus:'#3ddc97',glowColour:'#059669',selection:'#3ddc97',btntext:'#04150d'}},
+ purple:{name:'Royal Purple',desc:'Violet panels, lavender accent',colours:{...ORIGINAL_COLOURS,bg:'#10081f',panel:'#1b1033',panel2:'#28184a',sidebar:'#21143f',sidebar2:'#120a26',line:'#45306e',accent:'#c4b5fd',navActive:'#c4b5fd',topbar:'#1b1033',cardHover:'#a78bfa',link:'#c4b5fd',pill:'#c4b5fd',focus:'#c4b5fd',glowColour:'#7c3aed',selection:'#c4b5fd',btntext:'#1b1033'}},
+ sunset:{name:'Sunset',desc:'Warm dusk oranges',colours:{...ORIGINAL_COLOURS,bg:'#180d08',panel:'#28170f',panel2:'#3a2115',sidebar:'#301b11',sidebar2:'#1c0f08',line:'#5f3a24',accent:'#fb923c',navActive:'#fb923c',topbar:'#28170f',cardHover:'#fb923c',link:'#fdba74',pill:'#fb923c',focus:'#fb923c',glowColour:'#ea580c',selection:'#fb923c',btntext:'#221105'}},
+ mono:{name:'Mono Graphite',desc:'Black, grey and white',colours:{...ORIGINAL_COLOURS,bg:'#0a0a0b',panel:'#17171a',panel2:'#222228',sidebar:'#1b1b20',sidebar2:'#0e0e11',line:'#34343e',text:'#fafafa',muted:'#a1a1aa',accent:'#f5f5f4',navActive:'#f5f5f4',topbar:'#17171a',cardHover:'#d4d4d8',link:'#fafafa',pill:'#e4e4e7',focus:'#fafafa',glowColour:'#52525b',selection:'#e4e4e7',btntext:'#111113',input:'#101013'}},
+ oceanlight:{name:'Ocean Light accent',desc:'Bright aqua on navy',colours:{...ORIGINAL_COLOURS,accent:'#2dd4bf',navActive:'#2dd4bf',cardHover:'#2dd4bf',link:'#5eead4',pill:'#2dd4bf',focus:'#2dd4bf',glowColour:'#0ea5e9',selection:'#2dd4bf',btntext:'#04201c'}}};
+function applyThemePreset(id){if(!isAdmin())return;const t=THEME_PRESETS[id];if(!t)return;state.colours={...t.colours};state.accent=t.colours.accent;state.themePreset=id;logActivity('Applied theme preset '+t.name);save();render();toast(t.name+' theme saved for everyone.')}
+function hslHex(h,s,l){s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return '#'+[f(0),f(8),f(4)].map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('')}
+function randomiseTheme(){if(!isAdmin())return;const h=Math.floor(Math.random()*360);const c={...ORIGINAL_COLOURS,bg:hslHex(h,55,6),panel:hslHex(h,48,11),panel2:hslHex(h,42,16),sidebar:hslHex(h,50,12),sidebar2:hslHex(h,55,7),line:hslHex(h,35,26),accent:hslHex((h+42)%360,85,58),input:hslHex(h,55,8)};c.navActive=c.cardHover=c.link=c.pill=c.focus=c.selection=c.accent;c.topbar=c.panel;c.glowColour=hslHex(h,80,45);c.scrollbar=c.line;state.colours=c;state.accent=c.accent;state.themePreset='custom';logActivity('Randomised portal theme');save();render();toast('New harmonious theme saved for everyone.')}
+function downloadText(name,text,type='application/json'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)}
+function exportTheme(){downloadText('nswrp-theme.json',JSON.stringify({themePreset:state.themePreset,colours:state.colours,motion:state.motion},null,2));toast('Theme exported.')}
+function importThemePrompt(){if(!isAdmin())return;openModal('<h2>Import theme JSON</h2><p class="muted small">Paste a theme exported from this portal.</p><textarea id="themeImport" rows="9" placeholder="{&quot;colours&quot;:{...}}"></textarea><div class="actions"><button class="secondary" onclick="closeModal()">Cancel</button><button onclick="importTheme()">Import & save for everyone</button></div>')}
+function importTheme(){try{const data=JSON.parse(document.getElementById('themeImport').value);const cols=data.colours||data;const clean={};for(const[k]of COLOUR_FIELDS){if(/^#[0-9a-fA-F]{6}$/.test(cols[k]||''))clean[k]=cols[k]}if(!Object.keys(clean).length)throw new Error('No valid colours found');state.colours={...ORIGINAL_COLOURS,...clean};state.accent=state.colours.accent;if(data.motion&&typeof data.motion==='object')state.motion={...defaultState.motion,...data.motion};state.themePreset='custom';logActivity('Imported portal theme');closeModal();save();render();toast('Theme imported and saved for everyone.')}catch(e){toast('Import failed: '+e.message)}}
+function setMotionSetting(key,value){if(!isAdmin())return toast('Motion settings are for administrators only.');state.motion={...defaultState.motion,...(state.motion||{})};state.motion[key]=value;if(key==='preset')Object.assign(state.motion,MOTION_PRESETS[value]||{},{preset:value});logActivity('Changed motion '+key);save();render()}
+function motionSwitch(key,title,desc){const mo=effectiveMotion();return '<div class="settingline"><div><b>'+title+'</b><div class="small muted">'+desc+'</div></div><input class="switch" type="checkbox" '+(mo[key]?'checked':'')+' onchange="setMotionSetting(\''+key+'\',this.checked)"></div>'}
+function motionSelect(key,title,desc,options){const mo=effectiveMotion();return '<div class="settingline"><div><b>'+title+'</b><div class="small muted">'+desc+'</div></div><select style="width:190px" onchange="setMotionSetting(\''+key+'\',this.value)">'+options.map(([v,l])=>'<option value="'+v+'" '+(mo[key]===v?'selected':'')+'>'+l+'</option>').join('')+'</select></div>'}
+function motionRange(key,title,desc,min,max,step,unit){const mo=effectiveMotion();return '<div class="settingline"><div><b>'+title+'</b><div class="small muted">'+desc+'</div></div><div class="row" style="flex-wrap:nowrap"><input type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+(mo[key]??min)+'" onchange="setMotionSetting(\''+key+'\',Number(this.value))"><span class="pill grey">'+(mo[key]??min)+unit+'</span></div></div>'}
+function settingsMotion(){const mo=effectiveMotion();return '<div class="card" style="margin-bottom:16px"><div class="row between"><div><h3>Motion controls</h3><p class="small muted">Admin only. Saves for everyone. Staff can override personally in My Settings; Reduced Motion overrides everything.</p></div><button onclick="testMotion()">▶ Test motion</button></div>'+
+ '<label>Motion preset</label><div class="preset-grid">'+Object.entries({smooth:'Smooth — balanced everyday motion',snappy:'Snappy — fast and direct',bouncy:'Bouncy — springy and playful',fade:'Fade — gentle fades only',slide:'Slide — pages slide in',zoom:'Zoom — pages scale in',minimal:'Minimal — very subtle',off:'Off — no motion'}).map(([id,desc])=>'<button class="preset-card" style="background:var(--panel)" onclick="setMotionSetting(\'preset\',\''+id+'\')"><b>'+id[0].toUpperCase()+id.slice(1)+'</b><div class="small muted" style="margin-top:5px">'+desc+'</div>'+(mo.preset===id?' <span class="pill">Active</span>':'')+'</button>').join('')+'</div></div>'+
+ '<div class="card" style="margin-bottom:16px"><h3>Page & click motion</h3>'+
+ motionSelect('transition','Page transition','How pages enter when clicked.',[['rise','Rise up'],['fade','Fade'],['slide','Slide'],['zoom','Zoom'],['none','None']])+
+ motionRange('pageDuration','Page transition duration','Length of page transitions.',0,1000,20,'ms')+
+ motionSwitch('ripple','Click ripple','Ripple effect on every button click.')+
+ motionRange('rippleSize','Ripple size','How far the click ripple spreads.',1,4,0.2,'×')+
+ motionRange('rippleOpacity','Ripple opacity','Strength of the click ripple.',0,100,5,'%')+
+ motionRange('hoverLift','Hover lift','How much buttons lift on hover.',0,8,1,'px')+
+ motionSwitch('cardHover','Card & item hover movement','Cards and list items move on hover.')+
+ motionSwitch('entryAnim','Sidebar & top bar entry','Animate navigation in on load.')+
+ motionSelect('modalStyle','Modal animation','How pop-up windows enter.',[['pop','Pop'],['fade','Fade'],['zoom','Zoom'],['slide','Slide']])+
+ motionSelect('toastStyle','Toast animation','How notifications enter.',[['rise','Rise'],['fade','Fade'],['slide','Slide']])+
+ motionSwitch('stagger','Stagger lists & cards','Items animate in one after another.')+
+ motionRange('staggerDelay','Stagger delay','Delay between staggered items.',0,140,5,'ms')+'</div>'+
+ '<div class="card"><h3>Ambient motion</h3>'+
+ motionSwitch('glowPulse','Background glow pulse','Slowly pulse the background glow.')+
+ motionSwitch('crestAnim','Crest float animation','Gently float the NSW crest.')+
+ motionSwitch('mouseGlow','Mouse glow','A soft glow follows the mouse.')+
+ motionSwitch('smoothScroll','Smooth scrolling','Smooth scroll to top and anchors.')+
+ motionSelect('spinner','Loading spinner style','Style used for loading indicators.',[['ring','Ring'],['pulse','Pulse dot'],['bars','Stepped ring']])+
+ '<div class="settingline"><div><b>Spinner preview</b><div class="small muted">Current loading spinner.</div></div><div class="spinner" style="margin:0"></div></div></div>'}
+function testMotion(){openModal('<h2>Motion preview</h2><p class="muted">Preset: <b>'+esc(effectiveMotion().preset)+'</b> · Transition: <b>'+esc(effectiveMotion().transition)+'</b></p><div class="grid"><div class="card clickable"><div class="stat">Aa</div><div class="muted small">Hover / click me</div></div><div class="card clickable"><div class="stat">123</div><div class="muted small">Ripple test</div></div></div><div class="list" style="margin-top:14px"><div class="item"><b>List item one</b></div><div class="item"><b>List item two</b></div><div class="item"><b>List item three</b></div></div><div class="actions"><button class="secondary" onclick="toast(\'Toast motion test\')">Test toast</button><button onclick="closeModal()">Done</button></div>');applyTheme()}
+function settingsAccess(){if(!isAdmin())return '<div class="empty">Settings Access is for administrators only.</div>';
+ return '<div class="card" style="margin-bottom:16px"><h3>Admin-only settings</h3><p class="small muted">By default every settings section is <b>Admin only</b> — normal staff cannot see the Settings menu item or open these sections. Tick a role below only if you want to delegate viewing that section. Delegated staff still need Admin or Editor to save shared changes.</p></div>'+
+ '<div class="card"><h3>Who can see each settings section?</h3>'+SETTINGS_SECTIONS.filter(([id])=>id!=='experience'&&id!=='access').map(([id,label])=>{const allowed=(state.settingsVisibility||{})[id]||[];return '<div class="settingline" style="align-items:flex-start"><div><b>'+label+'</b><div class="small muted">'+(allowed.length?'Visible to Admin + '+allowed.join(', '):'Admin only')+'</div></div><div class="vis-grid" style="margin:0;justify-content:flex-end">'+state.roles.filter(r=>r!=='Admin').map(r=>'<label class="vis-chip"><input type="checkbox" '+(allowed.includes(r)?'checked':'')+' onchange="toggleSettingsVisibility(\''+id+'\',\''+esc(r)+'\',this.checked)"> '+esc(r)+'</label>').join('')+'</div></div>'}).join('')+
+ '<div class="notice">Settings Access itself is always Admin only and can never be delegated.</div></div>'}
+function toggleSettingsVisibility(section,roleName,on){if(!isAdmin())return;state.settingsVisibility=state.settingsVisibility||{};const cur=new Set(state.settingsVisibility[section]||[]);on?cur.add(roleName):cur.delete(roleName);state.settingsVisibility[section]=[...cur];logActivity('Changed settings visibility for '+section);save();render()}
+
 function settingsTopBar(){return '<div class="card"><div class="row between"><div><h3>Top bar pages</h3><p class="small muted">Buttons in the bar at the top of every section, like Information and Discord bots. Create your own and choose which roles/ranks can see each one.</p></div><button onclick="editTopBarPage()">＋ New top bar page</button></div>'+
  '<div class="list" style="margin-top:14px">'+(state.topBarPages||[]).map((t,i)=>'<div class="item"><div style="flex:1;min-width:0"><b>'+esc(t.icon||'')+' '+esc(t.label)+'</b> '+(t.enabled===false?'<span class="pill bad">Hidden</span>':'<span class="pill good">Visible</span>')+'<div class="small muted">'+esc(t.heading||'')+'</div><div class="row" style="margin-top:6px">'+visLabel(t.visibleRoles)+'</div></div>'+
  '<button class="iconbtn" onclick="moveTopBarPage(\''+esc(t.id)+'\',-1)" '+(i===0?'disabled':'')+'>↑</button><button class="iconbtn" onclick="moveTopBarPage(\''+esc(t.id)+'\',1)" '+(i===state.topBarPages.length-1?'disabled':'')+'>↓</button>'+
@@ -559,7 +665,7 @@ const ADMIN_EXTRA_ROWS=[
  ['showAccountRoleSummary','Show account role summary','Display assigned roles in each registered account card.'],
  ['showAccountDepartmentSummary','Show department access summary','Display department access controls in each account card.'],
  ['showRegistrationStatus','Show registration status','Display whether new account requests are enabled.']];
-function settingsAdvanced(){return '<div class="card" style="margin-bottom:16px"><h3>Additional administrator settings</h3><p class="small muted">Portal-wide controls. Only administrators can change these.</p>'+
+function settingsAdvanced(){return (isAdmin()?'<div class="card" style="margin-bottom:16px"><h3>Backup & restore (Admin only)</h3><p class="small muted">Export the whole shared portal (pages, settings, colours, motion, directory) as JSON, or restore from a backup. Accounts are not included.</p><div class="toolbar"><button onclick="exportPortalBackup()">Export portal backup</button><button class="secondary" onclick="importPortalPrompt()">Import / restore backup</button><button class="secondary" onclick="exportTheme()">Export theme only</button></div></div>':'')+'<div class="card" style="margin-bottom:16px"><h3>Additional administrator settings</h3><p class="small muted">Portal-wide controls. Only administrators can change these.</p>'+
  ADMIN_EXTRA_ROWS.map(([key,title,desc])=>switchRow(key,title,desc,key!=='enableAuditLog')).join('')+'</div>'+
  '<div class="card"><div class="row between"><h3>Activity log</h3><button class="danger small" onclick="clearActivityLog()">Clear log</button></div>'+
  ((state.activityLog||[]).length?'<div class="list">'+state.activityLog.slice(0,30).map(a=>'<div class="item"><div style="flex:1"><b>'+esc(a.action)+'</b><div class="small muted">'+esc(a.by||'')+' · '+new Date(a.at).toLocaleString()+'</div></div></div>').join('')+'</div>':'<div class="empty">No activity recorded yet. Turn on “Record activity log” above.</div>')+'</div>'}
@@ -582,6 +688,10 @@ function mySettingsInner(){const p=me()?.preferences||{};
  line('Hide section description','Hide the description above workspace pages.',sw('hideAreaDescription',!!p.hideAreaDescription))+
  line('Remember my last section','Return to the last section you visited.',sw('rememberArea',!!p.rememberArea))+
  line('Starting page','Choose your page after signing in.','<select style="width:170px" onchange="setUserPreference(\'startPage\',this.value)">'+['Overview','Staff Actions','Staff Directory','Page Editor','My Settings'].map(pg=>'<option '+(p.startPage===pg?'selected':'')+'>'+pg+'</option>').join('')+'</select>')+
+ line('My motion preset','Override the portal motion style for you only.','<select style="width:170px" onchange="setUserPreference(\'motionPreset\',this.value)"><option value="">Portal default</option>'+Object.keys(MOTION_PRESETS).map(k=>'<option value="'+k+'" '+(p.motionPreset===k?'selected':'')+'>'+k[0].toUpperCase()+k.slice(1)+'</option>').join('')+'</select>')+
+ line('My click ripple','Ripple effect on your clicks only.',sw('ripple',p.ripple!==false))+
+ line('My accent colour','Personal accent colour override.','<div class="row" style="flex-wrap:nowrap"><input type="color" value="'+esc(p.personalAccent||state.accent||'#e0b52d')+'" onchange="setUserPreference(\'personalAccent\',this.value)"><button class="secondary small" onclick="setUserPreference(\'personalAccent\',\'\')">Reset</button></div>')+
+ line('My avatar colour','Colour of your initials badge.','<input type="color" value="'+esc(p.avatarColour||'#263d5d')+'" onchange="setUserPreference(\'avatarColour\',this.value)">')+
  line('Show my email in the sidebar','Hide your email address from the sidebar if preferred.',sw('showEmail',p.showEmail!==false))+
  '</div>'}
 function setUserPreference(key,value){if(!me())return;me().preferences=me().preferences||{};me().preferences[key]=value;save({shared:false});render()}
@@ -628,7 +738,7 @@ async function loadSharedPortal(initial=false){
  state.staffMembers=Array.isArray(state.staffMembers)?state.staffMembers:[];
  state.staffActions=Array.isArray(state.staffActions)?state.staffActions:[];
  state.activityLog=Array.isArray(state.activityLog)?state.activityLog:[];
- state.colours={...ORIGINAL_COLOURS,...(state.colours||{})};
+ state.colours={...ORIGINAL_COLOURS,...(state.colours||{})};state.motion={...defaultState.motion,...(state.motion||{})};state.settingsVisibility=state.settingsVisibility&&typeof state.settingsVisibility==='object'?state.settingsVisibility:{};state.pageSnapshots=state.pageSnapshots&&typeof state.pageSnapshots==='object'?state.pageSnapshots:{};
  state.contentEdits=state.contentEdits&&typeof state.contentEdits==='object'?state.contentEdits:{};
  try{localStorage.setItem('nswrp_cached_portal',JSON.stringify(sharedPayload()))}catch(e){}
  if(initial){const mine=accounts.find(a=>a.id===current);const p=mine?.preferences||{};
@@ -736,7 +846,7 @@ async function toggleAccess(id,area,on){if(!isAdmin())return toast('Administrato
  try{await updateProfile(id,{areas});render();toast('Department access updated.')}catch(e){toast('Could not update access: '+e.message);render()}}
 function addAccount(){toast('Staff must create their own account using Create an account on the sign-in page. Their request will appear here for approval.')}
 async function bootSharedPortal(){try{state=structuredClone(defaultState);
-  try{const cached=JSON.parse(localStorage.getItem('nswrp_cached_portal')||'null');if(cached&&cached.version===2)state={...structuredClone(defaultState),...cached,accounts:[],current:null}}catch(e){}
+  try{const cached=JSON.parse(localStorage.getItem('nswrp_cached_portal')||'null');if(cached&&cached.version===2)state={...structuredClone(defaultState),...cached,accounts:[],current:null};state.motion={...defaultState.motion,...(state.motion||{})};state.colours={...ORIGINAL_COLOURS,...(state.colours||{})}}catch(e){}
   state.current=null;state.accounts=[];renderAuth();
   const {data,error}=await sb.auth.getSession();if(error)throw error;
   if(data.session?.user)await finishSupabaseLogin(data.session.user);else renderAuth()}
@@ -749,6 +859,38 @@ function setAreaRoleByIndex(i,r){setAreaRole(state.areas[i],r)}
 function removeRoleByIndex(i){removeRole(state.roles[i])}
 function toggleRoleByIndex(id,i,on){toggleRole(id,state.roles[i],on)}
 function toggleAccessByIndex(id,i,on){toggleAccess(id,state.areas[i],on)}
+
+function quotaLeaderboard(){const counts={};(state.staffActions||[]).forEach(a=>{counts[a.staff]=(counts[a.staff]||0)+1});const rows=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,8);if(!rows.length)return '';
+ return '<div class="card" style="margin-bottom:16px"><h3>🏆 Quota leaderboard</h3><div class="list">'+rows.map(([name,n],i)=>'<div class="item leader-row"><span class="rank-medal">'+(['🥇','🥈','🥉'][i]||(i+1))+'</span><div style="flex:1"><b>'+esc(name)+'</b><div class="progress" style="margin-top:6px"><span style="width:'+Math.min(100,n/Math.max(1,state.quotaTarget||10)*100)+'%"></span></div></div><span class="pill">'+n+' actions</span></div>').join('')+'</div></div>'}
+function duplicatePage(id){const pg=state.pages.find(x=>String(x.id)===String(id));if(!pg||!canCreatePage())return;const copy={...structuredClone(pg),id:uid('page'),title:pg.title+' (copy)'};state.pages.push(copy);logActivity('Duplicated page '+pg.title);save();render();toast('Page duplicated.')}
+const PAGE_TEMPLATES={Blank:'# Untitled page\nWrite something…',Procedure:'# Procedure\n## Purpose\nDescribe the purpose.\n## Steps\n- Step one\n- Step two\n> [!] Important note', 'Training checklist':'# Training checklist\n- Complete induction\n- Read procedures\n- Shadow a senior member\n> [ok] Sign off when complete','Meeting notes':'# Meeting notes\n## Attendees\n- Name\n## Decisions\n- Decision\n## Actions\n- Action owner and due date',Policy:'# Policy\n## Overview\nPolicy summary.\n## Rules\n- Rule one\n- Rule two\n> [x] Breaches may result in staff action'};
+function newPageFromTemplate(name){if(!canCreatePage())return;if(state.maxPagesPerArea&&(state.pages||[]).filter(p=>p.area===state.selectedArea).length>=state.maxPagesPerArea)return toast('Page limit reached for this section.');const pg={id:uid('page'),title:name==='Blank'?'Untitled page':name,area:state.selectedArea,body:PAGE_TEMPLATES[name]||PAGE_TEMPLATES.Blank,visibleRoles:[]};state.pages.push(pg);logActivity('Created '+name+' page');save();openPageEditor(pg.id)}
+function pageSnapshots(id){const pg=state.pages.find(x=>String(x.id)===String(id));if(!pg)return;const snaps=(state.pageSnapshots||{})[id]||[];
+ openModal('<h2>Page snapshots</h2><p class="muted small">'+esc(pg.title)+' — save a snapshot before big edits, restore any time.</p><div class="toolbar"><button onclick="savePageSnapshot(\''+esc(id)+'\')">Save snapshot now</button></div><div class="list" style="margin-top:14px">'+(snaps.length?snaps.map((sn,i)=>'<div class="item"><div style="flex:1"><b>'+esc(sn.title)+'</b><div class="small muted">'+new Date(sn.at).toLocaleString()+' · '+esc(sn.by||'')+'</div></div><button class="secondary small" onclick="restorePageSnapshot(\''+esc(id)+'\','+i+')">Restore</button></div>').join(''):'<div class="empty">No snapshots yet.</div>')+'</div><div class="actions"><button class="secondary" onclick="closeModal()">Close</button></div>')}
+function savePageSnapshot(id){const pg=state.pages.find(x=>String(x.id)===String(id));if(!pg)return;state.pageSnapshots=state.pageSnapshots||{};state.pageSnapshots[id]=[{title:pg.title,body:pg.body,area:pg.area,visibleRoles:pg.visibleRoles||[],at:Date.now(),by:me()?.email||''},...(state.pageSnapshots[id]||[])].slice(0,10);logActivity('Snapshot saved for '+pg.title);save();pageSnapshots(id);toast('Snapshot saved.')}
+function restorePageSnapshot(id,i){const pg=state.pages.find(x=>String(x.id)===String(id));const sn=((state.pageSnapshots||{})[id]||[])[i];if(!pg||!sn)return;Object.assign(pg,{title:sn.title,body:sn.body,area:sn.area,visibleRoles:sn.visibleRoles});logActivity('Restored snapshot of '+pg.title);closeModal();save();render();toast('Snapshot restored.')}
+function exportPortalBackup(){if(!isAdmin())return;downloadText('nswrp-portal-backup.json',JSON.stringify(sharedPayload(),null,2));logActivity('Exported portal backup');toast('Portal backup exported.')}
+function importPortalPrompt(){if(!isAdmin())return;openModal('<h2>Restore portal backup</h2><p class="muted small">Paste a portal backup JSON. This replaces shared pages, settings, colours and motion for everyone. Accounts are untouched.</p><textarea id="portalImport" rows="10"></textarea><div class="actions"><button class="secondary" onclick="closeModal()">Cancel</button><button class="danger" onclick="importPortalBackup()">Restore backup</button></div>')}
+function importPortalBackup(){if(!isAdmin())return;try{const data=JSON.parse(document.getElementById('portalImport').value);if(!data||typeof data!=='object'||!Array.isArray(data.pages))throw new Error('Not a valid portal backup');const keep={accounts:state.accounts,current:state.current,page:state.page,selectedArea:state.selectedArea,needsAreaSelection:state.needsAreaSelection};state={...structuredClone(defaultState),...data,...keep};state.motion={...defaultState.motion,...(state.motion||{})};state.colours={...ORIGINAL_COLOURS,...(state.colours||{})};logActivity('Restored portal backup');closeModal();save();render();toast('Backup restored for everyone.')}catch(e){toast('Restore failed: '+e.message)}}
+function openNotifications(){const msgs=(state.messages||[]).filter(m=>canSee(m.visibleRoles)).sort((a,b)=>(b.pinned-a.pinned)||(b.at-a.at));
+ openModal('<h2>🔔 Notifications</h2>'+(msgs.length?'<div class="list">'+msgs.map(m=>'<div class="item" style="align-items:flex-start;border-left:4px solid '+esc(m.colour||'#e0b52d')+'"><div style="flex:1"><b>'+(m.pinned?'📌 ':'')+esc(m.title)+'</b><div class="muted small" style="line-height:1.55;margin-top:3px">'+esc(m.body)+'</div><div class="small muted">'+new Date(m.at||Date.now()).toLocaleString()+'</div></div></div>').join('')+'</div>':'<div class="empty">No notifications for your role.</div>')+'<div class="actions"><button onclick="closeModal()">Done</button></div>')}
+function commandItems(){const items=[['Overview','Overview'],['Staff Actions','Staff Actions'],['Staff Directory','Staff Directory'],['Page Editor','Page Editor'],['My Settings','My Settings']].map(([label,page])=>({label,action:"closeModal();go('"+page+"')",hint:'Page'}));
+ (state.topBarPages||[]).filter(t=>t.enabled!==false&&canSee(t.visibleRoles)).forEach(t=>items.push({label:(t.icon||'')+' '+t.label,action:"closeModal();openTopBarPage('"+t.id+"')",hint:'Top bar'}));
+ (state.pages||[]).filter(pg=>canSee(pg.visibleRoles)).forEach(pg=>items.push({label:pg.title,action:"closeModal();openPage('"+pg.id+"')",hint:pg.area}));
+ (state.customNavPages||[]).filter(cp=>canSee(cp.visibleRoles)).forEach(cp=>items.push({label:cp.title,action:"closeModal();go('"+cp.title.replace(/'/g,"\\'")+"')",hint:'Sidebar page'}));
+ if(canSeeAnySettings())(isAdmin()?SETTINGS_SECTIONS:visibleSettingsSections()).forEach(([id,label])=>items.push({label:'Settings: '+label,action:"closeModal();openSettingsSection('"+id+"')",hint:'Admin settings'}));
+ state.areas.filter(a=>accessibleAreas().includes(a)).forEach(a=>items.push({label:'Switch to '+a,action:"closeModal();switchArea('"+a.replace(/'/g,"\\'")+"')",hint:'Section'}));
+ return items}
+function openCommandPalette(){if(!state.current)return;openModal('<h2>Search the portal</h2><input id="cmdSearch" placeholder="Type a page, setting or section…" oninput="renderCommandResults(this.value)"><div id="cmdResults"></div><p class="small muted" style="margin-top:12px">Shortcuts: <span class="kbd">Ctrl K</span> search · <span class="kbd">g</span> then <span class="kbd">o</span> Overview · <span class="kbd">d</span> Directory · <span class="kbd">a</span> Actions · <span class="kbd">e</span> Editor · <span class="kbd">m</span> My Settings</p>');renderCommandResults('');setTimeout(()=>document.getElementById('cmdSearch')?.focus(),60)}
+function renderCommandResults(q){const el=document.getElementById('cmdResults');if(!el)return;const list=commandItems().filter(i=>i.label.toLowerCase().includes(q.toLowerCase())).slice(0,14);el.innerHTML=list.length?list.map(i=>'<button class="cmd-item" onclick="'+esc(i.action)+'"><span>'+esc(i.label)+'</span><span class="pill grey">'+esc(i.hint)+'</span></button>').join(''):'<div class="empty" style="margin-top:12px">No matches for your role.</div>'}
+let shortcutPending=false;
+document.addEventListener('keydown',e=>{if(!state.current)return;const tag=document.activeElement?.tagName;const typing=['INPUT','TEXTAREA','SELECT'].includes(tag);
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openCommandPalette();return}
+ if(typing)return;
+ if(e.key==='Escape'){closeModal();return}
+ if(shortcutPending){shortcutPending=false;const map={o:'Overview',d:'Staff Directory',a:'Staff Actions',e:'Page Editor',m:'My Settings'};const dest=map[e.key.toLowerCase()];if(dest)go(dest);return}
+ if(e.key.toLowerCase()==='g')shortcutPending=true});
+
 bootSharedPortal();
 </script>
 </body>

@@ -108,3 +108,26 @@ project are unchanged; shared content was reset to fresh defaults.
   quota target, staff action types editor, directory rank badges,
   directory search toggle, confirm staff removal, page editor
   autosave, sound volume and personal animation speed.
+
+## Motion, colours & admin-only settings (27 Dec 2026)
+
+- **Settings > Motion (Admin only, saves for everyone):** presets
+  Smooth / Snappy / Bouncy / Fade / Slide / Zoom / Minimal / Off, page
+  transition type + duration, click ripple on/off + size + opacity,
+  hover lift, card hover, sidebar/top-bar entry, modal + toast styles,
+  stagger + delay, glow pulse, crest float, mouse glow, smooth scroll,
+  spinner style, and a Test Motion preview. Staff can override preset /
+  ripple personally in My Settings; Reduced Motion overrides all.
+- **Colours:** 8 one-click theme presets (Original Navy/Gold is the exact
+  original palette), random harmonious theme, export/import theme JSON,
+  sidebar + button gradient angles, and extra per-element colours (active
+  nav, top bar, card hover, scrollbar, selection, links, badges, focus,
+  glow, ripple). Personal accent + avatar colour in My Settings.
+- **Admin-only settings:** normal staff (Viewer/Editor/IA/Leadership/Quota)
+  do not see the Settings menu item, settings sections, or settings in
+  search, and direct navigation is blocked. Settings > Settings Access
+  (always Admin only) can delegate viewing individual sections to roles.
+- **Extras:** Ctrl+K command palette/search, keyboard shortcuts
+  (g then o/d/a/e/m), notifications centre, quota leaderboard, page
+  templates, duplicate page, page snapshots/restore, and Admin-only
+  portal backup export/restore in Settings > Advanced.
