@@ -3521,3 +3521,35 @@ together — there is nothing to push batch by batch.
    `../backups/index-pre-batchZ-20261227.html` (outside the
    repo), with earlier per-batch backups alongside it — restore
    from the matching backup and push that instead.
+
+## Continue with Discord + sidebar search
+
+- Sign-in and Create account screens show a **Continue with Discord** button
+  (Discord blurple, logo, loading state). Admins can hide it or change its
+  label in Settings > Portal Controls > Sign-in screen (shared saving).
+- Clicking it calls Supabase `signInWithOAuth({provider:'discord'})` with
+  scopes `identify email`, returning to the portal. New Discord users are
+  created as Viewer/Pending by the existing profile trigger and need admin
+  approval like email accounts. Discord name/avatar show in the sidebar and
+  connected providers show in My Settings.
+- **One-time setup (required before Discord sign-in works):**
+  1. Discord Developer Portal (https://discord.com/developers/applications):
+     create an application, open OAuth2, add redirect URL
+     `https://fqgjzokwlekgevkbtihf.supabase.co/auth/v1/callback`,
+     copy the Client ID and Client Secret.
+  2. Supabase Dashboard > Authentication > Sign In / Providers > Discord:
+     enable it and paste the Client ID and Client Secret. Never put the
+     secret in this repo or the website code.
+  3. Supabase Authentication > URL Configuration: Site URL and redirect URL
+     `https://cxdnzl.github.io/staff-portal-nswrp/` (already set).
+  Until step 2 is done, the button shows a friendly "being set up" message
+  and email sign-in keeps working.
+- **Sidebar search:** a visible "Search anything…" box at the top of the left
+  sidebar (including the mobile drawer) searches pages, areas, top-bar and
+  custom pages, staff members, announcements, training, calendar events,
+  links/documents, FAQ, help/guide and — for admins only — settings
+  sections. Live grouped results with counts, keyboard up/down/enter/esc,
+  recent searches and a clear button. Role visibility is enforced exactly
+  like the Ctrl+K search; normal staff never see admin settings in results.
+  Admins can hide it or change the placeholder in Settings > Portal
+  Controls; each user can hide it in My Settings.
