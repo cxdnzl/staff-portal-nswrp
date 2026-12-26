@@ -187,3 +187,8 @@ project are unchanged; shared content was reset to fresh defaults.
   role visibility.
 - Favourite pages: star button in the top bar, Favourites sidebar section,
   recent-page tracking.
+
+### Batch 9 — Spotlight, pinned pages, contrast checker
+- Staff Spotlight widget on Overview (Admin editable, widget-order aware).
+- Pin/unpin content pages; pinned pages sort first with a 📌 badge.
+- Colour contrast checker in Appearance & Colours (text/muted/button ratios).
