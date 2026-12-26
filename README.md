@@ -3567,3 +3567,29 @@ together — there is nothing to push batch by batch.
 - Exam results keep their existing restricted rules: Leadership/Admin
   record, release and see all results; candidates see only their own
   released result.
+
+## Link Discord account
+
+- Signed-in staff see **Link Discord account** in My Settings (and in the
+  sidebar profile area while unlinked). Clicking it calls Supabase
+  `auth.linkIdentity({provider:'discord'})` with scopes `identify email`,
+  taking them to Discord's linking/authorise page and back to the portal.
+  On return the portal shows "Discord account linked ✓", the Discord
+  name/avatar, and stores the Discord username/id in the user's personal
+  preferences. **Unlink Discord** is available in My Settings, with a
+  guard that prevents unlinking when Discord is the only sign-in method.
+- Admins can hide the button in Settings > Portal Controls >
+  "Show Link Discord account button" (admin-only, saves for everyone,
+  default on). It is also findable via sidebar search / Ctrl+K.
+- **Supabase setup required before linking works:**
+  1. Discord Developer Portal: create an application and add OAuth2
+     redirect URL
+     `https://fqgjzokwlekgevkbtihf.supabase.co/auth/v1/callback`.
+  2. Supabase Dashboard > Authentication > Sign In / Providers > Discord:
+     enable Discord and paste the Client ID and Client Secret (never put
+     the secret in this repo or website code).
+  3. Supabase Dashboard > Authentication > Settings (or Sign In /
+     Providers settings): enable **Allow manual linking** so signed-in
+     users can link an additional identity.
+  Until this is done, the button shows a friendly "Discord linking is
+  being set up — ask an admin" message and email sign-in keeps working.

@@ -774,6 +774,7 @@ body.reduced-motion .bz-card:hover{transform:none}
 .discord-btn:hover{background:#4752c4!important}
 .discord-btn svg{width:22px;height:22px;flex:0 0 22px}
 .discord-btn:disabled{opacity:.65;cursor:wait}
+.discord-link-btn{width:auto;margin-top:0;padding:11px 18px}.discord-link-card{border-color:#5865F2!important;background:linear-gradient(135deg,color-mix(in srgb,#5865F2 14%,var(--panel)),var(--panel))}.discord-linked-badge{display:inline-flex;align-items:center;gap:6px;background:#5865F2;color:#fff;border-radius:999px;padding:4px 11px;font-size:12px;font-weight:800}.side-link-discord{width:100%;margin:10px 0 0;padding:9px 12px;font-size:13px}
 .or-divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px;margin:18px 0 2px}
 .or-divider:before,.or-divider:after{content:'';flex:1;height:1px;background:var(--line)}
 .side-search{position:relative;margin:-8px 2px 0}
@@ -807,7 +808,7 @@ const defaultState={version:2,accounts:[],staffMembers:[],staffActions:[],activi
   {id:'information',label:'Information',icon:'ℹ',heading:'Information',body:'# Information\nWelcome to the **New South Wales Roleplay** staff portal.\n\n> [!] Check announcements regularly for updates.\n\n- Be respectful to all staff and players\n- Follow the chain of command\n- Ask a team leader if you are unsure',enabled:true,visibleRoles:[]},
   {id:'discord-bots',label:'Discord bots',icon:'🤖',heading:'Discord bots',body:'# Discord bots\nInformation about our Discord bots will be posted here.\n\n- Bot commands\n- Bot status\n- How to request a new bot',enabled:true,visibleRoles:[]}],
  messages:[{id:'welcome-msg',title:'Welcome to the new portal',body:'The staff portal has been rebuilt. Check the Information and Discord bots pages in the top bar.',colour:'#e0b52d',pinned:true,visibleRoles:[],at:Date.now()}],
- allowRegistration:true,requireAccountApproval:true,defaultUserRole:'Viewer',showDiscordSignIn:true,discordButtonLabel:'Continue with Discord',showSidebarSearch:true,sidebarSearchPlaceholder:'Search anything…',
+ allowRegistration:true,requireAccountApproval:true,defaultUserRole:'Viewer',showDiscordSignIn:true,discordButtonLabel:'Continue with Discord',showLinkDiscord:true,showSidebarSearch:true,sidebarSearchPlaceholder:'Search anything…',
  announcementEnabled:false,announcementMessage:'',announcementColour:'#e0b52d',announcementDismissible:true,announcementVisibleRoles:[],
  confirmPageDelete:true,showStaffDirectory:true,
  pages:[
@@ -1364,7 +1365,7 @@ function settingsControls(){return '<div class="card" style="margin-bottom:16px"
  '<label>Login notice message</label><textarea rows="2" id="loginNoticeText" maxlength="500">'+esc(state.loginNoticeText||'')+'</textarea><div class="actions"><button onclick="saveLoginNotice()">Save login notice</button></div>'+
  textRow('loginHeading','Login heading','Big heading on the sign-in screen.',state.loginHeading)+
  textRow('loginSubtext','Login subtext','Text under the login heading.',state.loginSubtext)+
- textRow('registrationHelpText','Registration help text','Help text shown for new staff.',state.registrationHelpText)+switchRow('showDiscordSignIn','Show Continue with Discord button','Show the Discord sign-in button on the sign-in screen. Discord must also be enabled in Supabase Auth providers.')+textRow('discordButtonLabel','Discord button label','Text on the Discord sign-in button.',state.discordButtonLabel||'Continue with Discord')+switchRow('showSidebarSearch','Show sidebar search','Search box at the top of the left sidebar so staff can find anything.')+textRow('sidebarSearchPlaceholder','Sidebar search placeholder','Hint text inside the sidebar search box.',state.sidebarSearchPlaceholder||'Search anything…')+'</div>'}
+ textRow('registrationHelpText','Registration help text','Help text shown for new staff.',state.registrationHelpText)+switchRow('showDiscordSignIn','Show Continue with Discord button','Show the Discord sign-in button on the sign-in screen. Discord must also be enabled in Supabase Auth providers.')+switchRow('showLinkDiscord','Show Link Discord account button','Show Link Discord account in My Settings and the sidebar so signed-in staff can link Discord to their portal account. Supabase Discord provider and Allow manual linking must also be enabled.')+textRow('discordButtonLabel','Discord button label','Text on the Discord sign-in button.',state.discordButtonLabel||'Continue with Discord')+switchRow('showSidebarSearch','Show sidebar search','Search box at the top of the left sidebar so staff can find anything.')+textRow('sidebarSearchPlaceholder','Sidebar search placeholder','Hint text inside the sidebar search box.',state.sidebarSearchPlaceholder||'Search anything…')+'</div>'}
 function saveLoginNotice(){if(!isAdmin())return;state.loginNoticeText=document.getElementById('loginNoticeText').value.trim().slice(0,500);save();render();toast('Login notice saved.')}
 function settingsMessages(){return '<div class="card" style="margin-bottom:16px"><h3>Announcement banner</h3>'+
  switchRow('announcementEnabled','Show announcement banner','Display a message across the top of the workspace.',false)+
@@ -24742,6 +24743,77 @@ function sidebarSearchKey(e){const items=document.querySelectorAll('.ss-item[dat
   items[sideSearchActive]?.scrollIntoView({block:'nearest'});return}
  if(e.key==='Enter'){e.preventDefault();pickSidebarResult(sideSearchActive)}}
 document.addEventListener('click',e=>{if(!e.target.closest('.side-search')){const panel=document.getElementById('sidebarSearchResults');if(panel)panel.innerHTML=''}});
+
+/* ---------- Link Discord account to portal account ---------- */
+let discordIdentities=null,discordLinkChecked=false;
+function discordIdentity(){const list=discordIdentities||authUser?.identities||[];return list.find(i=>i.provider==='discord')||null}
+function discordLinked(){return !!discordIdentity()||connectedProviders().includes('discord')||!!me()?.preferences?.discordLinked}
+function discordLinkedName(){const d=discordIdentity()?.identity_data||{};return d.full_name||d.name||d.global_name||d.preferred_username||d.user_name||discordName()||me()?.preferences?.discordUsername||''}
+function discordLinkedAvatar(){const d=discordIdentity()?.identity_data||{};return d.avatar_url||d.picture||discordAvatar()||me()?.preferences?.discordAvatar||''}
+function syncDiscordPreference(){const a=me();if(!a||!discordLinked())return false;
+ a.preferences=a.preferences||{};const id=discordIdentity();
+ const next={discordLinked:true,discordUsername:discordLinkedName()||a.preferences.discordUsername||'',discordId:id?.identity_id||id?.id||id?.user_id||a.preferences.discordId||'',discordAvatar:discordLinkedAvatar()||a.preferences.discordAvatar||''};
+ const changed=Object.entries(next).some(([k,v])=>a.preferences[k]!==v);
+ if(changed){Object.assign(a.preferences,next);save({shared:false})}return changed}
+async function refreshDiscordIdentities(){try{if(sb.auth.getUserIdentities){const {data,error}=await sb.auth.getUserIdentities();if(!error&&Array.isArray(data?.identities))discordIdentities=data.identities}}catch(e){console.info('Discord identities unavailable',e)}
+ syncDiscordPreference();return discordIdentities}
+async function handleDiscordLinkReturn(){if(discordLinkChecked)return;discordLinkChecked=true;
+ let pending=false;try{pending=localStorage.getItem('nswrp_discord_link_pending')==='1'}catch(e){}
+ await refreshDiscordIdentities();
+ if(!pending)return;
+ try{localStorage.removeItem('nswrp_discord_link_pending')}catch(e){}
+ if(discordLinked()){syncDiscordPreference();state.page='My Settings';render();toast('Discord account linked ✓')}
+ else toast('Discord linking is being set up — ask an admin to enable Discord in Supabase, then try again.')}
+async function linkDiscordAccount(){if(state.showLinkDiscord===false)return toast('Discord linking is turned off by an administrator.');
+ if(!authUser||!state.current)return toast('Sign in to your portal account first, then link Discord.');
+ if(discordLinked())return toast('Discord is already linked to your portal account.');
+ const btns=document.querySelectorAll('.link-discord-btn');btns.forEach(b=>{b.disabled=true;const sp=b.querySelector('span');if(sp)sp.textContent='Opening Discord…'});
+ try{localStorage.setItem('nswrp_discord_link_pending','1')}catch(e){}
+ try{const {error}=await sb.auth.linkIdentity({provider:'discord',options:{redirectTo:location.origin+location.pathname,scopes:'identify email'}});
+  if(error)throw error}
+ catch(e){console.error('Discord linking failed:',e);
+  try{localStorage.removeItem('nswrp_discord_link_pending')}catch(err){}
+  toast('Discord linking is being set up — ask an admin to enable Discord and manual linking in Supabase, then try again.');
+  btns.forEach(b=>{b.disabled=false;const sp=b.querySelector('span');if(sp)sp.textContent='Link Discord account'})}}
+async function unlinkDiscordAccount(){await refreshDiscordIdentities();
+ const identity=discordIdentity();const total=(discordIdentities||authUser?.identities||[]).length;
+ const providers=connectedProviders();
+ if(total<=1&&providers.length<=1)return toast('You cannot unlink Discord because it is your only sign-in method. Add email sign-in first.');
+ if(!identity)return toast('Discord identity details are unavailable — sign out and back in, then try again.');
+ confirmAction('Unlink Discord?','Unlink Discord from your portal account? You will still be able to sign in with your other sign-in method.',async()=>{
+  try{const {error}=await sb.auth.unlinkIdentity(identity);if(error)throw error;
+   discordIdentities=(discordIdentities||[]).filter(i=>i.provider!=='discord');
+   if(authUser?.app_metadata?.providers)authUser.app_metadata.providers=authUser.app_metadata.providers.filter(x=>x!=='discord');
+   const a=me();if(a){a.preferences=a.preferences||{};delete a.preferences.discordLinked;delete a.preferences.discordUsername;delete a.preferences.discordId;delete a.preferences.discordAvatar;save({shared:false})}
+   render();toast('Discord account unlinked.')}
+  catch(e){console.error('Discord unlink failed:',e);toast('Could not unlink Discord: '+(e.message||'please try again.'))}})}
+function linkDiscordCardHtml(){if(state.showLinkDiscord===false)return '';
+ if(discordLinked()){const name=discordLinkedName(),avatar=discordLinkedAvatar();
+  return '<div class="card discord-link-card" style="margin-bottom:16px"><h3>Discord account</h3><div class="row" style="align-items:center;gap:12px;flex-wrap:wrap">'
+  +(avatar?'<img class="user-avatar" src="'+esc(avatar)+'" alt="">':DISCORD_LOGO)
+  +'<div style="flex:1;min-width:180px"><span class="discord-linked-badge">Discord linked ✓</span>'
+  +(name?'<div style="margin-top:7px"><b>'+esc(name)+'</b></div>':'')
+  +'<p class="small muted" style="margin:5px 0 0">Your Discord account is linked to this portal account.</p></div>'
+  +'<button class="secondary" onclick="unlinkDiscordAccount()">Unlink Discord</button></div></div>'}
+ return '<div class="card discord-link-card" style="margin-bottom:16px"><h3>Link Discord account</h3>'
+ +'<p class="small muted" style="line-height:1.55">Link your Discord account to this portal account. You will be taken to Discord’s linking page to approve, then brought back here.</p>'
+ +'<button type="button" class="discord-btn discord-link-btn link-discord-btn" onclick="linkDiscordAccount()">'+DISCORD_LOGO+'<span>Link Discord account</span></button></div>'}
+const _mySettingsInnerLinkDiscord=mySettingsInner;
+mySettingsInner=function(){return linkDiscordCardHtml()+_mySettingsInnerLinkDiscord()};
+const _commandItemsLinkDiscord=commandItems;
+commandItems=function(){const items=_commandItemsLinkDiscord();
+ if(state.showLinkDiscord!==false)items.push({label:'💬 Link Discord account',type:'Account',hint:'My Settings',action:"closeModal();go('My Settings')"});
+ return items};
+const _renderLinkDiscord=render;
+render=function(){_renderLinkDiscord();
+ if(!state.current||state.showLinkDiscord===false||discordLinked())return;
+ const side=document.querySelector('.sidebottom');if(!side||side.querySelector('.side-link-discord'))return;
+ const holder=document.createElement('div');
+ holder.innerHTML='<button type="button" class="discord-btn side-link-discord link-discord-btn" onclick="linkDiscordAccount()">'+DISCORD_LOGO+'<span>Link Discord account</span></button>';
+ side.insertBefore(holder.firstChild,side.querySelector('button.secondary')||null)};
+const _finishSupabaseLoginLinkDiscord=finishSupabaseLogin;
+finishSupabaseLogin=async function(user){await _finishSupabaseLoginLinkDiscord(user);
+ if(state.current)await handleDiscordLinkReturn()};
 
 bootSharedPortal();
 </script>
