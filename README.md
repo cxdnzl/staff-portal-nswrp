@@ -3750,3 +3750,7 @@ Directory: show page, allow anonymous, Overview widget.
   presets (Calm / Colourful / Focus) in Settings > Advanced, build
   marker, What's New entry. Handler audit: 1,051 inline handlers, none
   missing; common-typo scan clean.
+- Batch 5: personal Focus mode (press F, hides sidebar), build/version
+  footer with shortcut hints, session-age reminder, nicer empty states,
+  image alt-text audit, and a fix so Portal health shows the real
+  slim shared-payload size (measured ~0.8 KB in tests).

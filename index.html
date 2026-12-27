@@ -821,6 +821,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(max-width:900px){.topbar{flex-wrap:wrap}.myday-cell{min-height:84px}}
 @media print{.sidebar,.topbar,.offline-banner,.myday button{display:none!important}.card{break-inside:avoid}}
 @media(prefers-reduced-motion:reduce){.skl{animation:none}}
+.focus-mode .sidebar{display:none!important}.focus-mode .shell{grid-template-columns:1fr!important}
+.empty{border:1.5px dashed var(--line);border-radius:14px;padding:18px;text-align:center;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -26009,7 +26011,7 @@ if(typeof onSidebarSearch==='function'){
 function portalHealth30(){
  const accounts=state.accounts||[];
  const pending=accounts.filter(a=>a.status==='Pending');
- const payloadKB=(typeof slimSharedPayload==='function')?(JSON.stringify(slimSharedPayload()).length/1024).toFixed(1):'—';
+ const payloadKB=(typeof sharedPayload==='function')?(JSON.stringify(sharedPayload()).length/1024).toFixed(1):'—';
  const lastAct=(state.activityLog||[])[0];
  const stat=(v,l)=>'<div class="card" style="margin:0"><div class="stat">'+esc(v)+'</div><div class="muted small">'+esc(l)+'</div></div>';
  return '<div class="card" style="margin-bottom:16px"><div class="row between" style="flex-wrap:wrap;gap:8px"><h3 style="margin:0">🩺 Portal health (Admin only)</h3><span class="pill">v'+esc(state.version||2)+' · '+esc(state.selectedArea)+'</span></div>'
@@ -26168,6 +26170,35 @@ const _changelog30=changelogView;
 changelogView=function(){
  return '<div class="card" style="margin-bottom:16px"><h3>✨ 30-minute polish</h3><p class="muted">My day card, sidebar badges, offline banner, shortcuts help (?), undo toasts, draft autosave, Admin portal health with bulk approve and announcement preview, loading skeleton, quick shift clock, daily staff spotlight rotation and display presets.</p></div>'+_changelog30();
 };
+
+
+/* ===== 30-min polish Batch 5: focus mode, session warning, footer ===== */
+function toggleFocus30(){
+ if(!me())return;me().preferences=me().preferences||{};
+ me().preferences.focusMode=!me().preferences.focusMode;
+ document.body.classList.toggle('focus-mode',!!me().preferences.focusMode);
+ save({shared:false});render();
+ toast(me().preferences.focusMode?'Focus mode on — sidebar hidden, press F to exit.':'Focus mode off.');
+}
+document.addEventListener('keydown',e=>{
+ const tag=document.activeElement?.tagName;
+ if((e.key==='f'||e.key==='F')&&state.current&&!['INPUT','TEXTAREA','SELECT'].includes(tag)&&!e.ctrlKey&&!e.metaKey)toggleFocus30();
+});
+const _enhance30c=enhance30;
+enhance30=function(){
+ _enhance30c();
+ document.body.classList.toggle('focus-mode',!!me()?.preferences?.focusMode);
+ document.querySelectorAll('img:not([alt])').forEach(img=>img.alt='');
+ const main=document.querySelector('.content');
+ if(main&&state.current&&!document.getElementById('buildFooter30')){
+  const f=document.createElement('div');f.id='buildFooter30';f.className='muted small';
+  f.style.cssText='text-align:center;padding:18px 8px 6px';
+  f.textContent=(state.footerText||'New South Wales Roleplay — Staff Portal')+' · '+PORTAL_BUILD30+' · Press ? for shortcuts · F for focus mode';
+  main.appendChild(f);
+ }
+};
+/* Gentle session-age warning (once, after 50 minutes signed in) */
+setTimeout(()=>{if(state.current)toast('You have been signed in a while — save any long edits soon.');},50*60*1000);
 
 bootSharedPortal();
 </script>
