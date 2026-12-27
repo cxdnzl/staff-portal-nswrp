@@ -26702,6 +26702,289 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 else setTimeout(ensureFloatingMusicButton,0);
 setInterval(ensureFloatingMusicButton,1000);
 
+
+/* ===== Music full songs + button in top bar (Lucas 27 Dec) =====
+   Fixes: (1) floating pill covered My Settings/Sign out -> button now
+   sits IN the top bar flow before My Settings (fixed only on sign-in
+   where nothing else is top-right). (2) iTunes previews were not the
+   whole song -> search now returns FULL songs first: YouTube (via
+   public Invidious/Piped search instances, played in youtube-nocookie
+   embed) and Audius full tracks; iTunes rows are labelled Preview
+   and only shown as fallback. Personal only, nothing shared. */
+let musicYtPlayer=null,musicYtReady=false,musicYtPlaying=false,musicCurrent=null,musicYtTimer=null;
+const MUSIC_BUILD='Music full songs · 27 Dec 2026';
+const MUSIC_INVIDIOUS=['inv.nadeko.net','invidious.nerdvpn.de','yt.chocolatemoo53.com','invidious.privacyredirect.com','invidious.perennialte.ch','invidious.reallyaweso.me','invidious.private.coffee','inv.tux.pizza','invidious.darkness.services','invidious.einfachzocken.eu'];
+const MUSIC_PIPED=['pipedapi.kavin.rocks','pipedapi.adminforge.de','pipedapi-libre.kavin.rocks','api.piped.yt','pipedapi.smnz.de','pipedapi.ducks.party'];
+function musicFetchTimeout(url,ms){
+ return new Promise((resolve,reject)=>{
+  const c=('AbortController' in window)?new AbortController():null;
+  const t=setTimeout(()=>{if(c)c.abort();reject(new Error('timeout'))},ms||4500);
+  fetch(url,c?{signal:c.signal}:undefined).then(r=>{clearTimeout(t);if(!r.ok)throw new Error('http '+r.status);return r.json()}).then(resolve,reject);
+ });
+}
+function musicFirstSuccess(promises){
+ return new Promise((resolve,reject)=>{
+  let left=promises.length;if(!left)return reject(new Error('none'));
+  promises.forEach(p=>p.then(v=>{if(v&&v.length)resolve(v);else if(--left===0)reject(new Error('empty'))},()=>{if(--left===0)reject(new Error('all failed'))}));
+ });
+}
+function musicFmtDur(s){s=Math.round(Number(s)||0);if(!s)return '';return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+async function musicSearchYouTube(q){
+ const inv=MUSIC_INVIDIOUS.map(h=>musicFetchTimeout('https://'+h+'/api/v1/search?q='+encodeURIComponent(q)+'&type=video',4500).then(d=>{
+  const arr=Array.isArray(d)?d:[];
+  return arr.filter(v=>v.videoId).slice(0,15).map(v=>({title:v.title||'YouTube song',artist:v.author||'',art:(v.videoThumbnails&&v.videoThumbnails[0]&&v.videoThumbnails[0].url)||('https://i.ytimg.com/vi/'+v.videoId+'/mqdefault.jpg'),duration:musicFmtDur(v.lengthSeconds),source:'youtube',videoId:v.videoId,url:'https://www.youtube.com/watch?v='+v.videoId}));
+ }));
+ const pip=MUSIC_PIPED.map(h=>musicFetchTimeout('https://'+h+'/search?q='+encodeURIComponent(q)+'&filter=music_songs',4500).then(d=>{
+  const arr=(d&&d.items)||[];
+  return arr.filter(v=>v.url&&v.url.includes('v=')).slice(0,15).map(v=>{const id=v.url.split('v=')[1].split('&')[0];return {title:v.title||'YouTube song',artist:v.uploaderName||'',art:v.thumbnail||('https://i.ytimg.com/vi/'+id+'/mqdefault.jpg'),duration:musicFmtDur(v.duration),source:'youtube',videoId:id,url:'https://www.youtube.com/watch?v='+id}});
+ }));
+ return musicFirstSuccess(inv.concat(pip));
+}
+async function musicSearchAudius(q){
+ const d=await musicFetchTimeout('https://api.audius.co/v1/tracks/search?query='+encodeURIComponent(q)+'&app_name=NSWRPStaffPortal',6000);
+ return ((d&&d.data)||[]).slice(0,10).map(t=>({title:t.title||'Audius track',artist:(t.user&&t.user.name)||'',art:(t.artwork&&(t.artwork['150x150']||t.artwork['480x480']))||'',duration:musicFmtDur(t.duration),source:'audius',url:'https://api.audius.co/v1/tracks/'+t.id+'/stream?app_name=NSWRPStaffPortal'}));
+}
+async function musicSearchPreviews(q){
+ const url='https://itunes.apple.com/search?term='+encodeURIComponent(q)+'&media=music&entity=song&limit=15';
+ let data;try{data=await musicFetchTimeout(url,6000)}catch(e){data=await musicJsonp(url)}
+ return ((data&&data.results)||[]).filter(r=>r.previewUrl).map(r=>({title:r.trackName||'Unknown song',artist:r.artistName||'',art:r.artworkUrl100||r.artworkUrl60||'',url:r.previewUrl,duration:r.trackTimeMillis?musicFmtDur(r.trackTimeMillis/1000):'',source:'preview'}));
+}
+function musicSourceBadge(r){
+ if(r.source==='youtube')return '<span class="pill" style="background:#ff0033;color:#fff">▶ YouTube · Full</span>';
+ if(r.source==='audius')return '<span class="pill" style="background:#7e1bcc;color:#fff">Audius · Full</span>';
+ if(r.source==='preview')return '<span class="pill grey">Preview only</span>';
+ return '<span class="pill grey">Full</span>';
+}
+function musicRow(r,src,i){
+ return '<div class="item" style="align-items:center;gap:10px">'
+ +(r.art?'<img src="'+esc(r.art)+'" alt="" width="42" height="42" style="border-radius:8px;object-fit:cover" loading="lazy">':'<span style="font-size:24px">🎵</span>')
+ +'<div style="flex:1;min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(r.title)+'</b>'
+ +'<span class="small muted">'+esc(r.artist||'')+(r.duration?' · '+esc(r.duration):'')+'</span><div style="margin-top:3px">'+musicSourceBadge(r)+'</div></div>'
+ +'<button class="secondary small" aria-label="Favourite" onclick="musicFavourite(\''+src+'\','+i+')">★</button>'
+ +'<button class="small" onclick="musicPlayFrom(\''+src+'\','+i+')">▶</button></div>';
+}
+async function musicSearch(q){
+ q=String(q||'').trim();const box=document.getElementById('musicResults');if(!box||!q)return;
+ box.innerHTML='<div class="empty">Searching full songs… 🎧</div>';
+ const settled=await Promise.allSettled([musicSearchYouTube(q),musicSearchAudius(q)]);
+ const yt=settled[0].status==='fulfilled'?settled[0].value:[];
+ const au=settled[1].status==='fulfilled'?settled[1].value:[];
+ let previews=[];
+ if(!yt.length&&!au.length){try{previews=await musicSearchPreviews(q)}catch(e){}}
+ musicResults=yt.concat(au,previews);
+ let head='';
+ if(!yt.length){
+  head='<div class="empty" style="margin-bottom:8px">YouTube full-song search could not load right now.'
+  +(au.length?' Audius full tracks are below.':'')
+  +'<div class="row" style="justify-content:center;gap:8px;margin-top:8px;flex-wrap:wrap">'
+  +'<button class="small" onclick="musicPlayYouTubeSearch()">▶ Play full on YouTube</button>'
+  +'<a class="pill" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/results?search_query='+encodeURIComponent(q)+'">Open YouTube search ↗</a></div></div>';
+ }
+ box.innerHTML=head+(musicResults.length?musicResults.map((r,i)=>musicRow(r,'search',i)).join('')
+  :'<div class="empty">No songs found. Try another search, or paste a YouTube/MP3 link above.</div>');
+}
+function musicPlayYouTubeSearch(){
+ const q=(document.getElementById('musicSearch')?.value||'').trim();if(!q)return;
+ const embed=document.getElementById('musicEmbed');if(!embed)return;
+ if(musicAudio)musicAudio.pause();musicStopYt();
+ musicCurrent={title:q,artist:'YouTube search',source:'youtube-search'};
+ embed.innerHTML='<iframe width="100%" height="200" style="border:0;border-radius:12px;margin-top:10px" src="https://www.youtube-nocookie.com/embed?listType=search&list='+encodeURIComponent(q)+'&autoplay=1" allow="autoplay; encrypted-media" allowfullscreen title="YouTube full song search"></iframe>'
+ +'<p class="small muted">If the player stays blank, use “Open YouTube search” above and paste the song link in the box.</p>';
+ const now=document.getElementById('musicNow');if(now)now.innerHTML='<b>Now playing (full):</b> '+esc(q)+' — YouTube';
+ musicSyncUi();
+}
+function musicLoadYtApi(cb){
+ if(window.YT&&window.YT.Player){cb();return}
+ const prev=window.onYouTubeIframeAPIReady;
+ window.onYouTubeIframeAPIReady=function(){if(prev)try{prev()}catch(e){}cb()};
+ if(!document.getElementById('ytIframeApi')){
+  const s=document.createElement('script');s.id='ytIframeApi';s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s);
+ }
+}
+function musicStopYt(){try{if(musicYtPlayer&&musicYtPlayer.stopVideo)musicYtPlayer.stopVideo()}catch(e){}musicYtPlaying=false;clearInterval(musicYtTimer)}
+function musicPlayYouTube(track){
+ if(musicAudio)musicAudio.pause();
+ const embed=document.getElementById('musicEmbed');
+ if(!embed){toast('Open the music panel to play.');return}
+ embed.innerHTML='<div id="musicYtFrame" style="margin-top:10px"></div>';
+ musicLoadYtApi(()=>{
+  try{
+   musicYtPlayer=new YT.Player('musicYtFrame',{width:'100%',height:'200',videoId:track.videoId,
+    host:'https://www.youtube-nocookie.com',
+    playerVars:{autoplay:1,rel:0,playsinline:1},
+    events:{
+     onReady:e=>{musicYtReady=true;e.target.setVolume(Math.round((Number(localStorage.getItem('nswrp-music-volume')??0.8))*100));if(localStorage.getItem('nswrp-music-muted')==='1')e.target.mute();e.target.playVideo();musicYtProgressLoop()},
+     onStateChange:e=>{musicYtPlaying=(e.data===1);if(e.data===0){if(musicRepeat){e.target.seekTo(0);e.target.playVideo()}else musicNext()}musicSyncUi()},
+     onError:()=>toast('That YouTube song cannot be embedded. Try another result or open it on YouTube.')
+    }});
+  }catch(e){
+   embed.innerHTML='<iframe width="100%" height="200" style="border:0;border-radius:12px;margin-top:10px" src="https://www.youtube-nocookie.com/embed/'+esc(track.videoId)+'?autoplay=1&rel=0" allow="autoplay; encrypted-media" allowfullscreen title="YouTube player"></iframe>';
+  }
+ });
+}
+function musicYtProgressLoop(){
+ clearInterval(musicYtTimer);
+ musicYtTimer=setInterval(()=>{
+  const seek=document.getElementById('musicSeek');
+  try{if(seek&&musicYtPlayer&&musicYtPlayer.getDuration&&musicYtPlayer.getDuration())seek.value=Math.round(musicYtPlayer.getCurrentTime()/musicYtPlayer.getDuration()*100)}catch(e){}
+ },700);
+}
+function musicTrackKey(t){return (t.source||'')+':'+(t.videoId||t.url||t.title)}
+function musicPlayTrack(track){
+ musicCurrent=track;
+ const p=musicPrefs();
+ p.musicRecent=[track,...(p.musicRecent||[]).filter(r=>musicTrackKey(r)!==musicTrackKey(track))].slice(0,12);
+ if(me())me().preferences=p;musicSavePrefs();
+ const now=document.getElementById('musicNow');
+ if(now)now.innerHTML='<b>Now playing'+(track.source==='preview'?' (preview)':' (full song)')+':</b> '+esc(track.title)+' — '+esc(track.artist||'');
+ const btn=document.getElementById('musicBtn');if(btn)btn.title='Now playing: '+track.title+' — '+(track.artist||'');
+ if(track.source==='youtube'&&track.videoId){musicPlayYouTube(track)}
+ else{
+  musicStopYt();const embed=document.getElementById('musicEmbed');if(embed)embed.innerHTML='';
+  const a=musicEl();a.src=track.url;a.play().catch(()=>toast('Tap play to start the song.'));
+ }
+ musicSyncUi();
+}
+function musicIsYt(){return musicCurrent&&(musicCurrent.source==='youtube'||musicCurrent.source==='youtube-search')}
+function musicTogglePlay(){
+ if(musicIsYt()&&musicYtPlayer&&musicYtPlayer.getPlayerState){
+  if(musicYtPlayer.getPlayerState()===1)musicYtPlayer.pauseVideo();else musicYtPlayer.playVideo();
+  setTimeout(musicSyncUi,250);return;
+ }
+ const a=musicEl();
+ if(!a.src){toast('Search for a song first, then tap play.');return}
+ if(a.paused)a.play().catch(()=>{});else a.pause();
+ musicSyncUi();
+}
+function musicToggleMute(){
+ const muted=localStorage.getItem('nswrp-music-muted')!=='1';
+ localStorage.setItem('nswrp-music-muted',muted?'1':'0');
+ const a=musicEl();a.muted=muted;
+ try{if(musicYtPlayer){if(muted)musicYtPlayer.mute();else musicYtPlayer.unMute()}}catch(e){}
+ musicSyncUi();
+}
+function musicSetVolume(v){
+ const vol=Math.min(1,Math.max(0,Number(v)/100));
+ const a=musicEl();a.volume=vol;a.muted=vol===0;
+ localStorage.setItem('nswrp-music-volume',String(vol));
+ localStorage.setItem('nswrp-music-muted',a.muted?'1':'0');
+ try{if(musicYtPlayer&&musicYtPlayer.setVolume){musicYtPlayer.setVolume(Math.round(vol*100));if(vol===0)musicYtPlayer.mute();else musicYtPlayer.unMute()}}catch(e){}
+ musicSyncUi();
+}
+function musicSeek(v){
+ if(musicIsYt()&&musicYtPlayer&&musicYtPlayer.getDuration){
+  try{const d=musicYtPlayer.getDuration();if(d)musicYtPlayer.seekTo(d*Number(v)/100,true)}catch(e){}
+  return;
+ }
+ const a=musicEl();if(a.duration)a.currentTime=a.duration*Number(v)/100;
+}
+function musicFavourite(src,i){
+ const list=src==='search'?musicResults:src==='fav'?(musicPrefs().musicFavourites||[]):(musicPrefs().musicRecent||[]);
+ const track=list[i];if(!track||!me())return;
+ const p=musicPrefs();p.musicFavourites=[track,...(p.musicFavourites||[]).filter(r=>musicTrackKey(r)!==musicTrackKey(track))].slice(0,30);
+ me().preferences=p;musicSavePrefs();toast('Added to music favourites ★');
+}
+function musicPlayLink(){
+ const url=(document.getElementById('musicLink')?.value||'').trim();
+ if(!url)return toast('Paste a YouTube or MP3 link first.');
+ const yt=url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+ if(yt){
+  const track={title:'YouTube song',artist:'Pasted link',source:'youtube',videoId:yt[1],url:'https://www.youtube.com/watch?v='+yt[1],art:'https://i.ytimg.com/vi/'+yt[1]+'/mqdefault.jpg'};
+  musicQueue=[track];musicIndex=0;musicPlayTrack(track);
+  toast('Playing the full YouTube song — only for you.');return;
+ }
+ if(/^https?:\/\/.+\.(mp3|m4a|ogg|wav)(\?.*)?$/i.test(url)){
+  musicQueue=[{title:'Linked song',artist:url,url,source:'link'}];musicIndex=0;musicPlayTrack(musicQueue[0]);return;
+ }
+ toast('That link is not a YouTube or direct audio link.');
+}
+function musicSyncUi(){
+ const a=musicAudio;
+ const playing=musicIsYt()?musicYtPlaying:!!(a&&!a.paused&&a.src);
+ ['musicBtn','musicFloatBtn'].forEach(id=>{const b=document.getElementById(id);if(b)b.classList.toggle('playing',playing)});
+ const play=document.getElementById('musicPlayBtn');if(play)play.textContent=playing?'⏸ Pause':'▶ Play';
+ const mute=document.getElementById('musicMuteBtn');if(mute)mute.textContent=(localStorage.getItem('nswrp-music-muted')==='1')?'🔇 Muted':'🔊';
+ const sh=document.getElementById('musicShuffleBtn');if(sh)sh.style.opacity=musicShuffle?'1':'0.55';
+ const rp=document.getElementById('musicRepeatBtn');if(rp)rp.style.opacity=musicRepeat?'1':'0.55';
+}
+/* Button placement: in top-bar flow, never covering My Settings */
+function musicButtonHtml(){
+ return '<button id="musicBtn" type="button" class="music-top-btn" aria-label="Music player" title="Music — full songs, plays for you only" onclick="toggleMusicPanel()">🎵 <span>Music</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></button>';
+}
+function ensureFloatingMusicButton(){
+ if(!document.body)return;
+ const oldFloat=document.getElementById('musicFloatBtn');if(oldFloat)oldFloat.remove();
+ let btn=document.getElementById('musicBtn');
+ const top=document.querySelector('.topbar');
+ if(top){
+  if(!btn||!top.contains(btn)){
+   if(btn)btn.remove();
+   const wrap=document.createElement('span');wrap.innerHTML=musicButtonHtml();btn=wrap.firstChild;
+   const mySettings=[...top.querySelectorAll('button')].find(b=>b.textContent.trim()==='My Settings');
+   if(mySettings)top.insertBefore(btn,mySettings);else top.appendChild(btn);
+  }
+  btn.style.cssText='position:static;display:inline-flex;visibility:visible;opacity:1;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:linear-gradient(135deg,#e0b52d,#f5d76e);color:#151923;font-weight:800;font-size:14px;border:2px solid rgba(255,255,255,.45);box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer;pointer-events:auto;flex:0 0 auto;white-space:nowrap';
+ }else{
+  /* Sign-in / area picker: nothing else top-right, fixed is safe */
+  if(!btn||!document.body.contains(btn)||btn.closest('.topbar')){
+   if(btn)btn.remove();
+   const wrap=document.createElement('span');wrap.innerHTML=musicButtonHtml();btn=wrap.firstChild;
+   document.body.appendChild(btn);
+  }
+  btn.style.cssText='position:fixed;top:12px;right:12px;z-index:2147483000;display:inline-flex;visibility:visible;opacity:1;align-items:center;gap:6px;padding:10px 16px;border-radius:999px;background:linear-gradient(135deg,#e0b52d,#f5d76e);color:#151923;font-weight:800;font-size:14px;border:2px solid rgba(255,255,255,.55);box-shadow:0 10px 30px rgba(0,0,0,.6);cursor:pointer;pointer-events:auto;white-space:nowrap';
+ }
+ let marker=document.getElementById('portalBuildMarker');
+ if(!marker||!document.body.contains(marker)){
+  if(marker)marker.remove();
+  marker=document.createElement('div');marker.id='portalBuildMarker';marker.className='music-build-marker';
+  document.body.appendChild(marker);
+ }
+ marker.textContent='Build: '+MUSIC_BUILD;
+ marker.style.cssText='position:fixed;left:10px;bottom:8px;z-index:2147482999;display:block;visibility:visible;opacity:1;font-size:11px;color:#96a6bd;background:rgba(17,26,43,.88);border:1px solid #263651;border-radius:999px;padding:4px 10px;pointer-events:none;max-width:70vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+ musicSyncUi();
+}
+function toggleMusicPanel(){
+ let panel=document.getElementById('musicPanel');
+ if(panel){panel.remove();return}
+ ensureFloatingMusicButton();
+ panel=document.createElement('div');panel.id='musicPanel';panel.className='music-panel';
+ const btn=document.getElementById('musicBtn');
+ const r=btn?btn.getBoundingClientRect():{bottom:64,right:window.innerWidth-12};
+ const topPx=Math.min(window.innerHeight-120,Math.max(8,r.bottom+8));
+ const rightPx=Math.max(8,window.innerWidth-r.right);
+ panel.style.cssText='position:fixed;top:'+topPx+'px;right:'+rightPx+'px;z-index:2147483001;width:min(420px,calc(100vw - 16px));max-height:calc(100vh - '+(topPx+12)+'px);overflow:auto;display:block;visibility:visible;opacity:1;background:var(--panel,#111a2b);border:1px solid var(--line,#263651);border-radius:18px;padding:16px;box-shadow:0 24px 60px rgba(0,0,0,.65)';
+ panel.setAttribute('role','dialog');panel.setAttribute('aria-label','Music player');
+ const p=musicPrefs(),favs=p.musicFavourites||[],recent=p.musicRecent||[];
+ panel.innerHTML='<div class="row between"><b>🎵 Music — full songs</b><span class="pill grey">Only you hear it</span><button class="ghost small" aria-label="Close music" onclick="toggleMusicPanel()">✕</button></div>'
+ +'<p class="small muted" style="margin:6px 0">Search any song and tap ▶ to play the <b>whole song</b> (YouTube / Audius full). Rows marked “Preview only” are short previews. Or paste a YouTube / MP3 link.</p>'
+ +'<input id="musicSearch" placeholder="Search songs…" autocomplete="off" oninput="musicSearchInput(this.value)" onkeydown="if(event.key===\'Enter\')musicSearch(this.value)">'
+ +'<div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="musicLink" placeholder="Paste YouTube or MP3 link…" style="flex:1"><button class="secondary small" onclick="musicPlayLink()">Play link</button></div>'
+ +'<div id="musicNow" class="music-now">'+(musicCurrent?'<b>Now playing:</b> '+esc(musicCurrent.title)+' — '+esc(musicCurrent.artist||''):'')+'</div><div id="musicEmbed"></div>'
+ +'<input id="musicSeek" type="range" min="0" max="100" value="0" aria-label="Seek" oninput="musicSeek(this.value)">'
+ +'<div class="row" style="justify-content:center;gap:8px;margin:8px 0">'
+ +'<button class="secondary small" aria-label="Previous" onclick="musicPrev()">⏮</button>'
+ +'<button id="musicPlayBtn" onclick="musicTogglePlay()">▶ Play</button>'
+ +'<button class="secondary small" aria-label="Next" onclick="musicNext()">⏭</button>'
+ +'<button class="secondary small" id="musicShuffleBtn" onclick="musicToggleShuffle()">🔀</button>'
+ +'<button class="secondary small" id="musicRepeatBtn" onclick="musicToggleRepeat()">🔁</button></div>'
+ +'<div class="row" style="gap:8px;align-items:center"><button class="secondary small" id="musicMuteBtn" onclick="musicToggleMute()">🔊</button>'
+ +'<input id="musicVolume" type="range" min="0" max="100" value="'+Math.round((Number(localStorage.getItem('nswrp-music-volume')??0.8))*100)+'" aria-label="Volume" style="flex:1" oninput="musicSetVolume(this.value)"><span class="small muted">Volume</span></div>'
+ +'<div id="musicResults" class="list" style="margin-top:10px;max-height:320px;overflow:auto">'
+ +(recent.length?'<div class="small muted"><b>Recently played</b></div>'+recent.slice(0,5).map((r,i)=>musicRow(r,'recent',i)).join(''):'<div class="empty">Search for a song above 🎧</div>')
+ +(favs.length?'<div class="small muted" style="margin-top:8px"><b>★ Favourites</b></div>'+favs.slice(0,5).map((r,i)=>musicRow(r,'fav',i)).join(''):'')
+ +'</div>';
+ document.body.appendChild(panel);
+ /* If a YouTube song was playing and panel was reopened, re-embed it */
+ if(musicCurrent&&musicCurrent.source==='youtube'&&musicCurrent.videoId&&!musicYtPlaying)musicPlayYouTube(musicCurrent);
+ setTimeout(()=>document.getElementById('musicSearch')?.focus(),60);
+ musicSyncUi();
+}
+const _changelogMusicFull=changelogView;
+changelogView=function(){
+ return '<div class="card" style="margin-bottom:16px"><h3>🎵 Music — full songs, button in top bar</h3><p class="muted">The 🎵 Music button now sits in the top bar next to My Settings (it no longer covers anything), and search plays the whole song from YouTube/Audius full results — previews are clearly labelled. Build: '+esc(MUSIC_BUILD)+'.</p></div>'+_changelogMusicFull();
+};
+
+
 bootSharedPortal();
 
 </script>

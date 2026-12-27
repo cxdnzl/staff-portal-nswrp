@@ -3804,3 +3804,9 @@ Directory: show page, allow anonymous, Overview widget.
 
 ## Music button fixed (27 Dec 2026)
 The music button is a floating pill fixed at the top right of every screen (sign-in and portal) and always shows - no setting can hide it. Tap it, search a song, and it plays for you only, with pause, mute and volume controls. Build marker bottom-left: Build: Music button fixed - 27 Dec 2026.
+
+## Music player — full songs (27 Dec 2026)
+- The 🎵 Music button sits **in the top bar** next to My Settings (fixed top-right only on the sign-in screen, where nothing else is there), so it never covers My Settings/Sign out. It always shows; no setting hides it.
+- Search plays **whole songs**: YouTube full results (searched via public Invidious/Piped instances with multiple fallbacks, played in a youtube-nocookie embed with play/pause/mute/volume/seek via the YouTube IFrame API) and Audius full tracks. iTunes rows are labelled **Preview only** and only appear if full sources return nothing. If YouTube search instances are down, the panel offers "Play full on YouTube" / open YouTube search, and pasting a YouTube or MP3 link always plays in full.
+- Personal only: each person hears only their own music; volume/mute/favourites/recent are per-person. No API keys.
+- Build marker: "Build: Music full songs · 27 Dec 2026".
