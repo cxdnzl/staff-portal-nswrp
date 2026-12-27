@@ -3810,3 +3810,10 @@ The music button is a floating pill fixed at the top right of every screen (sign
 - Search plays **whole songs**: YouTube full results (searched via public Invidious/Piped instances with multiple fallbacks, played in a youtube-nocookie embed with play/pause/mute/volume/seek via the YouTube IFrame API) and Audius full tracks. iTunes rows are labelled **Preview only** and only appear if full sources return nothing. If YouTube search instances are down, the panel offers "Play full on YouTube" / open YouTube search, and pasting a YouTube or MP3 link always plays in full.
 - Personal only: each person hears only their own music; volume/mute/favourites/recent are per-person. No API keys.
 - Build marker: "Build: Music full songs · 27 Dec 2026".
+
+
+## Music keeps playing + No ads (27 Dec 2026)
+
+- Music keeps playing when the music panel is closed (Esc, outside click or ✕) and while navigating/switching areas: the YouTube iframe and audio live in a persistent body-level container that is never destroyed or reparented; it morphs via CSS between the panel slot and a bottom-right mini-player (title, play/pause, mute, volume, next, expand, collapse, stop).
+- No ads as far as legitimately possible: search prioritises ad-free full sources first — Audius and Internet Archive, badged "No ads · Full" — with a personal "No ads only" toggle (default on). YouTube full rows are badged "May have ads" and official/Topic versions are preferred. The portal cannot remove YouTube ads; YouTube Premium signed in in the browser removes them. Pasted MP3 links are ad-free. No ad-blocking/circumvention is implemented.
+- Build marker: "Build: Music keeps playing · 27 Dec 2026".

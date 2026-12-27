@@ -26712,7 +26712,7 @@ setInterval(ensureFloatingMusicButton,1000);
    embed) and Audius full tracks; iTunes rows are labelled Preview
    and only shown as fallback. Personal only, nothing shared. */
 let musicYtPlayer=null,musicYtReady=false,musicYtPlaying=false,musicCurrent=null,musicYtTimer=null;
-const MUSIC_BUILD='Music full songs · 27 Dec 2026';
+const MUSIC_BUILD='Music keeps playing · 27 Dec 2026';
 const MUSIC_INVIDIOUS=['inv.nadeko.net','invidious.nerdvpn.de','yt.chocolatemoo53.com','invidious.privacyredirect.com','invidious.perennialte.ch','invidious.reallyaweso.me','invidious.private.coffee','inv.tux.pizza','invidious.darkness.services','invidious.einfachzocken.eu'];
 const MUSIC_PIPED=['pipedapi.kavin.rocks','pipedapi.adminforge.de','pipedapi-libre.kavin.rocks','api.piped.yt','pipedapi.smnz.de','pipedapi.ducks.party'];
 function musicFetchTimeout(url,ms){
@@ -26984,6 +26984,249 @@ changelogView=function(){
  return '<div class="card" style="margin-bottom:16px"><h3>🎵 Music — full songs, button in top bar</h3><p class="muted">The 🎵 Music button now sits in the top bar next to My Settings (it no longer covers anything), and search plays the whole song from YouTube/Audius full results — previews are clearly labelled. Build: '+esc(MUSIC_BUILD)+'.</p></div>'+_changelogMusicFull();
 };
 
+
+/* ===== Music keeps playing + No ads (Lucas 27 Dec) =====
+   Panel close/navigation never stops playback: the YouTube iframe and
+   audio live in a persistent body-level container that is never
+   destroyed or reparented. It morphs via CSS positioning between the
+   panel slot and a bottom-right mini-player. No-ads: ad-free full
+   sources (Audius, Internet Archive) are searched first and badged
+   "No ads"; YouTube rows are badged "May have ads" (the portal cannot
+   remove YouTube ads — YouTube Premium in the browser does). */
+let musicAllResults=[],musicMiniCollapsed=false,musicLastQuery='';
+function musicNoAdsOnly(){return localStorage.getItem('nswrp-music-noads')!=='0'}
+function musicIsAdFree(r){return r&&['audius','archive','link'].includes(r.source)}
+function ensureMusicPersistent(){
+ if(!document.body)return null;
+ let box=document.getElementById('musicPersistent');
+ if(!box){
+  box=document.createElement('div');box.id='musicPersistent';
+  box.setAttribute('aria-label','Music mini player');
+  box.innerHTML='<div id="musicYtHost"></div>'
+  +'<div id="musicMiniBar" style="display:flex;align-items:center;gap:6px;padding:8px 10px">'
+  +'<button class="secondary small" id="musicMiniPlay" aria-label="Play or pause" onclick="musicTogglePlay()">⏸</button>'
+  +'<div style="flex:1;min-width:0"><b id="musicMiniTitle" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px">🎵</b>'
+  +'<span id="musicMiniSub" class="small muted" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span></div>'
+  +'<button class="secondary small" id="musicMiniMute" aria-label="Mute" onclick="musicToggleMute()">🔊</button>'
+  +'<input id="musicMiniVolume" type="range" min="0" max="100" aria-label="Volume" style="width:64px" oninput="musicSetVolume(this.value)">'
+  +'<button class="secondary small" aria-label="Next song" onclick="musicNext()">⏭</button>'
+  +'<button class="secondary small" aria-label="Open music panel" title="Open music panel" onclick="if(!document.getElementById(\'musicPanel\'))toggleMusicPanel()">⤢</button>'
+  +'<button class="secondary small" aria-label="Collapse mini player" title="Collapse" onclick="musicToggleMiniCollapse()">–</button>'
+  +'<button class="secondary small" aria-label="Stop music" title="Stop" onclick="musicStopAll()">✕</button>'
+  +'</div>';
+  document.body.appendChild(box);
+ }else if(!document.body.contains(box)){document.body.appendChild(box)}
+ box.style.cssText='position:fixed;z-index:2147482998;background:var(--panel,#111a2b);border:1px solid var(--line,#263651);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.6);overflow:hidden;transition:top .25s ease,left .25s ease,width .25s ease;'+(musicCurrent?'display:block;visibility:visible;opacity:1':'display:none');
+ musicPositionPersistent();
+ return box;
+}
+function musicPositionPersistent(){
+ const box=document.getElementById('musicPersistent');if(!box||!musicCurrent)return;
+ const panel=document.getElementById('musicPanel');
+ const slot=document.getElementById('musicEmbedSlot');
+ const host=document.getElementById('musicYtHost');
+ const isYt=musicIsYt();
+ if(host)host.style.display=isYt?'block':'none';
+ if(panel&&slot&&isYt){
+  const r=slot.getBoundingClientRect();
+  box.style.left=Math.max(8,r.left)+'px';box.style.top=Math.max(8,r.top)+'px';
+  box.style.right='auto';box.style.bottom='auto';box.style.width=Math.max(220,r.width)+'px';
+  if(host)host.style.height='200px';
+ }else{
+  box.style.left='auto';box.style.top='auto';
+  box.style.right='12px';box.style.bottom='12px';
+  box.style.width=musicMiniCollapsed?'150px':'min(320px,calc(100vw - 24px))';
+  if(host)host.style.height=musicMiniCollapsed?'54px':'140px';
+ }
+ const bar=document.getElementById('musicMiniBar');
+ if(bar)bar.style.display=(panel&&isYt)?'none':'flex';
+}
+function musicToggleMiniCollapse(){musicMiniCollapsed=!musicMiniCollapsed;musicPositionPersistent();musicSyncUi()}
+function musicStopAll(){
+ musicStopYt();
+ try{if(musicYtPlayer&&musicYtPlayer.destroy)musicYtPlayer.destroy()}catch(e){}
+ musicYtPlayer=null;musicYtPlaying=false;
+ if(musicAudio){musicAudio.pause();musicAudio.removeAttribute('src')}
+ const host=document.getElementById('musicYtHost');if(host)host.innerHTML='';
+ musicCurrent=null;musicQueue=[];musicIndex=-1;
+ const box=document.getElementById('musicPersistent');if(box)box.style.display='none';
+ const now=document.getElementById('musicNow');if(now)now.innerHTML='';
+ musicSyncUi();
+}
+function musicPlayYouTube(track){
+ if(musicAudio)musicAudio.pause();
+ const box=ensureMusicPersistent();if(!box)return;
+ const host=document.getElementById('musicYtHost');
+ try{if(musicYtPlayer&&musicYtPlayer.destroy)musicYtPlayer.destroy()}catch(e){}
+ musicYtPlayer=null;musicYtPlaying=false;
+ host.innerHTML='<div id="musicYtFrame"></div>';
+ musicPositionPersistent();
+ musicLoadYtApi(()=>{
+  try{
+   musicYtPlayer=new YT.Player('musicYtFrame',{width:'100%',height:'100%',videoId:track.videoId,
+    host:'https://www.youtube-nocookie.com',
+    playerVars:{autoplay:1,rel:0,playsinline:1},
+    events:{
+     onReady:e=>{musicYtReady=true;e.target.setVolume(Math.round((Number(localStorage.getItem('nswrp-music-volume')??0.8))*100));if(localStorage.getItem('nswrp-music-muted')==='1')e.target.mute();e.target.playVideo();musicYtProgressLoop();musicSyncUi()},
+     onStateChange:e=>{musicYtPlaying=(e.data===1);if(e.data===0){if(musicRepeat){e.target.seekTo(0);e.target.playVideo()}else musicNext()}musicSyncUi()},
+     onError:()=>toast('That YouTube song cannot be embedded. Try another result or open it on YouTube.')
+    }});
+  }catch(e){
+   host.innerHTML='<iframe width="100%" height="100%" style="border:0;display:block" src="https://www.youtube-nocookie.com/embed/'+esc(track.videoId)+'?autoplay=1&rel=0" allow="autoplay; encrypted-media" allowfullscreen title="YouTube player"></iframe>';
+   musicYtPlaying=true;
+  }
+  musicSyncUi();
+ });
+}
+function musicPlayYouTubeSearch(){
+ const q=(document.getElementById('musicSearch')?.value||musicLastQuery||'').trim();if(!q)return;
+ if(musicAudio)musicAudio.pause();musicStopYt();
+ musicCurrent={title:q,artist:'YouTube search',source:'youtube-search'};
+ const box=ensureMusicPersistent();if(!box)return;
+ document.getElementById('musicYtHost').innerHTML='<iframe width="100%" height="100%" style="border:0;display:block" src="https://www.youtube-nocookie.com/embed?listType=search&list='+encodeURIComponent(q)+'&autoplay=1" allow="autoplay; encrypted-media" allowfullscreen title="YouTube full song search"></iframe>';
+ musicYtPlaying=true;
+ const now=document.getElementById('musicNow');if(now)now.innerHTML='<b>Now playing (full, may have ads):</b> '+esc(q)+' — YouTube';
+ musicSyncUi();
+}
+function musicPlayTrack(track){
+ musicCurrent=track;
+ const p=musicPrefs();
+ p.musicRecent=[track,...(p.musicRecent||[]).filter(r=>musicTrackKey(r)!==musicTrackKey(track))].slice(0,12);
+ if(me())me().preferences=p;musicSavePrefs();
+ ensureMusicPersistent();
+ const now=document.getElementById('musicNow');
+ if(now)now.innerHTML='<b>Now playing'+(track.source==='preview'?' (preview)':' (full song)')+':</b> '+esc(track.title)+' — '+esc(track.artist||'')+(musicIsAdFree(track)?' · No ads':'');
+ if(track.source==='youtube'&&track.videoId){musicPlayYouTube(track)}
+ else{
+  musicStopYt();const host=document.getElementById('musicYtHost');if(host)host.innerHTML='';
+  const a=musicEl();a.src=track.url;a.play().catch(()=>toast('Tap play to start the song.'));
+ }
+ musicSyncUi();
+}
+async function musicSearchArchive(q){
+ const url='https://archive.org/advancedsearch.php?q='+encodeURIComponent('title:('+q+') AND mediatype:audio')+'&fl[]=identifier&fl[]=title&fl[]=creator&rows=8&output=json';
+ const d=await musicFetchTimeout(url,6000);
+ const docs=((d&&d.response&&d.response.docs)||[]).slice(0,5);
+ const out=await Promise.all(docs.map(async doc=>{
+  try{
+   const m=await musicFetchTimeout('https://archive.org/metadata/'+encodeURIComponent(doc.identifier),6000);
+   const files=(m&&m.files)||[];
+   const f=files.find(x=>/\.(mp3|ogg|m4a)$/i.test(x.name||'')&&!/sample|preview/i.test(x.name||''));
+   if(!f)return null;
+   return {title:doc.title||'Archive track',artist:doc.creator||'Internet Archive',art:'https://archive.org/services/img/'+encodeURIComponent(doc.identifier),duration:f.length?musicFmtDur(parseFloat(f.length)):'',source:'archive',url:'https://archive.org/download/'+encodeURIComponent(doc.identifier)+'/'+f.name.split('/').map(encodeURIComponent).join('/')};
+  }catch(e){return null}
+ }));
+ return out.filter(Boolean);
+}
+function musicSourceBadge(r){
+ if(r.source==='audius')return '<span class="pill" style="background:#12805c;color:#fff">No ads · Full</span>';
+ if(r.source==='archive')return '<span class="pill" style="background:#12805c;color:#fff">No ads · Full · Archive</span>';
+ if(r.source==='youtube')return '<span class="pill" style="background:#ff0033;color:#fff">▶ YouTube · Full · May have ads</span>';
+ if(r.source==='preview')return '<span class="pill grey">Preview only · No ads</span>';
+ return '<span class="pill" style="background:#12805c;color:#fff">No ads · Full</span>';
+}
+function musicRenderResults(){
+ const box=document.getElementById('musicResults');if(!box)return;
+ const noAds=musicNoAdsOnly();
+ const adFree=musicAllResults.filter(musicIsAdFree);
+ const yt=musicAllResults.filter(r=>r.source==='youtube');
+ const previews=musicAllResults.filter(r=>r.source==='preview');
+ musicResults=noAds?adFree:adFree.concat(yt,previews);
+ let head='';
+ if(noAds&&!adFree.length){
+  head='<div class="empty" style="margin-bottom:8px">No ad-free full songs found for “'+esc(musicLastQuery)+'”.'
+  +'<div class="row" style="justify-content:center;gap:8px;margin-top:8px;flex-wrap:wrap">'
+  +'<button class="small" onclick="musicIncludeYouTube()">Include YouTube (may have ads)</button></div></div>';
+ }else if(!noAds&&!yt.length&&musicLastQuery){
+  head='<div class="empty" style="margin-bottom:8px">YouTube full-song search could not load right now.'
+  +'<div class="row" style="justify-content:center;gap:8px;margin-top:8px;flex-wrap:wrap">'
+  +'<button class="small" onclick="musicPlayYouTubeSearch()">▶ Play full on YouTube</button>'
+  +'<a class="pill" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/results?search_query='+encodeURIComponent(musicLastQuery)+'">Open YouTube search ↗</a></div></div>';
+ }
+ box.innerHTML=head+(musicResults.length?musicResults.map((r,i)=>musicRow(r,'search',i)).join('')
+  :(noAds?'':'<div class="empty">No songs found. Try another search, or paste a YouTube/MP3 link above.</div>'));
+}
+function musicIncludeYouTube(){localStorage.setItem('nswrp-music-noads','0');const t=document.getElementById('musicNoAdsToggle');if(t)t.checked=false;musicRenderResults()}
+function musicToggleNoAds(on){localStorage.setItem('nswrp-music-noads',on?'1':'0');musicRenderResults()}
+async function musicSearch(q){
+ q=String(q||'').trim();const box=document.getElementById('musicResults');if(!box||!q)return;
+ musicLastQuery=q;
+ box.innerHTML='<div class="empty">Searching ad-free full songs first… 🎧</div>';
+ const settled=await Promise.allSettled([musicSearchAudius(q),musicSearchArchive(q),musicSearchYouTube(q)]);
+ const au=settled[0].status==='fulfilled'?settled[0].value:[];
+ const ar=settled[1].status==='fulfilled'?settled[1].value:[];
+ let yt=settled[2].status==='fulfilled'?settled[2].value:[];
+ yt=yt.slice().sort((a,b)=>{const score=r=>/topic|vevo|official/i.test(r.artist||'')?0:1;return score(a)-score(b)});
+ let previews=[];
+ if(!au.length&&!ar.length&&!yt.length){try{previews=await musicSearchPreviews(q)}catch(e){}}
+ musicAllResults=au.concat(ar,yt,previews);
+ musicRenderResults();
+}
+function toggleMusicPanel(){
+ let panel=document.getElementById('musicPanel');
+ if(panel){panel.remove();ensureMusicPersistent();musicSyncUi();return}
+ ensureFloatingMusicButton();ensureMusicPersistent();
+ panel=document.createElement('div');panel.id='musicPanel';panel.className='music-panel';
+ const btn=document.getElementById('musicBtn');
+ const r=btn?btn.getBoundingClientRect():{bottom:64,right:window.innerWidth-12};
+ const topPx=Math.min(window.innerHeight-120,Math.max(8,r.bottom+8));
+ const rightPx=Math.max(8,window.innerWidth-r.right);
+ panel.style.cssText='position:fixed;top:'+topPx+'px;right:'+rightPx+'px;z-index:2147483001;width:min(420px,calc(100vw - 16px));max-height:calc(100vh - '+(topPx+12)+'px);overflow:auto;display:block;visibility:visible;opacity:1;background:var(--panel,#111a2b);border:1px solid var(--line,#263651);border-radius:18px;padding:16px;box-shadow:0 24px 60px rgba(0,0,0,.65)';
+ panel.setAttribute('role','dialog');panel.setAttribute('aria-label','Music player');
+ const p=musicPrefs(),favs=p.musicFavourites||[],recent=p.musicRecent||[];
+ panel.innerHTML='<div class="row between"><b>🎵 Music — full songs</b><span class="pill grey">Only you hear it</span><button class="ghost small" aria-label="Close music (keeps playing)" title="Close — music keeps playing" onclick="toggleMusicPanel()">✕</button></div>'
+ +'<p class="small muted" style="margin:6px 0">Search any song and tap ▶ to play the <b>whole song</b>. <b>No ads</b> results (Audius / Archive) come first. Music <b>keeps playing when you close this panel</b> — use the mini-player bottom-right to pause/stop.</p>'
+ +'<label class="row" style="gap:8px;align-items:center;margin:8px 0;cursor:pointer"><input type="checkbox" id="musicNoAdsToggle" '+(musicNoAdsOnly()?'checked':'')+' onchange="musicToggleNoAds(this.checked)"> <b>No ads only</b> <span class="small muted">(hide YouTube, which may have ads)</span></label>'
+ +'<input id="musicSearch" placeholder="Search songs…" autocomplete="off" value="'+esc(musicLastQuery)+'" oninput="musicSearchInput(this.value)" onkeydown="if(event.key===\'Enter\')musicSearch(this.value)">'
+ +'<div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="musicLink" placeholder="Paste YouTube or MP3 link…" style="flex:1"><button class="secondary small" onclick="musicPlayLink()">Play link</button></div>'
+ +'<div id="musicNow" class="music-now">'+(musicCurrent?'<b>Now playing:</b> '+esc(musicCurrent.title)+' — '+esc(musicCurrent.artist||''):'')+'</div>'
+ +'<div id="musicEmbedSlot" style="height:'+(musicIsYt()?'200px':'0')+';margin-top:'+(musicIsYt()?'10px':'0')+'"></div>'
+ +'<input id="musicSeek" type="range" min="0" max="100" value="0" aria-label="Seek" oninput="musicSeek(this.value)">'
+ +'<div class="row" style="justify-content:center;gap:8px;margin:8px 0">'
+ +'<button class="secondary small" aria-label="Previous" onclick="musicPrev()">⏮</button>'
+ +'<button id="musicPlayBtn" onclick="musicTogglePlay()">▶ Play</button>'
+ +'<button class="secondary small" aria-label="Next" onclick="musicNext()">⏭</button>'
+ +'<button class="secondary small" id="musicShuffleBtn" onclick="musicToggleShuffle()">🔀</button>'
+ +'<button class="secondary small" id="musicRepeatBtn" onclick="musicToggleRepeat()">🔁</button></div>'
+ +'<div class="row" style="gap:8px;align-items:center"><button class="secondary small" id="musicMuteBtn" onclick="musicToggleMute()">🔊</button>'
+ +'<input id="musicVolume" type="range" min="0" max="100" value="'+Math.round((Number(localStorage.getItem('nswrp-music-volume')??0.8))*100)+'" aria-label="Volume" style="flex:1" oninput="musicSetVolume(this.value)"><span class="small muted">Volume</span></div>'
+ +'<p class="small muted" style="margin:8px 0 0">About ads: the portal can’t remove ads from YouTube itself. Ad-free sources above have no ads, pasted MP3 links have no ads, and if you’re signed in to YouTube Premium in this browser, YouTube songs play ad-free too.</p>'
+ +'<div id="musicResults" class="list" style="margin-top:10px;max-height:320px;overflow:auto">'
+ +(recent.length?'<div class="small muted"><b>Recently played</b></div>'+recent.slice(0,5).map((r,i)=>musicRow(r,'recent',i)).join(''):'<div class="empty">Search for a song above 🎧</div>')
+ +(favs.length?'<div class="small muted" style="margin-top:8px"><b>★ Favourites</b></div>'+favs.slice(0,5).map((r,i)=>musicRow(r,'fav',i)).join(''):'')
+ +'</div>';
+ document.body.appendChild(panel);
+ if(musicAllResults.length&&musicLastQuery)musicRenderResults();
+ setTimeout(()=>document.getElementById('musicSearch')?.focus(),60);
+ musicSyncUi();
+}
+function musicSyncUi(){
+ const a=musicAudio;
+ const playing=musicIsYt()?musicYtPlaying:!!(a&&!a.paused&&a.src);
+ ['musicBtn','musicFloatBtn'].forEach(id=>{const b=document.getElementById(id);if(b){b.classList.toggle('playing',playing);b.title=musicCurrent?('Now '+(playing?'playing':'paused')+': '+musicCurrent.title+' — '+(musicCurrent.artist||'')):'Music — full songs, plays for you only'}});
+ const play=document.getElementById('musicPlayBtn');if(play)play.textContent=playing?'⏸ Pause':'▶ Play';
+ const miniPlay=document.getElementById('musicMiniPlay');if(miniPlay)miniPlay.textContent=playing?'⏸':'▶';
+ const muted=localStorage.getItem('nswrp-music-muted')==='1';
+ const mute=document.getElementById('musicMuteBtn');if(mute)mute.textContent=muted?'🔇 Muted':'🔊';
+ const miniMute=document.getElementById('musicMiniMute');if(miniMute)miniMute.textContent=muted?'🔇':'🔊';
+ const vol=Math.round((Number(localStorage.getItem('nswrp-music-volume')??0.8))*100);
+ const mv=document.getElementById('musicMiniVolume');if(mv&&document.activeElement!==mv)mv.value=vol;
+ const pv=document.getElementById('musicVolume');if(pv&&document.activeElement!==pv)pv.value=vol;
+ const title=document.getElementById('musicMiniTitle');if(title)title.textContent=musicCurrent?('🎵 '+musicCurrent.title):'🎵';
+ const sub=document.getElementById('musicMiniSub');if(sub)sub.textContent=musicCurrent?((musicCurrent.artist||'')+(musicIsAdFree(musicCurrent)?' · No ads':musicCurrent.source==='youtube'?' · May have ads':'')):'';
+ const sh=document.getElementById('musicShuffleBtn');if(sh)sh.style.opacity=musicShuffle?'1':'0.55';
+ const rp=document.getElementById('musicRepeatBtn');if(rp)rp.style.opacity=musicRepeat?'1':'0.55';
+ if(musicCurrent)ensureMusicPersistent();
+ musicPositionPersistent();
+}
+const _changelogMusicPersistent=changelogView;
+changelogView=function(){
+ return '<div class="card" style="margin-bottom:16px"><h3>🎵 Music keeps playing + No ads</h3><p class="muted">Music now keeps playing when you close the music panel or move around the portal — control it from the mini-player bottom-right. Search shows ad-free full songs first (Audius/Archive, badged “No ads”) with a “No ads only” toggle; YouTube songs are badged “May have ads”. Build: '+esc(MUSIC_BUILD)+'.</p></div>'+_changelogMusicPersistent();
+};
+/* Keep mini-player positioned/synced after panel close (Esc/outside),
+   navigation and re-renders — without ever touching the player node. */
+setInterval(()=>{if(musicCurrent){ensureMusicPersistent();musicPositionPersistent()}},700);
+window.addEventListener('resize',musicPositionPersistent);
 
 bootSharedPortal();
 
