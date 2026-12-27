@@ -3817,3 +3817,15 @@ The music button is a floating pill fixed at the top right of every screen (sign
 - Music keeps playing when the music panel is closed (Esc, outside click or ✕) and while navigating/switching areas: the YouTube iframe and audio live in a persistent body-level container that is never destroyed or reparented; it morphs via CSS between the panel slot and a bottom-right mini-player (title, play/pause, mute, volume, next, expand, collapse, stop).
 - No ads as far as legitimately possible: search prioritises ad-free full sources first — Audius and Internet Archive, badged "No ads · Full" — with a personal "No ads only" toggle (default on). YouTube full rows are badged "May have ads" and official/Topic versions are preferred. The portal cannot remove YouTube ads; YouTube Premium signed in in the browser removes them. Pasted MP3 links are ad-free. No ad-blocking/circumvention is implemented.
 - Build marker: "Build: Music keeps playing · 27 Dec 2026".
+
+
+## Connect your Spotify (27 Dec 2026)
+
+Each staff member can connect their own Spotify from the 🎵 Music panel ("Connect Spotify"). OAuth Authorization Code with PKCE, no client secret; tokens are stored only in that person's browser localStorage, never in shared portal state, and Disconnect removes them.
+
+Admin setup once:
+1. Go to https://developer.spotify.com/dashboard and create an app.
+2. Add Redirect URI exactly: `https://cxdnzl.github.io/staff-portal-nswrp/`
+3. Copy the app Client ID into portal **Settings > Advanced > Music player > Spotify Client ID** and save.
+
+Then staff connect their own accounts. Spotify search results appear in music search (badge "Spotify"), plus My playlists & liked songs. Full in-portal playback via the Web Playback SDK (device "NSWRP Portal") requires Spotify Premium and keeps playing when the panel closes; free accounts use the Spotify embed / Open in Spotify, with ads per their Spotify plan. Scopes: user-read-private, user-read-email, user-read-playback-state, user-modify-playback-state, streaming, user-library-read, playlist-read-private.

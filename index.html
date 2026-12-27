@@ -26712,7 +26712,7 @@ setInterval(ensureFloatingMusicButton,1000);
    embed) and Audius full tracks; iTunes rows are labelled Preview
    and only shown as fallback. Personal only, nothing shared. */
 let musicYtPlayer=null,musicYtReady=false,musicYtPlaying=false,musicCurrent=null,musicYtTimer=null;
-const MUSIC_BUILD='Music keeps playing · 27 Dec 2026';
+const MUSIC_BUILD='Music keeps playing + Spotify · 27 Dec 2026';
 const MUSIC_INVIDIOUS=['inv.nadeko.net','invidious.nerdvpn.de','yt.chocolatemoo53.com','invidious.privacyredirect.com','invidious.perennialte.ch','invidious.reallyaweso.me','invidious.private.coffee','inv.tux.pizza','invidious.darkness.services','invidious.einfachzocken.eu'];
 const MUSIC_PIPED=['pipedapi.kavin.rocks','pipedapi.adminforge.de','pipedapi-libre.kavin.rocks','api.piped.yt','pipedapi.smnz.de','pipedapi.ducks.party'];
 function musicFetchTimeout(url,ms){
@@ -27227,6 +27227,324 @@ changelogView=function(){
    navigation and re-renders — without ever touching the player node. */
 setInterval(()=>{if(musicCurrent){ensureMusicPersistent();musicPositionPersistent()}},700);
 window.addEventListener('resize',musicPositionPersistent);
+
+/* ===== Personal Spotify connect (Lucas 27 Dec) =====
+   Each person connects their OWN Spotify via OAuth PKCE (no secret).
+   Tokens live only in this browser's localStorage — never in shared
+   portal state, never sent to other staff. Admin sets the Spotify
+   Client ID once in Settings > Advanced > Music player. */
+let spotifySdkPlayer=null,spotifyDeviceId='',spotifyPlaying=false,spotifyProfile=null;
+try{spotifyProfile=JSON.parse(localStorage.getItem('nswrp-spotify-profile')||'null')}catch(e){}
+const SPOTIFY_SCOPES='user-read-private user-read-email user-read-playback-state user-modify-playback-state streaming user-library-read playlist-read-private';
+function spotifyClientId(){return String(state.spotifyClientId||'').trim()}
+function spotifyRedirectUri(){return location.origin+location.pathname}
+function spotifyTokens(){try{return JSON.parse(localStorage.getItem('nswrp-spotify-tokens')||'null')}catch(e){return null}}
+function spotifyConnected(){return !!spotifyTokens()?.access_token}
+function spotifyIsPremium(){return spotifyProfile&&spotifyProfile.product==='premium'}
+function spotifyRandom(len){const a=new Uint8Array(len);crypto.getRandomValues(a);return [...a].map(b=>'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'[b%62]).join('')}
+async function spotifyChallenge(verifier){
+ const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier));
+ return btoa(String.fromCharCode(...new Uint8Array(digest))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+async function spotifyConnect(){
+ const cid=spotifyClientId();
+ if(!cid){toast('Spotify needs admin setup first: Settings > Advanced > Music player > Spotify Client ID.');return}
+ const verifier=spotifyRandom(64),stateParam=spotifyRandom(24);
+ localStorage.setItem('nswrp-spotify-verifier',verifier);
+ localStorage.setItem('nswrp-spotify-state',stateParam);
+ const params=new URLSearchParams({client_id:cid,response_type:'code',redirect_uri:spotifyRedirectUri(),scope:SPOTIFY_SCOPES,state:stateParam,code_challenge_method:'S256',code_challenge:await spotifyChallenge(verifier)});
+ location.href='https://accounts.spotify.com/authorize?'+params.toString();
+}
+async function spotifyTokenRequest(body){
+ const res=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(body).toString()});
+ if(!res.ok)throw new Error('Spotify token '+res.status);
+ return res.json();
+}
+function spotifyStoreTokens(d){
+ const prev=spotifyTokens()||{};
+ const tokens={access_token:d.access_token,refresh_token:d.refresh_token||prev.refresh_token||'',expires_at:Date.now()+((d.expires_in||3600)*1000)};
+ localStorage.setItem('nswrp-spotify-tokens',JSON.stringify(tokens));
+ return tokens;
+}
+async function spotifyAccessToken(){
+ let t=spotifyTokens();if(!t)return '';
+ if(Date.now()<t.expires_at-60000)return t.access_token;
+ if(!t.refresh_token||!spotifyClientId())return '';
+ try{t=spotifyStoreTokens(await spotifyTokenRequest({grant_type:'refresh_token',refresh_token:t.refresh_token,client_id:spotifyClientId()}));return t.access_token}
+ catch(e){return ''}
+}
+async function spotifyApi(path,opts){
+ const token=await spotifyAccessToken();if(!token)throw new Error('not connected');
+ const res=await fetch('https://api.spotify.com/v1'+path,{...(opts||{}),headers:{Authorization:'Bearer '+token,'Content-Type':'application/json',...((opts||{}).headers||{})}});
+ if(res.status===204)return null;
+ if(!res.ok)throw new Error('Spotify '+res.status);
+ return res.json();
+}
+async function spotifyLoadProfile(){
+ try{
+  const meData=await spotifyApi('/me');
+  spotifyProfile={name:meData.display_name||meData.id||'Spotify user',avatar:(meData.images&&meData.images[0]&&meData.images[0].url)||'',product:meData.product||''};
+  localStorage.setItem('nswrp-spotify-profile',JSON.stringify(spotifyProfile));
+ }catch(e){}
+ spotifyRenderSection();
+}
+async function spotifyHandleCallback(){
+ const params=new URLSearchParams(location.search);
+ const code=params.get('code'),st=params.get('state');
+ if(!code)return;
+ const expected=localStorage.getItem('nswrp-spotify-state');
+ const verifier=localStorage.getItem('nswrp-spotify-verifier');
+ history.replaceState({},'',location.pathname);
+ if(!verifier||st!==expected){toast('Spotify connect could not be verified. Try connecting again.');return}
+ try{
+  spotifyStoreTokens(await spotifyTokenRequest({grant_type:'authorization_code',code,redirect_uri:spotifyRedirectUri(),client_id:spotifyClientId(),code_verifier:verifier}));
+  localStorage.removeItem('nswrp-spotify-verifier');localStorage.removeItem('nswrp-spotify-state');
+  await spotifyLoadProfile();
+  toast('Spotify connected 🎧 '+(spotifyProfile?spotifyProfile.name:''));
+  setTimeout(()=>{if(!document.getElementById('musicPanel'))toggleMusicPanel()},600);
+ }catch(e){toast('Spotify connect failed. Check the Client ID and Redirect URI in Settings.')}
+}
+function spotifyDisconnect(){
+ localStorage.removeItem('nswrp-spotify-tokens');
+ localStorage.removeItem('nswrp-spotify-profile');
+ localStorage.removeItem('nswrp-spotify-verifier');
+ spotifyProfile=null;
+ try{if(spotifySdkPlayer)spotifySdkPlayer.disconnect()}catch(e){}
+ spotifySdkPlayer=null;spotifyDeviceId='';spotifyPlaying=false;
+ toast('Spotify disconnected. Your tokens were removed from this browser.');
+ spotifyRenderSection();musicSyncUi();
+}
+function spotifySectionHtml(){
+ const cid=spotifyClientId();
+ if(!cid){
+  return '<div class="card" style="margin:10px 0;padding:12px"><b>🟢 Connect Spotify</b>'
+  +'<p class="small muted" style="margin:6px 0">Admin setup needed once: create an app at <b>developer.spotify.com/dashboard</b>, add Redirect URI <code>'+esc(spotifyRedirectUri())+'</code>, then paste the Client ID in <b>Settings &gt; Advanced &gt; Music player</b>. After that, everyone can connect their own Spotify here.</p>'
+  +'<div class="row" style="gap:8px;flex-wrap:wrap"><button class="secondary small" onclick="spotifyCopyRedirect()">Copy Redirect URI</button>'
+  +'<button class="small" style="background:#1DB954;color:#fff" onclick="spotifyConnect()">Connect Spotify</button></div></div>';
+ }
+ if(!spotifyConnected()){
+  return '<div class="card" style="margin:10px 0;padding:12px"><b>🟢 Connect your Spotify</b>'
+  +'<p class="small muted" style="margin:6px 0">Connect your own Spotify to search and play your music here. Only you hear it; your login stays in this browser. Full in-portal playback needs Spotify Premium; free accounts get the Spotify embed / open-in-app, with ads per your Spotify plan.</p>'
+  +'<button class="small" style="background:#1DB954;color:#fff" onclick="spotifyConnect()">🟢 Connect Spotify</button></div>';
+ }
+ return '<div class="card" style="margin:10px 0;padding:12px"><div class="row between" style="align-items:center">'
+ +'<span>'+(spotifyProfile&&spotifyProfile.avatar?'<img src="'+esc(spotifyProfile.avatar)+'" alt="" width="28" height="28" style="border-radius:50%;vertical-align:middle;margin-right:6px">':'🟢 ')
+ +'<b>'+esc(spotifyProfile?spotifyProfile.name:'Spotify connected')+'</b> <span class="pill" style="background:#1DB954;color:#fff">Spotify'+(spotifyIsPremium()?' Premium':'')+'</span></span>'
+ +'<button class="secondary small" onclick="spotifyDisconnect()">Disconnect</button></div>'
+ +'<p class="small muted" style="margin:6px 0">'+(spotifyIsPremium()?'Premium: full songs play in the portal and keep playing when the panel closes.':'Free account: songs open in the Spotify embed/app; ads depend on your Spotify plan. Premium enables full in-portal playback.')+'</p>'
+ +'<div class="row" style="gap:8px;flex-wrap:wrap"><button class="secondary small" onclick="spotifyLoadLibrary()">My playlists & liked songs</button></div>'
+ +'<div id="spotifyLibrary" style="margin-top:8px"></div></div>';
+}
+function spotifyRenderSection(){
+ const sec=document.getElementById('spotifySection');
+ if(sec)sec.innerHTML=spotifySectionHtml();
+}
+function spotifyCopyRedirect(){
+ const uri=spotifyRedirectUri();
+ if(navigator.clipboard)navigator.clipboard.writeText(uri).then(()=>toast('Redirect URI copied: '+uri)).catch(()=>toast(uri));
+ else toast(uri);
+}
+const _toggleMusicPanelSpotify=toggleMusicPanel;
+toggleMusicPanel=function(){
+ _toggleMusicPanelSpotify();
+ const panel=document.getElementById('musicPanel');
+ if(panel&&!document.getElementById('spotifySection')){
+  const sec=document.createElement('div');sec.id='spotifySection';sec.innerHTML=spotifySectionHtml();
+  const search=document.getElementById('musicSearch');
+  if(search)panel.insertBefore(sec,search);else panel.appendChild(sec);
+ }
+};
+async function spotifySearch(q){
+ const d=await spotifyApi('/search?q='+encodeURIComponent(q)+'&type=track&limit=15');
+ return (((d&&d.tracks&&d.tracks.items)||[])).map(t=>({
+  title:t.name||'Spotify track',artist:(t.artists||[]).map(a=>a.name).join(', '),
+  album:(t.album&&t.album.name)||'',art:(t.album&&t.album.images&&t.album.images[0]&&t.album.images[0].url)||'',
+  duration:musicFmtDur((t.duration_ms||0)/1000),source:'spotify',spotifyId:t.id,uri:t.uri,
+  url:(t.external_urls&&t.external_urls.spotify)||('https://open.spotify.com/track/'+t.id)}));
+}
+const _musicSearchSpotify=musicSearch;
+musicSearch=async function(q){
+ await _musicSearchSpotify(q);
+ if(!spotifyConnected())return;
+ try{
+  const sp=await spotifySearch(String(q||'').trim());
+  if(sp.length){musicAllResults=sp.concat(musicAllResults);musicRenderResults()}
+ }catch(e){}
+};
+const _musicIsAdFreeSpotify=musicIsAdFree;
+musicIsAdFree=function(r){
+ if(r&&r.source==='spotify')return spotifyIsPremium();
+ return _musicIsAdFreeSpotify(r);
+};
+const _musicSourceBadgeSpotify=musicSourceBadge;
+musicSourceBadge=function(r){
+ if(r&&r.source==='spotify')return '<span class="pill" style="background:#1DB954;color:#fff">Spotify'+(spotifyIsPremium()?' · Premium · No ads':' · Full')+'</span>';
+ return _musicSourceBadgeSpotify(r);
+};
+function spotifyLoadSdk(){
+ return new Promise((resolve,reject)=>{
+  if(spotifySdkPlayer&&spotifyDeviceId)return resolve(spotifyDeviceId);
+  const start=async()=>{
+   try{
+    spotifySdkPlayer=new Spotify.Player({name:'NSWRP Portal',getOAuthToken:async cb=>cb(await spotifyAccessToken()),volume:Number(localStorage.getItem('nswrp-music-volume')??0.8)});
+    spotifySdkPlayer.addListener('ready',({device_id})=>{spotifyDeviceId=device_id;resolve(device_id)});
+    spotifySdkPlayer.addListener('not_ready',()=>{spotifyDeviceId=''});
+    spotifySdkPlayer.addListener('player_state_changed',s=>{spotifyPlaying=!!(s&&!s.paused);musicSyncUi()});
+    spotifySdkPlayer.addListener('initialization_error',reject);
+    spotifySdkPlayer.addListener('authentication_error',reject);
+    spotifySdkPlayer.addListener('account_error',reject);
+    const ok=await spotifySdkPlayer.connect();if(!ok)reject(new Error('sdk connect'));
+   }catch(e){reject(e)}
+  };
+  if(window.Spotify&&window.Spotify.Player)start();
+  else{
+   window.onSpotifyWebPlaybackSDKReady=start;
+   if(!document.getElementById('spotifySdkScript')){
+    const s=document.createElement('script');s.id='spotifySdkScript';s.src='https://sdk.scdn.co/spotify-player.js';document.head.appendChild(s);
+   }
+   setTimeout(()=>reject(new Error('sdk timeout')),12000);
+  }
+ });
+}
+async function spotifyPlayTrack(track){
+ if(musicAudio)musicAudio.pause();musicStopYt();
+ const host=document.getElementById('musicYtHost');if(host)host.innerHTML='';
+ ensureMusicPersistent();
+ if(spotifyIsPremium()){
+  try{
+   const deviceId=await spotifyLoadSdk();
+   await spotifyApi('/me/player/play?device_id='+encodeURIComponent(deviceId),{method:'PUT',body:JSON.stringify({uris:[track.uri||('spotify:track:'+track.spotifyId)]})});
+   spotifyPlaying=true;musicSyncUi();return;
+  }catch(e){/* fall through to embed */}
+ }
+ const box=ensureMusicPersistent();
+ const h=document.getElementById('musicYtHost');
+ if(h)h.innerHTML='<iframe width="100%" height="152" style="border:0;display:block" src="https://open.spotify.com/embed/track/'+esc(track.spotifyId)+'?utm_source=generator" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" title="Spotify player"></iframe>'
+ +'<div style="padding:6px 10px"><a class="pill" target="_blank" rel="noopener noreferrer" href="'+esc(track.url)+'">Open in Spotify ↗</a> <span class="small muted">Free account playback/ads are controlled by Spotify.</span></div>';
+ if(h)h.style.display='block';
+ spotifyPlaying=true;
+ toast('Playing via Spotify embed — Premium enables full in-portal playback.');
+ musicSyncUi();
+}
+const _musicPlayTrackSpotify=musicPlayTrack;
+musicPlayTrack=function(track){
+ if(track&&track.source==='spotify'){
+  musicCurrent=track;
+  const p=musicPrefs();
+  p.musicRecent=[track,...(p.musicRecent||[]).filter(r=>musicTrackKey(r)!==musicTrackKey(track))].slice(0,12);
+  if(me())me().preferences=p;musicSavePrefs();
+  ensureMusicPersistent();
+  const now=document.getElementById('musicNow');
+  if(now)now.innerHTML='<b>Now playing (Spotify):</b> '+esc(track.title)+' — '+esc(track.artist||'');
+  spotifyPlayTrack(track);musicSyncUi();return;
+ }
+ if(spotifySdkPlayer&&spotifyPlaying){try{spotifySdkPlayer.pause()}catch(e){}spotifyPlaying=false}
+ _musicPlayTrackSpotify(track);
+};
+function musicIsSpotify(){return musicCurrent&&musicCurrent.source==='spotify'}
+const _musicTogglePlaySpotify=musicTogglePlay;
+musicTogglePlay=function(){
+ if(musicIsSpotify()&&spotifySdkPlayer&&spotifyDeviceId){
+  spotifySdkPlayer.togglePlay().then(()=>setTimeout(musicSyncUi,300)).catch(()=>{});
+  return;
+ }
+ _musicTogglePlaySpotify();
+};
+const _musicToggleMuteSpotify=musicToggleMute;
+musicToggleMute=function(){
+ _musicToggleMuteSpotify();
+ if(musicIsSpotify()&&spotifySdkPlayer){
+  const muted=localStorage.getItem('nswrp-music-muted')==='1';
+  try{spotifySdkPlayer.setVolume(muted?0:Number(localStorage.getItem('nswrp-music-volume')??0.8))}catch(e){}
+ }
+};
+const _musicSetVolumeSpotify=musicSetVolume;
+musicSetVolume=function(v){
+ _musicSetVolumeSpotify(v);
+ if(musicIsSpotify()&&spotifySdkPlayer){try{spotifySdkPlayer.setVolume(Math.min(1,Math.max(0,Number(v)/100)))}catch(e){}}
+};
+const _musicSeekSpotify=musicSeek;
+musicSeek=function(v){
+ if(musicIsSpotify()&&spotifySdkPlayer&&musicCurrent){
+  const parts=String(musicCurrent.duration||'').split(':');
+  const total=parts.length===2?(Number(parts[0])*60+Number(parts[1])):0;
+  if(total)try{spotifySdkPlayer.seek(total*1000*Number(v)/100)}catch(e){}
+  return;
+ }
+ _musicSeekSpotify(v);
+};
+const _musicStopAllSpotify=musicStopAll;
+musicStopAll=function(){
+ if(spotifySdkPlayer){try{spotifySdkPlayer.pause()}catch(e){}}
+ spotifyPlaying=false;
+ _musicStopAllSpotify();
+};
+const _musicSyncUiSpotify=musicSyncUi;
+musicSyncUi=function(){
+ _musicSyncUiSpotify();
+ if(musicIsSpotify()){
+  const playing=spotifyPlaying;
+  ['musicBtn','musicFloatBtn'].forEach(id=>{const b=document.getElementById(id);if(b)b.classList.toggle('playing',playing)});
+  const play=document.getElementById('musicPlayBtn');if(play)play.textContent=playing?'⏸ Pause':'▶ Play';
+  const miniPlay=document.getElementById('musicMiniPlay');if(miniPlay)miniPlay.textContent=playing?'⏸':'▶';
+  const host=document.getElementById('musicYtHost');if(host&&host.innerHTML)host.style.display='block';
+ }
+};
+async function spotifyLoadLibrary(){
+ const box=document.getElementById('spotifyLibrary');if(!box)return;
+ box.innerHTML='<div class="small muted">Loading your Spotify…</div>';
+ try{
+  const [playlists,liked]=await Promise.allSettled([spotifyApi('/me/playlists?limit=10'),spotifyApi('/me/tracks?limit=10')]);
+  let html='';
+  if(liked.status==='fulfilled'&&liked.value.items&&liked.value.items.length){
+   const tracks=liked.value.items.map(x=>x.track).filter(Boolean).map(t=>({title:t.name,artist:(t.artists||[]).map(a=>a.name).join(', '),art:(t.album&&t.album.images&&t.album.images[0]&&t.album.images[0].url)||'',duration:musicFmtDur((t.duration_ms||0)/1000),source:'spotify',spotifyId:t.id,uri:t.uri,url:(t.external_urls&&t.external_urls.spotify)||''}));
+   window._spotifyLiked=tracks;
+   html+='<div class="small muted"><b>♥ Liked songs</b></div>'+tracks.map((r,i)=>musicRow(r,'spotifyLiked',i)).join('');
+  }
+  if(playlists.status==='fulfilled'&&playlists.value.items&&playlists.value.items.length){
+   html+='<div class="small muted" style="margin-top:8px"><b>My playlists</b></div>'
+   +playlists.value.items.map(pl=>'<div class="item" style="align-items:center;gap:10px"><span style="font-size:22px">🟢</span><div style="flex:1;min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(pl.name)+'</b><span class="small muted">'+((pl.tracks&&pl.tracks.total)||0)+' songs</span></div><button class="small" onclick="spotifyLoadPlaylist(\''+esc(pl.id)+'\')">Open</button></div>').join('');
+  }
+  box.innerHTML=html||'<div class="small muted">No playlists or liked songs found.</div>';
+ }catch(e){box.innerHTML='<div class="small muted">Could not load your Spotify library. Try disconnecting and reconnecting.</div>'}
+}
+async function spotifyLoadPlaylist(id){
+ try{
+  const d=await spotifyApi('/playlists/'+encodeURIComponent(id)+'/tracks?limit=25');
+  const tracks=((d&&d.items)||[]).map(x=>x.track).filter(Boolean).map(t=>({title:t.name,artist:(t.artists||[]).map(a=>a.name).join(', '),art:(t.album&&t.album.images&&t.album.images[0]&&t.album.images[0].url)||'',duration:musicFmtDur((t.duration_ms||0)/1000),source:'spotify',spotifyId:t.id,uri:t.uri,url:(t.external_urls&&t.external_urls.spotify)||''}));
+  musicAllResults=tracks;musicLastQuery='Spotify playlist';musicRenderResults();
+  toast('Playlist loaded — tap ▶ on a song.');
+ }catch(e){toast('Could not load that playlist.')}
+}
+const _musicPlayFromSpotify=musicPlayFrom;
+musicPlayFrom=function(src,i){
+ if(src==='spotifyLiked'){
+  const list=window._spotifyLiked||[];const track=list[i];if(!track)return;
+  musicQueue=list;musicIndex=i;musicPlayTrack(track);return;
+ }
+ _musicPlayFromSpotify(src,i);
+};
+function spotifySaveClientId(){
+ if(!isAdmin())return toast('Spotify settings are for administrators only.');
+ state.spotifyClientId=(document.getElementById('spotifyClientIdInput')?.value||'').trim();
+ logActivity('Changed Spotify Client ID');save();render();
+ toast(state.spotifyClientId?'Spotify Client ID saved for everyone. Staff can now connect Spotify in the music panel.':'Spotify Client ID cleared.');
+}
+const _settingsAdvancedSpotify=settingsAdvanced;
+settingsAdvanced=function(){
+ const base=_settingsAdvancedSpotify();if(!isAdmin())return base;
+ return '<div class="card" style="margin-bottom:16px"><h3>🟢 Spotify connect (Admin only)</h3>'
+ +'<p class="small muted">Let each staff member connect their own Spotify in the music panel. Setup once: go to <b>developer.spotify.com/dashboard</b>, create an app, add Redirect URI <code>https://cxdnzl.github.io/staff-portal-nswrp/</code>, then paste the app Client ID below. No client secret is needed or stored. Tokens stay in each person’s browser only.</p>'
+ +'<label>Spotify Client ID</label><input id="spotifyClientIdInput" value="'+esc(state.spotifyClientId||'')+'" placeholder="Paste Spotify Client ID…" autocomplete="off">'
+ +'<div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button class="small" onclick="spotifySaveClientId()">Save Client ID</button>'
+ +'<button class="secondary small" onclick="spotifyCopyRedirect()">Copy Redirect URI</button></div></div>'+base;
+};
+const _changelogSpotify=changelogView;
+changelogView=function(){
+ return '<div class="card" style="margin-bottom:16px"><h3>🟢 Connect your Spotify</h3><p class="muted">Open the 🎵 Music panel and connect your own Spotify to search and play your songs, playlists and liked songs. Premium plays full songs in the portal (and keeps playing when the panel closes); free accounts use the Spotify embed/open-in-app. Build: '+esc(MUSIC_BUILD)+'.</p></div>'+_changelogSpotify();
+};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(spotifyHandleCallback,300));
+else setTimeout(spotifyHandleCallback,300);
 
 bootSharedPortal();
 
