@@ -25707,6 +25707,182 @@ changelogView=function(){
  +'Leadership gets approvals, people, budget and risk; Quota gets targets and leaderboard. Switching area changes the whole experience, '
  +'and Admins can edit every area dashboard in Settings &gt; Departments &amp; Roles.</p></div>'+_changelogArea()};
 
+/* ================= Suggestions page ================= */
+let suggQuery='',suggStatus='',suggCategory='',suggArea='',suggSort='votes';
+const SUGG_STATUSES=['New','Under review','Planned','In progress','Done','Declined'];
+const SUGG_CATEGORIES=['Portal','Training','Events','Discord','Roster','Uniform & Equipment','Community','IA confidential','Other'];
+function suggEnsure(){
+ if(state.showSuggestions===undefined)state.showSuggestions=true;
+ if(state.allowAnonymousSuggestions===undefined)state.allowAnonymousSuggestions=true;
+ if(state.showSuggestionsOverview===undefined)state.showSuggestionsOverview=true;
+ if(!Array.isArray(state.suggestions))state.suggestions=[
+  {id:'sugg-seed-1',title:'Example — more training nights',category:'Training',area:'General Staff',priority:'Medium',desc:'Example suggestion — edit or delete it. Run a training night every fortnight so new staff can practise together.',by:'Admin',byId:'',anonymous:false,status:'Under review',pinned:true,votes:[],comments:[{by:'Admin',text:'Great idea — looking at dates.',at:Date.now()}],response:'',at:Date.now()-86400000},
+  {id:'sugg-seed-2',title:'Example — Discord event reminders',category:'Discord',area:'Whole portal',priority:'Low',desc:'Example suggestion — edit or delete it. Post a reminder in Discord before portal events.',by:'Admin',byId:'',anonymous:false,status:'New',pinned:false,votes:[],comments:[],response:'',at:Date.now()-43200000}];
+ return state.suggestions}
+function suggCanManage(){return isAdmin()||accountRoles(me()).includes('Leadership')}
+function suggVisible(s){
+ if(s.category==='IA confidential'||s.area==='IA confidential')
+  return isAdmin()||accountRoles(me()).includes('IA')||s.byId===me()?.id;
+ return true}
+function suggMine(s){return s.byId&&s.byId===me()?.id}
+function suggestionsView(){
+ suggEnsure();
+ if(state.showSuggestions===false)return '<div class="empty">Suggestions are currently turned off by an administrator.</div>';
+ const all=state.suggestions.filter(suggVisible);
+ const q=suggQuery.toLowerCase();
+ let list=all.filter(s=>(!q||(s.title+' '+s.desc+' '+s.category).toLowerCase().includes(q))
+  &&(!suggStatus||s.status===suggStatus)&&(!suggCategory||s.category===suggCategory)
+  &&(!suggArea||s.area===suggArea));
+ list=[...list].sort((a,b)=>(b.pinned-a.pinned)||(suggSort==='newest'?b.at-a.at:((b.votes||[]).length-(a.votes||[]).length)||b.at-a.at));
+ const open=all.filter(s=>!['Done','Declined'].includes(s.status)).length;
+ const done=all.filter(s=>s.status==='Done').length;
+ const top=[...all].sort((a,b)=>(b.votes||[]).length-(a.votes||[]).length)[0];
+ const stat=(n,l)=>'<div class="card"><div class="stat">'+n+'</div><div class="muted small">'+l+'</div></div>';
+ return '<div class="heading"><div><h1>💡 Suggestions</h1><div class="muted">Suggest ideas for the portal and NSWRP — upvote, comment, and track what happens.</div></div>'
+ +'<button onclick="newSuggestion()">＋ Add suggestion</button></div>'
+ +'<div class="grid" style="margin-bottom:16px">'+stat(all.length,'Total suggestions')+stat(open,'Open')
+ +stat(done,'Done')+stat(top?esc(top.title):'—','Top voted ('+(top?(top.votes||[]).length:0)+' votes)')+'</div>'
+ +'<div class="toolbar" style="flex-wrap:wrap;margin-bottom:14px">'
+ +'<input class="searchbox" placeholder="Search suggestions…" value="'+esc(suggQuery)+'" oninput="suggQuery=this.value;render();const el=document.querySelector(\'.searchbox\');el.focus();el.setSelectionRange(el.value.length,el.value.length)">'
+ +'<select style="width:auto" onchange="suggStatus=this.value;render()"><option value="">All statuses</option>'+SUGG_STATUSES.map(s=>'<option '+(suggStatus===s?'selected':'')+'>'+s+'</option>').join('')+'</select>'
+ +'<select style="width:auto" onchange="suggCategory=this.value;render()"><option value="">All categories</option>'+SUGG_CATEGORIES.map(s=>'<option '+(suggCategory===s?'selected':'')+'>'+s+'</option>').join('')+'</select>'
+ +'<select style="width:auto" onchange="suggArea=this.value;render()"><option value="">All areas</option>'+['Whole portal',...state.areas].map(s=>'<option '+(suggArea===s?'selected':'')+'>'+esc(s)+'</option>').join('')+'</select>'
+ +'<select style="width:auto" onchange="suggSort=this.value;render()"><option value="votes" '+(suggSort==='votes'?'selected':'')+'>Sort: most votes</option><option value="newest" '+(suggSort==='newest'?'selected':'')+'>Sort: newest</option></select></div>'
+ +(list.length?'<div class="list">'+list.map(s=>suggCard(s)).join('')+'</div>'
+  :'<div class="empty">No suggestions match. Be the first — click Add suggestion.</div>')}
+function suggCard(s){
+ const voted=(s.votes||[]).includes(me()?.id);
+ const canEditOwn=suggMine(s)||suggCanManage();
+ return '<div class="item" style="align-items:flex-start;display:block">'
+ +'<div class="row between" style="flex-wrap:wrap;gap:8px"><b>'+(s.pinned?'📌 ':'')+esc(s.title)+'</b>'
+ +'<span class="row" style="gap:6px;flex-wrap:wrap"><span class="pill">'+esc(s.status)+'</span><span class="pill grey">'+esc(s.category)+'</span><span class="pill grey">'+esc(s.area)+'</span><span class="pill grey">'+esc(s.priority||'Medium')+' priority</span></span></div>'
+ +'<p class="muted" style="line-height:1.6;margin:8px 0">'+esc(s.desc)+'</p>'
+ +'<div class="small muted">By '+(s.anonymous&&!isAdmin()?'Anonymous':esc(s.by||'Staff'))+' · '+new Date(s.at).toLocaleDateString()+'</div>'
+ +(s.response?'<div class="callout" style="margin-top:10px"><b>Official response:</b> '+esc(s.response)+'</div>':'')
+ +((s.comments||[]).length?'<div class="list" style="margin-top:10px">'+s.comments.map(c=>'<div class="item"><div style="flex:1"><b>'+esc(c.by)+'</b> <span class="small muted">'+new Date(c.at).toLocaleDateString()+'</span><div class="muted small">'+esc(c.text)+'</div></div></div>').join('')+'</div>':'')
+ +'<div class="toolbar" style="flex-wrap:wrap;margin-top:12px">'
+ +'<button class="'+(voted?'':'secondary')+'" onclick="voteSuggestion(\''+esc(s.id)+'\')">▲ '+(s.votes||[]).length+(voted?' Voted':' Upvote')+'</button>'
+ +'<button class="secondary" onclick="commentSuggestion(\''+esc(s.id)+'\')">💬 Comment</button>'
+ +(canEditOwn?'<button class="secondary" onclick="editSuggestion(\''+esc(s.id)+'\')">✎ Edit</button><button class="danger" onclick="deleteSuggestion(\''+esc(s.id)+'\')">Delete</button>':'')
+ +(suggCanManage()?'<select style="width:auto" onchange="setSuggestionStatus(\''+esc(s.id)+'\',this.value)">'+SUGG_STATUSES.map(x=>'<option '+(s.status===x?'selected':'')+'>'+x+'</option>').join('')+'</select>'
+   +'<button class="secondary" onclick="respondSuggestion(\''+esc(s.id)+'\')">Official response</button>'
+   +'<button class="secondary" onclick="pinSuggestion(\''+esc(s.id)+'\')">'+(s.pinned?'Unpin':'📌 Pin')+'</button>'
+   +(isAdmin()?'<button class="secondary" onclick="suggestionToAnnouncement(\''+esc(s.id)+'\')">Convert to announcement</button>':''):'')
+ +'</div></div>'}
+function newSuggestion(){editSuggestion('')}
+function editSuggestion(id){
+ suggEnsure();const s=state.suggestions.find(x=>x.id===id);
+ if(s&&!suggMine(s)&&!suggCanManage())return toast('You can only edit your own suggestions.');
+ openModal('<h2>'+(s?'Edit':'Add')+' suggestion</h2>'
+ +'<label>Title</label><input id="suggTitle" value="'+esc(s?.title||'')+'" placeholder="Your idea in one line">'
+ +'<div class="two"><div><label>Category</label><select id="suggCat">'+SUGG_CATEGORIES.map(c=>'<option '+(s?.category===c?'selected':'')+'>'+c+'</option>').join('')+'</select></div>'
+ +'<div><label>Relates to</label><select id="suggAreaSel">'+['Whole portal',...state.areas].map(a=>'<option '+(s?.area===a?'selected':'')+'>'+esc(a)+'</option>').join('')+'</select></div></div>'
+ +'<label>Priority</label><select id="suggPri">'+['Low','Medium','High'].map(p=>'<option '+(s?.priority===p?'selected':'')+'>'+p+'</option>').join('')+'</select>'
+ +'<label>Description</label><textarea id="suggDesc" rows="4" placeholder="Explain your idea…">'+esc(s?.desc||'')+'</textarea>'
+ +(state.allowAnonymousSuggestions!==false?'<label style="margin-top:12px"><input type="checkbox" style="width:auto" id="suggAnon" '+(s?.anonymous?'checked':'')+'> Show as anonymous</label>':'')
+ +'<div class="actions"><button class="secondary" onclick="closeModal()">Cancel</button><button onclick="saveSuggestion(\''+esc(id||'')+'\')">Submit suggestion</button></div>')}
+function saveSuggestion(id){
+ suggEnsure();const title=document.getElementById('suggTitle').value.trim();
+ if(!title)return toast('Give your suggestion a title.');
+ const data={title,category:document.getElementById('suggCat').value,
+  area:document.getElementById('suggAreaSel').value,priority:document.getElementById('suggPri').value,
+  desc:document.getElementById('suggDesc').value.trim(),
+  anonymous:!!document.getElementById('suggAnon')?.checked};
+ const existing=state.suggestions.find(x=>x.id===id);
+ if(existing){if(!suggMine(existing)&&!suggCanManage())return toast('You can only edit your own suggestions.');
+  Object.assign(existing,data);logActivity('Edited suggestion '+title)}
+ else{state.suggestions.unshift({id:uid('sugg'),...data,by:me()?.displayName||me()?.email||'Staff',
+  byId:me()?.id||'',status:'New',pinned:false,votes:[],comments:[],response:'',at:Date.now()});
+  logActivity('Submitted suggestion '+title)}
+ closeModal();save();state.page='Suggestions';render();
+ toast(existing?'Suggestion updated.':'💡 Suggestion submitted — thank you!')}
+function voteSuggestion(id){suggEnsure();const s=state.suggestions.find(x=>x.id===id);if(!s||!me())return;
+ s.votes=s.votes||[];const i=s.votes.indexOf(me().id);
+ if(i>=0)s.votes.splice(i,1);else s.votes.push(me().id);
+ save();render()}
+function commentSuggestion(id){promptAction('Add a comment','',v=>{if(!v.trim())return;
+ const s=state.suggestions.find(x=>x.id===id);if(!s)return;
+ s.comments=s.comments||[];s.comments.push({by:me()?.displayName||me()?.email||'Staff',text:v.trim(),at:Date.now()});
+ save();render();toast('Comment added.')})}
+function deleteSuggestion(id){const s=state.suggestions.find(x=>x.id===id);
+ if(!s||(!suggMine(s)&&!suggCanManage()))return toast('You can only delete your own suggestions.');
+ confirmAction('Delete suggestion?','Delete “'+s.title+'”?',()=>{
+  state.suggestions=state.suggestions.filter(x=>x.id!==id);save();render();toast('Suggestion deleted.')})}
+function setSuggestionStatus(id,status){
+ if(!suggCanManage())return toast('Only Admins and Leadership can change suggestion status.');
+ const s=state.suggestions.find(x=>x.id===id);if(!s)return;
+ s.status=status;logActivity('Suggestion '+s.title+' → '+status);save();render();toast('Status: '+status)}
+function respondSuggestion(id){
+ if(!suggCanManage())return toast('Only Admins and Leadership can respond officially.');
+ const s=state.suggestions.find(x=>x.id===id);if(!s)return;
+ promptAction('Official response',s.response||'',v=>{s.response=v.trim();save();render();toast('Response saved.')})}
+function pinSuggestion(id){
+ if(!suggCanManage())return toast('Only Admins and Leadership can pin suggestions.');
+ const s=state.suggestions.find(x=>x.id===id);if(!s)return;
+ s.pinned=!s.pinned;save();render()}
+function suggestionToAnnouncement(id){
+ if(!isAdmin())return toast('Only Admins can convert suggestions to announcements.');
+ const s=state.suggestions.find(x=>x.id===id);if(!s)return;
+ state.messages=state.messages||[];
+ state.messages.unshift({id:uid('msg'),title:'💡 '+s.title,body:s.desc+(s.response?'\n\n'+s.response:''),
+  colour:'#e0b52d',pinned:false,visibleRoles:[],at:Date.now()});
+ s.status='Planned';logActivity('Converted suggestion to announcement: '+s.title);
+ save();render();toast('Announcement created from suggestion.')}
+if(typeof NAV_SECTION_OF==='object')NAV_SECTION_OF['Suggestions']='Community';
+/* Wire into view, nav, search, right-click, overview, settings */
+const _viewSugg=view;
+view=function(){if(state.page==='Suggestions')return suggestionsView();return _viewSugg()};
+const _navItemsSugg=navItems;
+navItems=function(){
+ const groups=_navItemsSugg();
+ if(state.showSuggestions===false)return groups;
+ const comm=groups.find(g=>g.group.id==='sec-community');
+ if(comm&&!comm.items.includes('Suggestions'))comm.items.splice(2,0,'Suggestions');
+ else if(!groups.some(g=>(g.items||[]).includes('Suggestions')))
+  groups.push({group:{id:'sec-community',title:'Community',icon:'🤝'},items:['Suggestions']});
+ return groups};
+const _commandItemsSugg=commandItems;
+commandItems=function(){const items=_commandItemsSugg();
+ if(state.showSuggestions!==false){
+  items.push({label:'💡 Suggestions',type:'Community',hint:'Community',action:"closeModal();go('Suggestions')"});
+  items.push({label:'＋ Add suggestion',type:'Community',hint:'Suggestions',action:"closeModal();go('Suggestions');setTimeout(newSuggestion,80)"})}
+ return items};
+const _rcMenuItemsSugg=rcMenuItems;
+rcMenuItems=function(target){
+ const items=_rcMenuItemsSugg(target);
+ if(state.showSuggestions!==false){
+  const idx=items.findIndex(i=>i.label==='Add request');
+  items.splice(idx>=0?idx+1:items.length,0,{icon:'💡',label:'Add suggestion',fn:()=>{go('Suggestions');setTimeout(newSuggestion,80)},hint:''})}
+ return items};
+const _overviewSugg=overviewView;
+overviewView=function(){
+ const base=_overviewSugg();
+ if(state.showSuggestions===false||state.showSuggestionsOverview===false)return base;
+ suggEnsure();const top=[...state.suggestions.filter(suggVisible)]
+  .sort((a,b)=>(b.votes||[]).length-(a.votes||[]).length).slice(0,3);
+ if(!top.length)return base;
+ return '<div class="card" style="margin-bottom:16px"><div class="row between"><h3>💡 Top suggestions</h3>'
+ +'<button class="secondary small" onclick="go(\'Suggestions\')">Suggestions</button></div>'
+ +'<div class="list">'+top.map(s=>'<div class="item"><div style="flex:1"><b>'+esc(s.title)+'</b>'
+ +'<div class="small muted">'+esc(s.status)+' · ▲ '+(s.votes||[]).length+' votes</div></div></div>').join('')
+ +'</div></div>'+base};
+const _settingsContentSugg=settingsContent;
+settingsContent=function(){
+ const base=_settingsContentSugg();
+ if(!isAdmin())return base;
+ return base+'<div class="card" style="margin-top:16px"><h3>💡 Suggestions page (Admin only)</h3>'
+ +'<p class="small muted">Staff submit, upvote and comment on suggestions. Admins and Leadership manage status, official responses and pins.</p>'
+ +switchRow('showSuggestions','Show Suggestions page','Suggestions in the Community sidebar section for all staff.')
+ +switchRow('allowAnonymousSuggestions','Allow anonymous suggestions','Staff can hide their name on a suggestion (Admins can still see who submitted).')
+ +switchRow('showSuggestionsOverview','Top suggestions on Overview','Show the top 3 voted suggestions on the Overview dashboard.')
+ +'<div class="actions" style="justify-content:flex-start"><button class="secondary" onclick="go(\'Suggestions\')">Open Suggestions</button></div></div>'};
+const _changelogSugg=changelogView;
+changelogView=function(){
+ return '<div class="card" style="margin-bottom:16px"><h3>💡 Suggestions page</h3>'
+ +'<p class="muted">New Suggestions page in Community: submit ideas by category and area, upvote, comment, '
+ +'search/filter/sort, with statuses from New to Done. Admins and Leadership manage status, official responses and pins; '
+ +'top suggestions can show on Overview.</p></div>'+_changelogSugg()};
+
 bootSharedPortal();
 </script>
 </body>

@@ -3714,3 +3714,16 @@ and blocked at navigation. Admins edit every area profile (title, badge,
 icon, accent, welcome, notice, featured pages, quick actions, widget
 order/toggles) in Settings > Departments & Roles, where an area
 permissions matrix also lives. Changes save shared for everyone.
+
+## Suggestions page
+
+Community > Suggestions (also sidebar search, Ctrl K, right-click
+"Add suggestion", top-suggestions Overview widget): staff submit ideas
+(title, category, area, priority, optional anonymous), upvote once,
+comment, search/filter by status/category/area, sort by votes/newest.
+Statuses: New, Under review, Planned, In progress, Done, Declined.
+Admin/Leadership change status, give official responses and pin;
+Admins can convert a suggestion to an announcement. Staff edit/delete
+only their own. IA-confidential suggestions are visible only to
+IA/Admin and the submitter. Admin toggles in Settings > Content &
+Directory: show page, allow anonymous, Overview widget.
