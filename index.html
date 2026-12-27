@@ -7,7 +7,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23101b2d'/%3E%3Ctext x='32' y='40' font-family='Arial' font-size='17' font-weight='800' fill='%23e0b52d' text-anchor='middle'%3ENSW%3C/text%3E%3C/svg%3E">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap');
-:root{--bg:#080d18;--panel:#111a2b;--panel2:#18243a;--line:#263651;--text:#f3f6fc;--muted:#96a6bd;--accent:#e0b52d;--danger:#e05b68;--good:#55c49a;--sidebar1:#101b2d;--sidebar2:#0b1423;--btntext:#151923;--input:#0a1322;--radius:16px;--sidebar-w:264px;--topbar-h:70px;--glow:13%;--shadow-a:.32;--anim:1;--font-scale:1;--nav-active:#e0b52d;--topbar-bg:#111a2b;--card-hover:#e0b52d;--scrollbar:#263651;--selection:#e0b52d;--link:#e0b52d;--pill:#e0b52d;--focus:#e0b52d;--glow-colour:#e0b52d;--sidebar-angle:180deg;--btn-angle:135deg;--ripple-colour:#ffffff;--ripple-opacity:.55;--mouse-glow-colour:#ffcf3f;--mouse-glow-size:460px;--mouse-glow-opacity:.32;--hover-lift:-2px;--page-dur:.42s;--ease:cubic-bezier(.22,1,.36,1);--stagger:0ms}
+:root{--bg:#080d18;--panel:#111a2b;--panel2:#18243a;--line:#263651;--text:#f3f6fc;--muted:#96a6bd;--accent:#e0b52d;--danger:#e05b68;--good:#55c49a;--sidebar1:#101b2d;--sidebar2:#0b1423;--btntext:#151923;--input:#0a1322;--radius:16px;--sidebar-w:264px;--mobile-sidebar-w:220px;--topbar-h:70px;--glow:13%;--shadow-a:.32;--anim:1;--font-scale:1;--nav-active:#e0b52d;--topbar-bg:#111a2b;--card-hover:#e0b52d;--scrollbar:#263651;--selection:#e0b52d;--link:#e0b52d;--pill:#e0b52d;--focus:#e0b52d;--glow-colour:#e0b52d;--sidebar-angle:180deg;--btn-angle:135deg;--ripple-colour:#ffffff;--ripple-opacity:.55;--mouse-glow-colour:#ffcf3f;--mouse-glow-size:460px;--mouse-glow-opacity:.32;--hover-lift:-2px;--page-dur:.42s;--ease:cubic-bezier(.22,1,.36,1);--stagger:0ms}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:radial-gradient(ellipse at 75% -15%,color-mix(in srgb,var(--glow-colour) var(--glow),transparent),transparent 38%),var(--bg);color:var(--text);font:calc(15px*var(--font-scale)) 'DM Sans',Inter,Segoe UI,Arial,sans-serif;min-height:100vh;transition:background .35s,color .35s}
 body.light-theme{--bg:#eef2f8;--panel:#ffffff;--panel2:#e6edf7;--line:#c9d5e6;--text:#14213a;--muted:#5a6d8a;--sidebar1:#16263f;--sidebar2:#0e1a2e;--input:#f4f7fc}
@@ -203,18 +203,47 @@ body[data-font="manrope"]{font-family:Manrope,Inter,Arial,sans-serif}body[data-f
 .skip-link{position:absolute;left:-9999px;top:0;background:var(--accent);color:var(--btntext);padding:10px 16px;z-index:200;border-radius:0 0 12px 0;font-weight:800}
 .skip-link:focus{left:0}
 .menu-btn{display:none}
+.sidebar-size-row{display:none}
+@media(max-width:768px){.sidebar-size-row{display:block}}
 .drawer-overlay{display:none}
 body.high-contrast{--muted:#d7e3f5;--line:#7d97bd}
 body.high-contrast .card,body.high-contrast .item{border-width:2px}
 @media(max-width:900px){
  .menu-btn{display:inline-flex}
- .sidebar{position:fixed;left:0;top:0;bottom:0;width:min(84vw,320px);z-index:120;transform:translateX(-105%);transition:transform .35s var(--ease);height:100dvh;box-shadow:0 0 60px #000a}
+ .sidebar{position:fixed;left:0;top:0;bottom:0;width:min(84vw,320px);z-index:120;transform:translateX(-105%);transition:transform .35s var(--ease),width .25s var(--ease);height:100dvh;height:100dvh;box-shadow:0 0 60px #000a;padding:16px 12px;overflow-x:hidden}
  .sidebar.open{transform:translateX(0)}
  .sidebar nav{display:grid;overflow:visible}
  .navlabel{display:flex}
  .sidebottom{display:grid}
  .drawer-overlay{display:block;position:fixed;inset:0;background:#0009;z-index:110;opacity:0;pointer-events:none;transition:opacity .3s}
  .drawer-overlay.open{opacity:1;pointer-events:auto}
+ .sidebar-size-tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+ .sidebar-size-tools button{flex:1;min-width:0;padding:7px 4px;font-size:12px;white-space:nowrap}
+ body.mobile-sidebar-slim .sidebar{width:min(84px,24vw)!important;padding:14px 8px}
+ body.mobile-sidebar-slim .sidebar .brand>div,body.mobile-sidebar-slim .sidebar .sidebottom,body.mobile-sidebar-slim .sidebar .nav-sec-tools,body.mobile-sidebar-slim .sidebar .sidebar .side-search{display:none!important}
+ body.mobile-sidebar-slim .sidebar .brand{justify-content:center}
+ body.mobile-sidebar-slim .sidebar .navlabel .nav-sec-toggle>span:nth-child(2),body.mobile-sidebar-slim .sidebar .nav-sec-count{display:none}
+ body.mobile-sidebar-slim .sidebar .navbtn{justify-content:center;padding:9px 2px;text-align:center}
+ body.mobile-sidebar-slim .sidebar .navbtn .dot{display:none}
+ body.mobile-sidebar-slim .sidebar .navbtn span:last-child{font-size:9px;line-height:1.15;overflow:hidden;text-overflow:ellipsis}
+ body.mobile-sidebar-slim .sidebar-size-tools{flex-direction:column}
+ body.mobile-sidebar-slim .sidebar-size-tools button{width:100%;font-size:10px;padding:6px 2px}
+}
+/* Mobile-only sidebar size (phones <=768px). Desktop/tablet (>768px) unchanged. */
+@media(max-width:768px){
+ .sidebar{width:min(var(--mobile-sidebar-w,220px),88vw);max-width:88vw;padding:16px 12px}
+}
+@media(min-width:769px){
+ .sidebar-size-row{display:none!important}
+ body.mobile-sidebar-slim .sidebar{width:min(84vw,320px);padding:24px 17px}
+ body.mobile-sidebar-slim .sidebar .brand>div,body.mobile-sidebar-slim .sidebar .sidebottom,body.mobile-sidebar-slim .sidebar .nav-sec-tools,body.mobile-sidebar-slim .sidebar .side-search{display:revert!important}
+ body.mobile-sidebar-slim .sidebar .navlabel .nav-sec-toggle>span:nth-child(2),body.mobile-sidebar-slim .sidebar .nav-sec-count{display:revert}
+ body.mobile-sidebar-slim .sidebar .navbtn{justify-content:flex-start;padding:10px 12px;text-align:left}
+ body.mobile-sidebar-slim .sidebar .navbtn .dot{display:block}
+ body.mobile-sidebar-slim .sidebar .navbtn span:last-child{font-size:inherit}
+}
+@media(min-width:901px){
+ body.mobile-sidebar-slim .sidebar{width:auto}
 }
 body.gradient-bg{background:linear-gradient(var(--gradient-angle,135deg),var(--bg),var(--gradient2,#1d4e79),var(--bg));background-size:180% 180%}
 body.gradient-anim{background:linear-gradient(var(--gradient-angle,135deg),var(--bg),var(--gradient2,#1d4e79),var(--bg));background-size:220% 220%;animation:gradientMove 14s ease infinite}
@@ -876,7 +905,7 @@ const defaultState={version:2,accounts:[],staffMembers:[],staffActions:[],activi
   {id:4,title:'Quota Information',area:'Quota',visibleRoles:[],body:'# Quota\nQuota tracking and performance information lives here.'}],
  accent:'#e0b52d',colours:{...ORIGINAL_COLOURS},portalName:'New South Wales Staff Portal',
  portalSubtitle:'Staff Access',crestLetters:'NSW',portalIcon:'',portalIconShape:'rounded',portalIconFit:'cover',portalIconBg:'#101b2d',
- sidebarWidth:264,cornerRadius:16,fontScale:1,glowIntensity:13,shadowIntensity:32,
+ sidebarWidth:264,mobileSidebarWidth:220,cornerRadius:16,fontScale:1,glowIntensity:13,shadowIntensity:32,
  topBarHeight:70,topBarSticky:true,showTopBar:true,defaultLandingPage:'Overview',
  welcomeMessage:'',footerText:'New South Wales Roleplay — Staff Portal',loginHeading:'Welcome back',
  loginSubtext:'Sign in to access the shared NSW Roleplay staff portal.',
@@ -1027,7 +1056,7 @@ function applyTheme(){const p=me()?.preferences||{};const light=(p.theme||'dark'
  if(!light){r.setProperty('--bg',c.bg);r.setProperty('--panel',c.panel);r.setProperty('--panel2',c.panel2);r.setProperty('--line',c.line);r.setProperty('--text',c.text);r.setProperty('--muted',c.muted);r.setProperty('--input',c.input)}
  else{['--bg','--panel','--panel2','--line','--text','--muted','--input'].forEach(v=>r.removeProperty(v))}
  r.setProperty('--accent',c.accent);r.setProperty('--danger',c.danger);r.setProperty('--good',c.good);r.setProperty('--sidebar1',c.sidebar);r.setProperty('--sidebar2',c.sidebar2);r.setProperty('--btntext',c.btntext);r.setProperty('--nav-active',c.navActive);r.setProperty('--topbar-bg',c.topbar);r.setProperty('--card-hover',c.cardHover);r.setProperty('--scrollbar',c.scrollbar);r.setProperty('--selection',c.selection);r.setProperty('--link',c.link);r.setProperty('--pill',c.pill);r.setProperty('--focus',c.focus);r.setProperty('--glow-colour',c.glowColour);r.setProperty('--ripple-colour',c.ripple);
- r.setProperty('--sidebar-w',(state.sidebarWidth||264)+'px');r.setProperty('--radius',(state.cornerRadius??16)+'px');r.setProperty('--topbar-h',(state.topBarHeight||70)+'px');
+ r.setProperty('--sidebar-w',(state.sidebarWidth||264)+'px');r.setProperty('--mobile-sidebar-w',mobileSidebarWidthPx()+'px');document.body.classList.toggle('mobile-sidebar-slim',!!(me()?.preferences||{}).mobileSidebarSlim);r.setProperty('--radius',(state.cornerRadius??16)+'px');r.setProperty('--topbar-h',(state.topBarHeight||70)+'px');
  r.setProperty('--glow',(state.glowIntensity??13)+'%');r.setProperty('--shadow-a',String((state.shadowIntensity??32)/100));
  const speed=p.animationSpeed??state.animationSpeed??1;r.setProperty('--anim',String(speed===0?0.01:1/speed));
  const scale=(state.fontScale||1)*({small:.92,medium:1,large:1.08}[p.textSize||'medium']||1);r.setProperty('--font-scale',String(scale));
@@ -1058,6 +1087,7 @@ function render(){applyTheme();
  const areas=accessibleAreas();if(!areas.includes(state.selectedArea))state.selectedArea=areas[0];
  const p=me()?.preferences||{};
  const sidebar='<aside class="sidebar"><div class="brand">'+crestHtml()+'<div><b>'+esc(state.portalName)+'</b><small>'+esc(state.portalSubtitle||'Staff Access')+'</small></div></div>'+
+  sidebarSizeToolsHtml()+
   sidebarSearchHtml()+sidebarNavHtml()+
   '<div class="sidebottom"><div class="row" style="align-items:center;gap:10px">'+(discordAvatar()?'<img class="user-avatar" src="'+esc(discordAvatar())+'" alt="">':'')+'<div class="small" style="color:#c4d2e6"><b>'+esc(me()?.displayName||discordName()||me()?.email||'')+'</b>'+(discordName()&&!me()?.displayName?'<div style="color:#8ea2ff;font-size:11px">Discord · '+esc(discordName())+'</div>':'')+(p.showEmail!==false&&me()?.displayName?'<div style="color:var(--muted)">'+esc(me()?.email||'')+'</div>':'')+
   (state.showRoleBadges!==false?'<div class="row" style="margin-top:7px">'+accountRoles(me()).map(r=>'<span class="pill">'+esc(r)+'</span>').join('')+'</div>':'')+'</div>'+
@@ -1249,7 +1279,7 @@ function settingsAppearance(){const c={...ORIGINAL_COLOURS,...(state.colours||{}
  switchRow('confetti','Confetti on success','Celebrate saves and approvals with confetti.',false)+
  switchRow('cursorTrail','Cursor trail','A soft trail follows the mouse for everyone.',false)+'</div>'+
  '<div class="card"><h3>Layout & motion</h3>'+
- rangeRow('sidebarWidth','Sidebar width','Width of the left navigation.',200,340,2,'px')+
+ rangeRow('sidebarWidth','Sidebar width','Width of the left navigation on desktop.',200,340,2,'px')+rangeRow('mobileSidebarWidth','Mobile sidebar width (mobile only)','Default width of the left sidebar drawer on phones only (screens up to 768px). Does not affect desktop or tablet layout. Staff can override it for themselves in My Settings or with the size buttons in the sidebar.',180,320,5,'px')+
  rangeRow('cornerRadius','Corner radius','How rounded cards and panels are.',0,30,1,'px')+
  rangeRow('fontScale','Global text size','Text size for everyone (personal text size adds on top).',0.85,1.25,0.05,'×')+
  rangeRow('glowIntensity','Background glow','Strength of the accent glow behind the portal.',0,40,1,'%')+
@@ -1266,6 +1296,19 @@ function saveColours(){if(!isAdmin())return;COLOUR_FIELDS.forEach(([key])=>{cons
  logActivity('Updated portal colours');save();render();toast('Colours saved for everyone.')}
 function setAreaAccent(area,value){if(!isAdmin())return;state.areaAccents=state.areaAccents||{};if(value)state.areaAccents[area]=value;else delete state.areaAccents[area];logActivity('Changed accent for '+area);save();render();toast(area+' accent saved for everyone.')}
 function setRankColour(rank,value){if(!isAdmin())return;state.rankColours=state.rankColours||{};if(value)state.rankColours[rank]=value;else delete state.rankColours[rank];save();render();toast(rank+' colour saved.')}
+
+/* Mobile sidebar size controls */
+function mobileSidebarWidthPx(){const p=me()?.preferences||{};let v=Number(p.mobileSidebarWidth);if(!Number.isFinite(v)||v<=0)v=Number(state.mobileSidebarWidth);if(!Number.isFinite(v)||v<=0)v=220;return Math.min(320,Math.max(180,Math.round(v)))}
+function setMobileSidebarWidth(v){v=Math.min(320,Math.max(180,Math.round(Number(v)||220)));if(me()){me().preferences=me().preferences||{};me().preferences.mobileSidebarWidth=v;me().preferences.mobileSidebarSlim=false;save({shared:false})}applyTheme();const el=document.getElementById('mobileSidebarWidthVal');if(el)el.textContent=v+'px';const sl=document.getElementById('mobileSidebarWidthSlider');if(sl&&Number(sl.value)!==v)sl.value=v;document.querySelectorAll('[data-mobile-sidebar-size]').forEach(b=>b.classList.toggle('active',Number(b.dataset.mobileSidebarSize)===v))}
+function setMobileSidebarPreset(v){setMobileSidebarWidth(v);render();toast('Mobile sidebar size saved for you.')}
+function toggleMobileSidebarSlim(force){if(!me())return;me().preferences=me().preferences||{};const next=force!==undefined?!!force:!me().preferences.mobileSidebarSlim;me().preferences.mobileSidebarSlim=next;save({shared:false});applyTheme();render();toast(next?'Slim sidebar on — tap Normal to expand.':'Normal sidebar restored.')}
+function sidebarSizeToolsHtml(){const w=mobileSidebarWidthPx();const slim=!!(me()?.preferences||{}).mobileSidebarSlim;
+ return '<div class="sidebar-size-row" style="margin:-8px 0 2px"><div class="row between" style="margin-bottom:6px;align-items:center"><span class="small muted" style="font-weight:700">📱 Mobile sidebar size</span><button type="button" class="ghost small" aria-label="Close sidebar" onclick="toggleSidebar(false)">✕</button></div>'
+ +'<div class="sidebar-size-tools">'
+ +[['Slim',0],['Small',190],['Medium',220],['Large',280]].map(([label,v])=>'<button type="button" class="secondary small'+((v===0?slim:(!slim&&w===v))?' active':'')+'" data-mobile-sidebar-size="'+v+'" aria-pressed="'+(v===0?slim:(!slim&&w===v))+'" onclick="'+(v===0?'toggleMobileSidebarSlim(true)':'setMobileSidebarPreset('+v+')')+'">'+(v===0?'⇤ Slim':label)+'</button>').join('')
+ +(slim?'<button type="button" class="small" onclick="toggleMobileSidebarSlim(false)">⇥ Normal</button>':'')
+ +'</div><div class="row" style="flex-wrap:nowrap;margin-top:8px;align-items:center"><input id="mobileSidebarWidthSlider" type="range" min="180" max="320" step="5" value="'+w+'" aria-label="Mobile sidebar width" style="flex:1;min-width:0" oninput="setMobileSidebarWidth(this.value)" onchange="setMobileSidebarPreset(this.value)"><span class="pill grey" id="mobileSidebarWidthVal">'+w+'px</span></div></div>'}
+
 function toggleSidebar(force){const sb=document.querySelector('.sidebar'),ov=document.getElementById('drawerOverlay');const open=force!==undefined?force:!(sb&&sb.classList.contains('open'));if(sb)sb.classList.toggle('open',open);if(ov)ov.classList.toggle('open',open)}
 function resetColours(){confirmAction('Reset colours?','Restore the original navy and gold palette for everyone?',()=>{state.colours={...ORIGINAL_COLOURS};state.accent=ORIGINAL_COLOURS.accent;save();render();toast('Original colours restored.')},false)}
 
@@ -1527,6 +1570,8 @@ function mySettingsInner(){const p=me()?.preferences||{};
  line('Show my checklist on Overview','Your personal to-do checklist.',sw('showChecklist',!!p.showChecklist))+
  line('Show my email in the sidebar','Hide your email address from the sidebar if preferred.',sw('showEmail',p.showEmail!==false))+
  line('Show sidebar search','Search box at the top of the sidebar. Hide it for you only.',sw('showSidebarSearch',p.showSidebarSearch!==false))+
+ line('Mobile sidebar size','Make the left sidebar smaller on your phone. Small 190px, Medium 220px, Large 280px, or use the slider. Applies instantly and only for you.','<div style="min-width:190px"><div class="sidebar-size-tools" style="display:flex">'+[['Small',190],['Medium',220],['Large',280]].map(([l,v])=>'<button type="button" class="secondary small" onclick="setMobileSidebarPreset('+v+')">'+l+'</button>').join('')+'</div><div class="row" style="flex-wrap:nowrap;margin-top:8px"><input type="range" min="180" max="320" step="5" value="'+mobileSidebarWidthPx()+'" aria-label="My mobile sidebar width" oninput="setMobileSidebarWidth(this.value)" onchange="setMobileSidebarPreset(this.value)"><span class="pill grey">'+mobileSidebarWidthPx()+'px</span></div></div>')+
+ line('Slim sidebar on mobile','Icon-style narrow sidebar with tiny labels on your phone. Tap Normal in the sidebar to expand.',sw('mobileSidebarSlim',!!p.mobileSidebarSlim))+
  line('Right-click add menu','Right-click anywhere for quick add options. Turn off for you only.',sw('rightClickMenu',p.rightClickMenu!==false))+
  '</div>'}
 function setUserPreference(key,value){if(!me())return;me().preferences=me().preferences||{};me().preferences[key]=value;save({shared:false});render()}

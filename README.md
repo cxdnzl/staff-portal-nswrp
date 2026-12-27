@@ -3826,3 +3826,10 @@ The music button is a floating pill fixed at the top right of every screen (sign
 - Build marker: "Build: Music no Spotify · 27 Dec 2026".
 
 - Settings search bar is now static at the top of Settings (scrolls away naturally, does not follow down the screen).
+
+## Mobile sidebar size (27 Dec 2026)
+- On phones only (screens up to 768px), the left sidebar drawer now defaults to a smaller 220px instead of up to 320px.
+- Quick controls at the top of the sidebar: **⇤ Slim** (narrow icon-style, tap **⇥ Normal** to expand), **Small 190px / Medium 220px / Large 280px**, and a 180–320px slider. Applies instantly, saved per person.
+- Same controls in **My Settings > Mobile sidebar size / Slim sidebar on mobile**.
+- Admins can set the shared phone default in **Settings > Appearance & Colours > Mobile sidebar width (mobile only)**; staff can override it for themselves.
+- Desktop and tablet layout/content are unchanged: size controls only apply under the 768px mobile breakpoint.
