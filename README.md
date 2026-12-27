@@ -3800,3 +3800,7 @@ Directory: show page, allow anonymous, Overview widget.
 - If you cannot see it, hard-refresh: Ctrl+Shift+R (Windows) or
   Cmd+Shift+R (Mac); on phone, close and reopen the tab / pull to
   refresh, then look for the gold 🎵 Music pill at the top right.
+
+
+## Music button fixed (27 Dec 2026)
+The music button is a floating pill fixed at the top right of every screen (sign-in and portal) and always shows - no setting can hide it. Tap it, search a song, and it plays for you only, with pause, mute and volume controls. Build marker bottom-left: Build: Music button fixed - 27 Dec 2026.

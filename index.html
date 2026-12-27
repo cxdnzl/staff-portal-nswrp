@@ -26445,14 +26445,14 @@ function musicEl(){
  return musicAudio;
 }
 function musicButtonHtml(){
- if(state.showMusicPlayer===false||musicPrefs().hideMusic)return '';
+ /* Music button always shows (Lucas request) — no setting hides it. */
  return '<button id="musicBtn" class="ghost small music-btn" aria-label="Music player" title="Music — plays for you only" onclick="toggleMusicPanel()">🎵<span class="eq"><i></i><i></i><i></i></span></button>';
 }
 const _enhanceMusic=enhance30;
 enhance30=function(){
  _enhanceMusic();
  const top=document.querySelector('.topbar');
- if(top&&state.current&&state.showMusicPlayer!==false&&!musicPrefs().hideMusic&&!document.getElementById('musicBtn')){
+ if(top&&state.current&&!document.getElementById('musicBtn')){
   const wrap=document.createElement('span');wrap.innerHTML=musicButtonHtml();
   top.appendChild(wrap.firstChild);
  }
@@ -26461,7 +26461,7 @@ enhance30=function(){
 function toggleMusicPanel(){
  let panel=document.getElementById('musicPanel');
  if(panel){panel.remove();return}
- panel=document.createElement('div');panel.id='musicPanel';panel.className='music-panel';
+ panel=document.createElement('div');panel.id='musicPanel';panel.className='music-panel';panel.style.cssText='position:fixed;top:72px;right:12px;z-index:2147483001;width:min(400px,calc(100vw - 24px));max-height:calc(100vh - 96px);overflow:auto;display:block;visibility:visible;opacity:1';
  panel.setAttribute('role','dialog');panel.setAttribute('aria-label','Music player');
  const p=musicPrefs(),favs=p.musicFavourites||[],recent=p.musicRecent||[];
  panel.innerHTML='<div class="row between"><b>🎵 Music</b><span class="pill grey">Only you hear it</span><button class="ghost small" aria-label="Close music" onclick="toggleMusicPanel()">✕</button></div>'
@@ -26614,7 +26614,7 @@ settingsAdvanced=function(){
  const base=_advMusic();if(!isAdmin())return base;
  return '<div class="card" style="margin-bottom:16px"><h3>🎵 Music player (Admin only)</h3>'
  +'<p class="small muted">Personal music button at the top right. Each person hears only their own music; nothing is shared or synced.</p>'
- +switchRow('showMusicPlayer','Show music button','🎵 button in the top bar for all staff.')
+ +'<p class="small muted">The 🎵 Music button always shows at the top right for all staff (sign-in and portal) and cannot be hidden, so everyone can find it.</p>'
  +'</div>'+base;
 };
 const _mySettingsMusic=mySettingsView;
@@ -26622,8 +26622,7 @@ mySettingsView=function(){
  const base=_mySettingsMusic();const p=musicPrefs();
  return base+'<div class="card" style="margin-top:16px"><h3>🎵 Music player</h3>'
  +'<p class="small muted">The 🎵 button at the top right plays music for you only.</p>'
- +'<div class="settingline"><div><b>Hide music button</b><div class="small muted">Hide the top-right music button for your account.</div></div>'
- +'<input class="switch" type="checkbox" '+(p.hideMusic?'checked':'')+' onchange="setUserPreference(\'hideMusic\',this.checked)" aria-label="Hide music button"></div>'
+ +'<p class="small muted">The 🎵 Music button always shows at the top right so you can always find it.</p>'
  +'<div class="actions" style="justify-content:flex-start"><button class="secondary" onclick="toggleMusicPanel()">Open music player</button></div></div>';
 };
 
@@ -26631,24 +26630,19 @@ mySettingsView=function(){
    Lucas could not see the top-bar music button (top bar can be hidden /
    overflow / cached). This adds a fixed floating pill, resets any
    accidentally-hidden flags once, and keeps all existing controls. */
-const PORTAL_BUILD_MUSIC='Music button top right · 27 Dec 2026';
-function musicVisibleFixMigration(){
- try{
-  if(localStorage.getItem('nswrp-music-visible-v2')==='1')return;
-  let changed=false;
-  if(state.showMusicPlayer===false){state.showMusicPlayer=true;changed=true}
-  const p=me()?.preferences;
-  if(p&&p.hideMusic){p.hideMusic=false;changed=true;try{save({shared:false})}catch(e){}}
-  localStorage.setItem('nswrp-music-visible-v2','1');
-  if(changed&&isAdmin()){try{save()}catch(e){}}
- }catch(e){}
-}
+const PORTAL_BUILD_MUSIC='Music button fixed · 27 Dec 2026';
+/* ROOT CAUSE of missing button: the one-time migration set its
+   localStorage flag before shared state/personal prefs loaded, then
+   ensureFloatingMusicButton() saw showMusicPlayer=false / hideMusic=true
+   and REMOVED the button (build marker stayed, button gone).
+   Fix: button is now UNCONDITIONAL — no state, setting or migration
+   flag can hide it. Inline critical styles, appended to document.body. */
+function musicVisibleFixMigration(){try{localStorage.setItem('nswrp-music-visible-v2','1')}catch(e){}}
 function ensureFloatingMusicButton(){
- musicVisibleFixMigration();
- const hidden=state.showMusicPlayer===false||musicPrefs().hideMusic;
+ if(!document.body)return;
  let btn=document.getElementById('musicFloatBtn');
- if(hidden){if(btn)btn.remove();const panel=document.getElementById('musicPanel');if(panel)panel.remove();return}
- if(!btn){
+ if(!btn||!document.body.contains(btn)){
+  if(btn)btn.remove();
   btn=document.createElement('button');
   btn.id='musicFloatBtn';
   btn.className='music-float-btn';
@@ -26659,14 +26653,18 @@ function ensureFloatingMusicButton(){
   btn.onclick=function(e){e.stopPropagation();toggleMusicPanel()};
   document.body.appendChild(btn);
  }
+ /* Inline critical styles every check: nothing can hide/move it */
+ btn.style.cssText='position:fixed;top:12px;right:12px;z-index:2147483000;display:flex;visibility:visible;opacity:1;align-items:center;gap:7px;padding:11px 18px;border-radius:999px;background:linear-gradient(135deg,#e0b52d,#f5d76e);color:#151923;font-weight:800;font-size:15px;border:2px solid rgba(255,255,255,.55);box-shadow:0 10px 30px rgba(0,0,0,.6);cursor:pointer;pointer-events:auto';
  let marker=document.getElementById('portalBuildMarker');
- if(!marker){
+ if(!marker||!document.body.contains(marker)){
+  if(marker)marker.remove();
   marker=document.createElement('div');
   marker.id='portalBuildMarker';
   marker.className='music-build-marker';
-  marker.textContent='Build: '+PORTAL_BUILD_MUSIC;
   document.body.appendChild(marker);
  }
+ marker.textContent='Build: '+PORTAL_BUILD_MUSIC;
+ marker.style.cssText='position:fixed;left:10px;bottom:8px;z-index:2147482999;display:block;visibility:visible;opacity:1;font-size:11px;color:#96a6bd;background:rgba(17,26,43,.88);border:1px solid #263651;border-radius:999px;padding:4px 10px;pointer-events:none;max-width:70vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
  musicSyncUi();
 }
 const _renderMusicFix=render;
@@ -26697,12 +26695,12 @@ document.addEventListener('keydown',function(e){
 /* What's New entry */
 const _changelogMusicFix=changelogView;
 changelogView=function(){
- return '<div class="card" style="margin-bottom:16px"><h3>🎵 Music button top right</h3><p class="muted">The 🎵 Music button is now a floating pill at the top right of every screen — sign-in and portal, phone and computer. Tap it, search a song, and it plays for you only, with pause, mute and volume controls. Build: '+esc(PORTAL_BUILD_MUSIC)+'.</p></div>'+_changelogMusicFix();
+ return '<div class="card" style="margin-bottom:16px"><h3>🎵 Music button fixed — top right</h3><p class="muted">The 🎵 Music button is now a floating pill fixed at the top right of every screen — sign-in and portal, phone and computer — and always shows. Tap it, search a song, and it plays for you only, with pause, mute and volume controls. Build: '+esc(PORTAL_BUILD_MUSIC)+'.</p></div>'+_changelogMusicFix();
 };
 /* Show it immediately (sign-in screen included), before/without top bar */
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(ensureFloatingMusicButton,0)});
 else setTimeout(ensureFloatingMusicButton,0);
-setInterval(ensureFloatingMusicButton,4000);
+setInterval(ensureFloatingMusicButton,1000);
 
 bootSharedPortal();
 
