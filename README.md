@@ -3727,3 +3727,12 @@ Admins can convert a suggestion to an announcement. Staff edit/delete
 only their own. IA-confidential suggestions are visible only to
 IA/Admin and the submitter. Admin toggles in Settings > Content &
 Directory: show page, allow anonymous, Overview widget.
+
+## 30-minute polish (27 Dec 2026)
+- Batch 1: "My day" Overview card (next shift/event, training progress,
+  points, shift clock, new suggestions, seasonal/anniversary banners,
+  AU date formatting), sidebar notification badges (pending accounts
+  for Admins, new suggestions/requests/inbox), offline banner with
+  auto-retry on reconnect, keyboard shortcuts help (press ?), undo
+  toast for favourites, modal draft autosave/restore, debounced
+  sidebar search, stronger focus outlines for accessibility.

@@ -807,6 +807,14 @@ body.reduced-motion .bz-card:hover{transform:none}
 .rc-item .rc-hint{margin-left:auto;color:var(--muted);font-size:11px;font-weight:600}
 .rc-foot{padding:7px 10px 5px;color:var(--muted);font-size:11px;line-height:1.45;border-top:1px solid var(--line);margin-top:6px}
 body[data-reduced="1"] .rc-menu{animation:none}
+.myday-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.myday-cell{display:grid;gap:2px;text-align:left;padding:12px;border-radius:14px;background:var(--panel2,#18243a);color:var(--text);border:1px solid var(--line)}
+.myday-cell span{font-size:20px}.myday-cell small{color:var(--muted)}
+.nav-badge{margin-left:auto;background:var(--accent,#e0b52d);color:#151923;border-radius:999px;padding:1px 7px;font-size:11px;font-weight:800}
+.offline-banner{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:9999;background:#48232d;color:#ffdce0;border:1px solid #e05b68;padding:10px 16px;border-radius:999px;font-weight:700;box-shadow:0 12px 30px #0008}
+.undo-toast{display:flex;gap:10px;align-items:center}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent,#e0b52d);outline-offset:2px}
+@media(max-width:640px){.myday-grid{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -25882,6 +25890,113 @@ changelogView=function(){
  +'<p class="muted">New Suggestions page in Community: submit ideas by category and area, upvote, comment, '
  +'search/filter/sort, with statuses from New to Done. Admins and Leadership manage status, official responses and pins; '
  +'top suggestions can show on Overview.</p></div>'+_changelogSugg()};
+
+
+/* ===== 30-min polish Batch 1: My Day, badges, offline, shortcuts, undo, drafts ===== */
+function fmtAUDate(d){try{return new Date(d).toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}catch(e){return String(d||'')}}
+function fmtAUNum(n){return Number(n||0).toLocaleString('en-AU')}
+function myDayCard(){
+ if(!me())return '';
+ const p=me().preferences||{},today=new Date().toISOString().slice(0,10);
+ const myNames=[me().displayName,me().email,(me().email||'').split('@')[0]].filter(Boolean).map(x=>String(x).toLowerCase());
+ const mine=s=>myNames.some(n=>String(s||'').toLowerCase().includes(n));
+ const nextShift=[...(state.shifts||[])].filter(s=>String(s.date)>=today&&canSee(s.visibleRoles)&&(mine(s.staff)||isAdmin())).sort((a,b)=>String(a.date+a.start).localeCompare(String(b.date+b.start)))[0];
+ const nextEvent=[...(state.events||[])].filter(e=>String(e.date)>=today&&canSee(e.visibleRoles)).sort((a,b)=>String(a.date).localeCompare(String(b.date)))[0];
+ const prog=(typeof trainingProgress==='function')?trainingProgress():{};
+ const mods=(state.trainingModules||[]).filter(m=>canSee(m.visibleRoles));
+ const total=mods.reduce((n,m)=>n+(m.items||[]).length,0),done=mods.reduce((n,m)=>n+(prog[m.id]||[]).length,0);
+ const staff=(state.staffMembers||[]).find(m=>mine(m.name)||mine(m.roblox));
+ const clock=p.shiftClock;
+ const month=new Date().getMonth()+1,day=new Date().getDate();
+ const seasonal=month===12?'🎄 Merry Christmas season — stay safe on shift.':month===1&&day===1?'🎉 Happy New Year!':month===4&&day===25?'🌺 Lest we forget — ANZAC Day.':'';
+ const anniv=(state.staffMembers||[]).filter(m=>m.joined&&String(m.joined).slice(5)===today.slice(5));
+ const cell=(icon,label,value,action)=>'<button class="myday-cell" onclick="'+action+'" title="'+esc(label)+'"><span>'+icon+'</span><b>'+esc(value)+'</b><small>'+esc(label)+'</small></button>';
+ return '<div class="card myday" style="margin-bottom:16px"><div class="row between" style="flex-wrap:wrap;gap:8px"><h3 style="margin:0">☀️ My day</h3><span class="muted small">'+fmtAUDate(Date.now())+' · '+esc(state.selectedArea)+'</span></div>'
+ +(seasonal?'<div class="callout" style="margin-top:10px">'+seasonal+'</div>':'')
+ +(anniv.length?'<div class="callout good" style="margin-top:10px">🎉 Work anniversary today: '+anniv.map(m=>esc(m.name)).join(', ')+'</div>':'')
+ +'<div class="myday-grid">'
+ +cell('🗓','Next shift',nextShift?fmtAUDate(nextShift.date)+(nextShift.start?' '+nextShift.start:''):'No shift rostered',"go('Roster')")
+ +cell('📅','Next event',nextEvent?nextEvent.title+' · '+fmtAUDate(nextEvent.date):'Nothing coming up',"go('Calendar')")
+ +cell('🎓','Training',total?done+' / '+total+' done':'No modules',"go('Training')")
+ +cell('⭐','My points',staff?fmtAUNum(staff.points||0)+' pts':'—',"go('Staff Tools')")
+ +cell(clock?'⏱':'▶','Shift clock',clock?'On shift — tap to manage':'Clock in',"go('Staff Tools')")
+ +cell('💡','Suggestions',fmtAUNum((state.suggestions||[]).filter(s=>s.status==='New').length)+' new',"go('Suggestions')")
+ +'</div></div>';
+}
+const _overview30=overviewView;
+overviewView=function(){return myDayCard()+_overview30()};
+function badgeCounts30(){
+ const c={};
+ if(isAdmin())c['Settings']=(state.accounts||[]).filter(a=>a.status==='Pending').length;
+ c['Suggestions']=(state.suggestions||[]).filter(s=>s.status==='New').length;
+ c['Requests']=(state.requests||state.staffRequests||[]).filter(r=>/pending|new|open/i.test(r.status||'')).length;
+ c['Inbox']=(state.bkMessages||[]).filter(m=>!m.read&&(!m.to||String(m.to).toLowerCase().includes(String(me()?.email||'').toLowerCase()))).length;
+ return c;
+}
+function enhance30(){
+ if(!state.current)return;
+ const counts=badgeCounts30();
+ document.querySelectorAll('.sidebar .navbtn,.sidebar button').forEach(b=>{
+  const label=(b.textContent||'').trim();
+  Object.keys(counts).forEach(k=>{
+   if(counts[k]>0&&label.includes(k)&&!b.querySelector('.nav-badge')){
+    const s=document.createElement('span');s.className='nav-badge';s.textContent=counts[k]>99?'99+':counts[k];s.setAttribute('aria-label',counts[k]+' needing attention');b.appendChild(s);
+   }});
+ });
+ document.querySelectorAll('button:not([aria-label])').forEach(b=>{const t=(b.textContent||'').trim();if(t&&t.length<3)b.setAttribute('aria-label',t)});
+}
+const _render30=render;
+render=function(){_render30();setTimeout(enhance30,0)};
+function offlineBanner30(){
+ let el=document.getElementById('offlineBanner30');
+ if(!navigator.onLine){if(!el){el=document.createElement('div');el.id='offlineBanner30';el.className='offline-banner';el.textContent='⚠️ You are offline — changes will queue and save when you reconnect.';document.body.appendChild(el)}}
+ else if(el){el.remove();toast('Back online — queued saves will retry.');if(typeof flushPendingSave==='function')flushPendingSave()}
+}
+window.addEventListener('offline',offlineBanner30);
+window.addEventListener('online',offlineBanner30);
+function openShortcuts30(){
+ openModal('<h2>⌨️ Keyboard shortcuts</h2><div class="list">'
+ +[['Ctrl/⌘ + K','Search anything'],['?','This shortcuts help'],['Esc','Close menu / modal'],['↑ ↓ Enter','Move in search & menus'],['Shift + right-click','Normal browser menu'],['Right-click','Add things menu']]
+ .map(([k,v])=>'<div class="item"><span class="kbd">'+esc(k)+'</span><span style="flex:1">'+esc(v)+'</span></div>').join('')
+ +'</div><div class="actions"><button onclick="closeModal()">Done</button></div>');
+}
+document.addEventListener('keydown',e=>{
+ const tag=document.activeElement?.tagName;
+ if(e.key==='?'&&state.current&&!['INPUT','TEXTAREA','SELECT'].includes(tag)){e.preventDefault();openShortcuts30()}
+});
+let _undoFn30=null;
+function undoToast30(msg,fn){
+ _undoFn30=fn;const w=document.getElementById('toast-wrap');if(!w)return toast(msg);
+ const t=document.createElement('div');t.className='toast undo-toast';
+ t.innerHTML='<span>'+esc(msg)+'</span> <button class="small" onclick="runUndo30(this)">Undo</button>';
+ w.appendChild(t);setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),320)},6000);
+}
+function runUndo30(btn){if(_undoFn30)_undoFn30();_undoFn30=null;btn.closest('.toast')?.remove();toast('Undone.')}
+const _toggleFav30=toggleFavourite;
+toggleFavourite=function(page){
+ const was=(me()?.preferences?.favourites||[]).includes(page);
+ _toggleFav30(page);
+ undoToast30(was?'Removed from favourites.':'Added to favourites.',()=>{const favs=new Set(me().preferences.favourites||[]);was?favs.add(page):favs.delete(page);me().preferences.favourites=[...favs];save({shared:false});render()});
+};
+/* Draft autosave for modal forms: restore unsaved text by field id */
+document.addEventListener('input',e=>{
+ const el=e.target;
+ if(!el.id||!el.closest('.modal-panel')||el.type==='password')return;
+ try{localStorage.setItem('nswrp-draft-'+el.id,el.value)}catch(err){}
+});
+const _openModal30=openModal;
+openModal=function(html){
+ _openModal30(html);
+ setTimeout(()=>{document.querySelectorAll('.modal-panel input[id],.modal-panel textarea[id]').forEach(el=>{
+  if(el.type==='password'||el.value)return;
+  try{const d=localStorage.getItem('nswrp-draft-'+el.id);if(d){el.value=d;el.title='Draft restored automatically'}}catch(err){}
+ })},30);
+};
+/* Debounce sidebar search for smoother typing on big portal */
+if(typeof onSidebarSearch==='function'){
+ const _sbSearch30=onSidebarSearch;let _sbTimer30=null;
+ onSidebarSearch=function(q){clearTimeout(_sbTimer30);_sbTimer30=setTimeout(()=>_sbSearch30(q),110)};
+}
 
 bootSharedPortal();
 </script>
