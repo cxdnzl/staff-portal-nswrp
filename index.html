@@ -25998,6 +25998,80 @@ if(typeof onSidebarSearch==='function'){
  onSidebarSearch=function(q){clearTimeout(_sbTimer30);_sbTimer30=setTimeout(()=>_sbSearch30(q),110)};
 }
 
+
+/* ===== 30-min polish Batch 2: admin health, bulk approve, preview, recent ===== */
+function portalHealth30(){
+ const accounts=state.accounts||[];
+ const pending=accounts.filter(a=>a.status==='Pending');
+ const payloadKB=(typeof slimSharedPayload==='function')?(JSON.stringify(slimSharedPayload()).length/1024).toFixed(1):'—';
+ const lastAct=(state.activityLog||[])[0];
+ const stat=(v,l)=>'<div class="card" style="margin:0"><div class="stat">'+esc(v)+'</div><div class="muted small">'+esc(l)+'</div></div>';
+ return '<div class="card" style="margin-bottom:16px"><div class="row between" style="flex-wrap:wrap;gap:8px"><h3 style="margin:0">🩺 Portal health (Admin only)</h3><span class="pill">v'+esc(state.version||2)+' · '+esc(state.selectedArea)+'</span></div>'
+ +'<div class="grid" style="margin-top:12px">'
+ +stat(fmtAUNum(accounts.filter(a=>a.status==='Active'||a.status==='Approved').length),'active accounts')
+ +stat(fmtAUNum(pending.length),'pending accounts')
+ +stat(fmtAUNum((state.staffMembers||[]).length),'staff in directory')
+ +stat(fmtAUNum((state.suggestions||[]).filter(s=>s.status==='New').length),'new suggestions')
+ +stat(payloadKB+' KB','shared save payload')
+ +stat(lastSaveDiag?.status||'—','last save status')
+ +'</div>'
+ +'<p class="small muted" style="margin-top:10px">Last activity: '+(lastAct?esc(lastAct.action)+' · '+esc(lastAct.by||'')+' · '+fmtAUDate(lastAct.at):'none recorded yet')+'</p>'
+ +'<div class="toolbar">'
+ +(pending.length?'<button onclick="bulkApprove30()">✓ Approve all '+pending.length+' pending</button>':'')
+ +'<button class="secondary" onclick="announcementPreview30()">👁 Preview announcement</button>'
+ +'<button class="secondary" onclick="exportHealth30()">⬇ Export health report</button>'
+ +'<button class="secondary" onclick="openShortcuts30()">⌨️ Shortcuts</button>'
+ +'</div></div>';
+}
+async function bulkApprove30(){
+ if(!isAdmin())return toast('Administrator access required.');
+ const pending=(state.accounts||[]).filter(a=>a.status==='Pending');
+ if(!pending.length)return toast('No pending accounts.');
+ for(const a of pending){try{await approveAccount(a.id)}catch(e){}}
+ toast('Approved '+pending.length+' account(s).');render();
+}
+function announcementPreview30(){
+ if(!isAdmin())return toast('Administrator access required.');
+ const msg=state.announcementMessage||'(No announcement text set — add one in Announcements & Messages.)';
+ const col=state.announcementColour||'#e0b52d';
+ openModal('<h2>👁 Announcement preview</h2><p class="muted small">This is how the banner looks to staff'+(state.announcementEnabled?'':' (currently turned OFF)')+'.</p>'
+ +'<div class="banner" style="background:color-mix(in srgb,'+esc(col)+' 14%,var(--panel));border:1px solid '+esc(col)+';border-radius:14px;padding:14px"><b>Announcement</b><div>'+esc(msg)+'</div></div>'
+ +'<div class="actions"><button class="secondary" onclick="closeModal();openSettingsSection(\'messages\')">Edit announcement</button><button onclick="closeModal()">Done</button></div>');
+}
+function exportHealth30(){
+ if(!isAdmin())return toast('Administrator access required.');
+ const report={generatedAt:new Date().toISOString(),portal:state.portalName,area:state.selectedArea,
+  accounts:(state.accounts||[]).map(a=>({email:a.email,role:a.role,roles:accountRoles(a),status:a.status})),
+  staffCount:(state.staffMembers||[]).length,suggestions:(state.suggestions||[]).length,
+  newSuggestions:(state.suggestions||[]).filter(s=>s.status==='New').length,
+  lastSave:lastSaveDiag,recentActivity:(state.activityLog||[]).slice(0,20)};
+ const blob=new Blob([JSON.stringify(report,null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='nswrp-portal-health.json';a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast('Health report exported.');
+}
+if(typeof settingsAdvanced==='function'){
+ const _adv30=settingsAdvanced;
+ settingsAdvanced=function(){return (isAdmin()?portalHealth30():'')+_adv30()};
+}
+function recentUpdates30(){
+ const rows=[...(state.activityLog||[])].slice(0,5);
+ const news=[...(state.changelog||[])].slice(0,2);
+ if(!rows.length&&!news.length)return '';
+ return '<div class="card" style="margin-bottom:16px"><div class="row between"><h3 style="margin:0">🆕 Recently updated</h3><button class="secondary small" onclick="go(\'Changelog\')">What\'s new</button></div><div class="list" style="margin-top:10px">'
+ +news.map(n=>'<div class="item"><div style="flex:1"><b>'+esc(n.title)+'</b><div class="small muted">'+fmtAUDate(n.at||Date.now())+'</div></div></div>').join('')
+ +rows.map(r=>'<div class="item"><div style="flex:1">'+esc(r.action)+'<div class="small muted">'+esc(r.by||'')+' · '+fmtAUDate(r.at)+'</div></div></div>').join('')
+ +'</div></div>';
+}
+const _overview30b=overviewView;
+overviewView=function(){const base=_overview30b();return base+recentUpdates30()};
+/* Friendly form validation hints */
+document.addEventListener('invalid',e=>{
+ const el=e.target;if(el&&el.setCustomValidity){
+  el.setCustomValidity(el.type==='email'?'Enter a valid email address, e.g. name@example.com':'Please fill in this field.');
+  setTimeout(()=>el.setCustomValidity(''),4000);
+ }
+},true);
+
 bootSharedPortal();
 </script>
 </body>

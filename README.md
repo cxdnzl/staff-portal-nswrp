@@ -3736,3 +3736,8 @@ Directory: show page, allow anonymous, Overview widget.
   auto-retry on reconnect, keyboard shortcuts help (press ?), undo
   toast for favourites, modal draft autosave/restore, debounced
   sidebar search, stronger focus outlines for accessibility.
+- Batch 2: Admin Portal health dashboard in Settings > Advanced
+  (active/pending accounts, staff, new suggestions, save payload/status,
+  last activity), bulk-approve pending accounts, announcement preview,
+  health report JSON export, Recently updated card on Overview, and
+  friendlier form validation messages.
