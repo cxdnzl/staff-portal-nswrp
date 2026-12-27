@@ -25421,6 +25421,91 @@ view=function(){const html=_viewEverything();try{return html+everythingPanel(sta
 const _changelogEverything=changelogView;
 changelogView=function(){return '<div class="card" style="margin-bottom:16px"><h3>✨ Everything in each page + instant registration</h3><p class="muted">Every page now has complete content: guides, examples you can edit or delete, search, stats and related pages. Account registration no longer waits for approval — new staff get instant access as Viewer and admins assign roles afterwards. Admins can re-enable approval in Settings.</p></div>'+_changelogEverything()};
 
+/* ===== Settings search: find every setting ===== */
+let _setSearchQ='',_setSearchIdx=0,_setSearchCache=null,_mySetSearchQ='';
+const SET_SEARCH_SYN={color:'colour',colors:'colour',discord:'discord join server invite',exam:'exam exams assessment schedule',registration:'registration account approval instant access sign up',icon:'icon portal icon crest logo image upload',mouse:'mouse glow yellow cursor',sound:'sound sounds volume pack',theme:'theme colour preset appearance',login:'login sign in registration account',approve:'approval account registration pending',join:'join discord invite'};
+function stripTags(h){const d=document.createElement('div');d.innerHTML=h;return (d.textContent||'').replace(/\s+/g,' ').trim()}
+function buildSettingsIndex(){
+ if(_setSearchCache)return _setSearchCache;
+ const sections={appearance:settingsAppearance,motion:settingsMotion,topbar:settingsTopBar,navigation:settingsNavigation,departments:settingsDepartments,accounts:settingsAccounts,controls:settingsControls,messages:settingsMessages,content:settingsContent,advanced:settingsAdvanced,access:settingsAccess};
+ const out=[];
+ Object.entries(sections).forEach(([id,fn])=>{
+  if(!canSeeSettingsSection(id)&&!isAdmin())return;
+  let html='';try{html=fn()}catch(e){return}
+  const label=(SETTINGS_SECTIONS.find(x=>x[0]===id)||[])[1]||id;
+  const d=document.createElement('div');d.innerHTML=html;
+  const seen=new Set();
+  d.querySelectorAll('.settingline,label,h3,h4').forEach(el=>{
+   const b=el.querySelector&&el.querySelector('b');
+   let title=(b?b.textContent:el.textContent||'').replace(/\s+/g,' ').trim();
+   if(!title||title.length<3||title.length>90)return;
+   const key=id+'|'+title.toLowerCase();if(seen.has(key))return;seen.add(key);
+   const desc=el.classList&&el.classList.contains('settingline')?stripTags(el.innerHTML).replace(title,'').trim().slice(0,140):'';
+   out.push({title,section:id,sectionLabel:label,desc,keywords:(title+' '+desc+' '+label).toLowerCase()});
+  });
+ });
+ // Key settings that must always be findable
+ [['Join our Discord','controls','Discord invite link, button label, colour and placement'],['Require account approval','controls','Registration approval or instant access for new accounts'],['Portal icon','appearance','Upload icon image for the sidebar crest / logo'],['Colour editor','appearance','Edit every colour and theme preset'],['Motion presets','motion','Animation style, transitions, ripple and mouse glow'],['Yellow mouse glow','motion','Yellow colour following the mouse'],['Schedule exams','content','Exams are scheduled by Admins only; staff can view'],['Shift Leaderboard','content','Leaderboard in Staff Tools'],['Right-click add menu','controls','Right-click anywhere to add things'],['Sidebar search','controls','Search anything from the sidebar']].forEach(([title,section,desc])=>{
+  if(!out.some(x=>x.title.toLowerCase()===title.toLowerCase()))out.push({title,section,sectionLabel:(SETTINGS_SECTIONS.find(x=>x[0]===section)||[])[1]||section,desc,keywords:(title+' '+desc).toLowerCase()});
+ });
+ _setSearchCache=out;return out}
+function settingsSearchResults(q){
+ const raw=String(q||'').toLowerCase().trim();if(!raw)return[];
+ const terms=[raw,...raw.split(/\s+/).flatMap(w=>(SET_SEARCH_SYN[w]||'').split(' '))].filter(Boolean);
+ return buildSettingsIndex().filter(x=>terms.some(t=>x.keywords.includes(t)))
+  .sort((a,b)=>(b.title.toLowerCase().includes(raw)?1:0)-(a.title.toLowerCase().includes(raw)?1:0)).slice(0,40)}
+function settingsSearchHtml(){
+ if(!isAdmin()&&!visibleSettingsSections().length)return '';
+ const recent=JSON.parse(localStorage.getItem('nswrp_settings_recent')||'[]');
+ return '<div class="card" style="margin-bottom:16px;position:sticky;top:84px;z-index:30"><h3 style="margin:0 0 8px">🔎 Search every setting</h3>'
+ +'<div class="row" style="flex-wrap:nowrap"><input id="settingsSearchInput" placeholder="Search every setting…" value="'+esc(_setSearchQ)+'" autocomplete="off" oninput="settingsSearchInput(this.value)" onkeydown="settingsSearchKey(event)"><button class="secondary" onclick="settingsSearchClear()">Clear</button></div>'
+ +'<div id="settingsSearchResults" style="margin-top:10px">'+(_setSearchQ?settingsSearchResultsHtml(_setSearchQ):(recent.length?'<div class="small muted">Recent: '+recent.map(r=>'<button class="secondary small" onclick="settingsSearchInput(\''+esc(r)+'\',true)">'+esc(r)+'</button>').join(' ')+'</div>':'<div class="small muted">Type to find any setting — try “discord”, “colour”, “motion”, “exam”, “registration” or “icon”.</div>'))+'</div></div>'}
+function settingsSearchResultsHtml(q){
+ const hits=settingsSearchResults(q);
+ if(!hits.length)return '<div class="empty">No settings match “'+esc(q)+'”. Try “colour”, “discord”, “motion” or “registration”.</div>';
+ let last='',html='<div class="small muted" style="margin-bottom:8px">'+hits.length+' setting'+(hits.length===1?'':'s')+' found — click to jump straight to it.</div><div class="list" style="max-height:420px;overflow:auto">';
+ hits.forEach((x,i)=>{if(x.sectionLabel!==last){last=x.sectionLabel;html+='<div class="small muted" style="margin:8px 0 4px"><b>'+esc(last)+'</b></div>'}
+  html+='<button class="secondary" data-setsearch="'+i+'" style="text-align:left;width:100%;'+(i===_setSearchIdx?'outline:2px solid var(--accent);':'')+'" onclick="jumpToSetting(\''+x.section+'\',\''+esc(x.title).replace(/'/g,"\\'")+'\')"><b>'+esc(x.title)+'</b>'+(x.desc?'<div class="small muted">'+esc(x.desc)+'</div>':'')+'</button>'});
+ return html+'</div>'}
+function settingsSearchInput(v,rerender){_setSearchQ=v;_setSearchIdx=0;
+ if(rerender){render();const i=document.getElementById('settingsSearchInput');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}return}
+ const box=document.getElementById('settingsSearchResults');if(box)box.innerHTML=v?settingsSearchResultsHtml(v):'<div class="small muted">Type to find any setting.</div>'}
+function settingsSearchClear(){_setSearchQ='';render();document.getElementById('settingsSearchInput')?.focus()}
+function settingsSearchKey(e){const hits=settingsSearchResults(_setSearchQ);if(!hits.length)return;
+ if(e.key==='ArrowDown'){e.preventDefault();_setSearchIdx=Math.min(hits.length-1,_setSearchIdx+1)}
+ else if(e.key==='ArrowUp'){e.preventDefault();_setSearchIdx=Math.max(0,_setSearchIdx-1)}
+ else if(e.key==='Enter'){e.preventDefault();const x=hits[_setSearchIdx];if(x)jumpToSetting(x.section,x.title);return}
+ else if(e.key==='Escape'){settingsSearchClear();return}else return;
+ const box=document.getElementById('settingsSearchResults');if(box)box.innerHTML=settingsSearchResultsHtml(_setSearchQ)}
+function jumpToSetting(section,title){
+ if(!canSeeSettingsSection(section)&&!isAdmin())return toast('That settings section is for administrators only.');
+ try{const r=JSON.parse(localStorage.getItem('nswrp_settings_recent')||'[]');localStorage.setItem('nswrp_settings_recent',JSON.stringify([title,...r.filter(x=>x!==title)].slice(0,6)))}catch(e){}
+ settingsSection=section;state.page='Settings';render();
+ setTimeout(()=>{const root=document.getElementById('settingsContent')||document;let target=null;
+  root.querySelectorAll('.settingline,label,h3,h4,.card').forEach(el=>{if(!target&&(el.textContent||'').toLowerCase().includes(title.toLowerCase()))target=el});
+  if(target){target.scrollIntoView({behavior:'smooth',block:'center'});const old=target.style.outline;target.style.outline='3px solid var(--accent)';target.style.outlineOffset='4px';setTimeout(()=>{target.style.outline=old},2600);
+   const input=target.querySelector&&target.querySelector('input,select,textarea,button');if(input)input.focus({preventScroll:true})}
+  toast('Setting: '+title)},80)}
+function mySettingsSearchHtml(){
+ return '<div class="card" style="margin-bottom:16px"><h3 style="margin:0 0 8px">🔎 Search my settings</h3><input id="mySettingsSearchInput" placeholder="Search my settings…" value="'+esc(_mySetSearchQ)+'" oninput="mySettingsSearchInput(this.value)"><div id="mySettingsSearchResults" style="margin-top:10px"></div></div>'}
+function mySettingsSearchInput(v){_mySetSearchQ=v;const box=document.getElementById('mySettingsSearchResults');if(!box)return;
+ const q=v.toLowerCase().trim();if(!q){box.innerHTML='';return}
+ const d=document.createElement('div');d.innerHTML=mySettingsInner();const seen=new Set(),hits=[];
+ d.querySelectorAll('.settingline,label,h3').forEach(el=>{const b=el.querySelector&&el.querySelector('b');const t=(b?b.textContent:el.textContent||'').replace(/\s+/g,' ').trim();
+  if(t&&t.length>2&&t.length<90&&t.toLowerCase().includes(q)&&!seen.has(t)){seen.add(t);hits.push(t)}});
+ box.innerHTML=hits.length?'<div class="small muted" style="margin-bottom:8px">'+hits.length+' found</div>'+hits.slice(0,20).map(t=>'<button class="secondary" style="display:block;width:100%;text-align:left;margin-bottom:6px" onclick="jumpToMySetting(\''+esc(t).replace(/'/g,"\\'")+'\')">'+esc(t)+'</button>').join(''):'<div class="empty">No personal settings match “'+esc(v)+'”.</div>'}
+function jumpToMySetting(title){let target=null;document.querySelectorAll('.settingline,label,h3,.card').forEach(el=>{if(!target&&(el.textContent||'').toLowerCase().includes(title.toLowerCase()))target=el});
+ if(target){target.scrollIntoView({behavior:'smooth',block:'center'});target.style.outline='3px solid var(--accent)';target.style.outlineOffset='4px';setTimeout(()=>target.style.outline='',2600);
+  const input=target.querySelector&&target.querySelector('input,select,textarea,button');if(input)input.focus({preventScroll:true})}}
+const _settingsViewSearch=settingsView;
+settingsView=function(){const html=_settingsViewSearch();
+ if(!isAdmin()&&!visibleSettingsSections().length)return html;
+ return html.replace('<div class="settings-layout">',settingsSearchHtml()+'<div class="settings-layout">')};
+const _mySettingsViewSearch=mySettingsView;
+mySettingsView=function(){return _mySettingsViewSearch().replace(mySettingsInner(),mySettingsSearchHtml()+mySettingsInner())};
+const _changelogSetSearch=changelogView;
+changelogView=function(){return '<div class="card" style="margin-bottom:16px"><h3>🔎 Search every setting</h3><p class="muted">Settings now has a big search bar at the top — search every setting across all sections and click a result to jump straight to it, highlighted. My Settings has its own search too.</p></div>'+_changelogSetSearch()};
+
 bootSharedPortal();
 </script>
 </body>

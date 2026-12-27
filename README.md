@@ -3683,3 +3683,11 @@ All 148 built-in pages appear exactly once. Settings remains Admin-only and hidd
   register as Viewer. Restricted pages/settings remain role-hidden;
   admins should assign roles promptly and can re-enable approval or
   close registration in Settings at any time.
+
+## Settings search (27 Dec 2026)
+- Settings has a prominent sticky "Search every setting…" bar indexing
+  every setting control across all sections (label, section, description
+  and synonyms like color/discord/exam/registration/icon). Live grouped
+  results with count, keyboard navigation, recent searches and
+  click-to-jump with scroll, highlight and focus. Admin-only.
+- My Settings has its own personal settings search with jump/highlight.
