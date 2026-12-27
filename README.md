@@ -3645,3 +3645,7 @@ Sidebar pages are grouped by meaning into collapsible sections with icons and pa
 - 📌 **Custom Pages / custom headings**: admin-created sidebar pages and headings are preserved after the built-in sections; built-in pages are never duplicated from old saved groupings.
 
 All 148 built-in pages appear exactly once. Settings remains Admin-only and hidden from normal staff in the sidebar, search, Ctrl K and Portal Guide. Sidebar search, Ctrl K and the Portal Guide use the same section labels. Information and Discord bots remain top-bar pages.
+
+## Discord sign-in button removed (27/12/2026)
+- The **Continue with Discord** button has been removed from the Sign-in and Create account screens at Lucas's request (Discord provider was not enabled in Supabase). Email sign-in is unchanged, with no leftover divider.
+- **Link Discord account** in My Settings / sidebar remains for signed-in staff.
