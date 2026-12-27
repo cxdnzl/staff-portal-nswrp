@@ -913,7 +913,7 @@ const defaultState={version:2,accounts:[],staffMembers:[],staffActions:[],activi
  portalSubtitle:'Staff Access',crestLetters:'NSW',portalIcon:'',portalIconShape:'rounded',portalIconFit:'cover',portalIconBg:'#101b2d',
  sidebarWidth:264,mobileSidebarWidth:220,cornerRadius:16,fontScale:1,glowIntensity:13,shadowIntensity:32,
  topBarHeight:70,topBarSticky:true,showTopBar:true,defaultLandingPage:'Overview',
- welcomeMessage:'',footerText:'New South Wales Roleplay — Staff Portal',creditText:'Made by Monsta',showCredit:true,loginHeading:'Welcome back',
+ welcomeMessage:'',footerText:'New South Wales Roleplay — Staff Portal',creditText:'Made by @Monsta',creditAtMonstaV:0,showCredit:true,loginHeading:'Welcome back',
  loginSubtext:'Sign in to access the shared NSW Roleplay staff portal.',
  registrationHelpText:'New staff can create an account and get instant access. An administrator assigns roles and sections afterwards.',
  maintenanceMessage:'The portal is temporarily unavailable while administrators carry out maintenance. Please try again later.',
@@ -956,7 +956,8 @@ const defaultState={version:2,accounts:[],staffMembers:[],staffActions:[],activi
 let state=structuredClone(defaultState);
 let authMode='login',authUser=null,settingsSection='appearance',directoryQuery='',directoryRank='',actionQuery='',actionTypeFilter='',auditQuery='',auditUser='',dismissedBanner=false,tourShown=false;
 function esc(s=''){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function portalCreditText(){const t=String(state.creditText??'Made by Monsta').trim();return t||'Made by Monsta'}
+function portalCreditText(){const t=String(state.creditText??'Made by @Monsta').trim();return t||'Made by @Monsta'}
+function migrateCreditAtMonsta(saved){try{if((saved?saved.creditAtMonstaV:state.creditAtMonstaV)!==1){if(String(state.creditText??'').trim()==='Made by Monsta'||!String(state.creditText??'').trim())state.creditText='Made by @Monsta';state.creditAtMonstaV=1}}catch(e){}} /* one-time: Made by Monsta -> Made by @Monsta; later admin edits respected via creditAtMonstaV */
 function portalCreditHtml(cls=''){return state.showCredit===false?'':'<div class="portal-credit '+cls+'" aria-label="Portal credit">'+esc(portalCreditText())+'</div>'}
 function uid(p='id'){return p+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8)}
 function me(){return state.accounts.find(a=>a.id===state.current)}
@@ -1263,7 +1264,7 @@ function settingsAppearance(){const c={...ORIGINAL_COLOURS,...(state.colours||{}
  textRow('portalSubtitle','Portal subtitle','Small text under the portal name.',state.portalSubtitle)+
  textRow('crestLetters','Crest letters','Letters inside the crest badge (e.g. NSW). Used when no portal icon image is set.',state.crestLetters)+portalIconSettingsHtml()+
  textRow('welcomeMessage','Welcome message','Heading on Overview. Leave blank for “Welcome, name”.',state.welcomeMessage)+
- textRow('footerText','Footer text','Shown at the bottom of every page.',state.footerText)+textRow('creditText','Made by Monsta credit','Portal credit text shown on the sign-in screen, sidebar bottom, footer/build marker, Help and Changelog. Saves for everyone.',state.creditText??'Made by Monsta')+switchRow('showCredit','Show Made by Monsta credit','Show the Made by Monsta portal credit on the sign-in screen, sidebar bottom, footer/build marker, Help and Changelog.')+'</div>'+
+ textRow('footerText','Footer text','Shown at the bottom of every page.',state.footerText)+textRow('creditText','Made by @Monsta credit','Portal credit text shown on the sign-in screen, sidebar bottom, footer/build marker, Help and Changelog. Saves for everyone.',state.creditText??'Made by @Monsta')+switchRow('showCredit','Show Made by @Monsta credit','Show the Made by @Monsta portal credit on the sign-in screen, sidebar bottom, footer/build marker, Help and Changelog.')+'</div>'+
  '<div class="card" style="margin-bottom:16px"><h3>Theme presets</h3><p class="small muted">One click applies a full colour theme for everyone. Original Navy/Gold is your exact original palette.</p><div class="preset-grid">'+Object.entries(THEME_PRESETS).map(([id,t])=>'<button class="preset-card" style="background:linear-gradient(150deg,'+t.colours.panel2+','+t.colours.bg+')" onclick="applyThemePreset(\''+id+'\')"><b>'+t.name+'</b><div class="preset-dots"><span style="background:'+t.colours.bg+'"></span><span style="background:'+t.colours.panel2+'"></span><span style="background:'+t.colours.accent+'"></span><span style="background:'+t.colours.text+'"></span></div><span class="small muted">'+t.desc+'</span>'+(state.themePreset===id?' <span class="pill">Active</span>':'')+'</button>').join('')+'</div>'+
  '<div class="toolbar" style="margin-top:14px"><button class="secondary" onclick="randomiseTheme()">🎲 Randomise harmonious theme</button><button class="secondary" onclick="exportTheme()">Export theme JSON</button><button class="secondary" onclick="importThemePrompt()">Import theme JSON</button></div>'+
  '<div class="settingline"><div><b>Sidebar gradient angle</b><div class="small muted">Direction of the sidebar gradient.</div></div><input type="range" min="0" max="360" step="5" value="'+(state.motion?.sidebarAngle??180)+'" onchange="setMotionSetting(\'sidebarAngle\',Number(this.value))"></div>'+
@@ -1779,7 +1780,7 @@ async function loadSharedPortal(initial=false){
  const current=state.current,accounts=state.accounts,page=state.page,selectedArea=state.selectedArea,needsAreaSelection=state.needsAreaSelection;
  const freshDefaults=saved.version!==2;
  const base=freshDefaults?{...structuredClone(defaultState),portalName:saved.portalName||defaultState.portalName}:{...structuredClone(defaultState),...saved};
- state={...base,accounts,current};state._rev=_lastServerRev;if(saved.instantRegistrationV!==1){state.requireAccountApproval=false;state.instantRegistrationV=1} /* instant registration migration: admin can re-enable later */
+ state={...base,accounts,current};state._rev=_lastServerRev;if(saved.instantRegistrationV!==1){state.requireAccountApproval=false;state.instantRegistrationV=1} /* instant registration migration: admin can re-enable later */ migrateCreditAtMonsta(saved);
  state.roles=Array.isArray(state.roles)&&state.roles.length?state.roles:structuredClone(defaultState.roles);
  state.areas=Array.isArray(state.areas)&&state.areas.length?state.areas:structuredClone(defaultState.areas);
  state.areaRoles={...defaultState.areaRoles,...(state.areaRoles||{})};
@@ -1963,7 +1964,7 @@ async function toggleAccess(id,area,on){if(!isAdmin())return toast('Administrato
  try{await updateProfile(id,{areas});render();toast('Department access updated.')}catch(e){toast('Could not update access: '+e.message);render()}}
 function addAccount(){toast('Staff must create their own account using Create an account on the sign-in page. Their request will appear here for approval.')}
 async function bootSharedPortal(){try{state=structuredClone(defaultState);
-  try{const cached=JSON.parse(localStorage.getItem('nswrp_cached_portal')||'null');if(cached&&cached.version===2)state={...structuredClone(defaultState),...cached,accounts:[],current:null};state.motion={...defaultState.motion,...(state.motion||{})};state.colours={...ORIGINAL_COLOURS,...(state.colours||{})}}catch(e){}
+  try{const cached=JSON.parse(localStorage.getItem('nswrp_cached_portal')||'null');if(cached&&cached.version===2)state={...structuredClone(defaultState),...cached,accounts:[],current:null};state.motion={...defaultState.motion,...(state.motion||{})};state.colours={...ORIGINAL_COLOURS,...(state.colours||{})};migrateCreditAtMonsta(cached)}catch(e){}
   state.current=null;state.accounts=[];renderAuth();
   const {data,error}=await sb.auth.getSession();if(error)throw error;
   if(data.session?.user)await finishSupabaseLogin(data.session.user);else renderAuth()}
@@ -25536,7 +25537,7 @@ function buildSettingsIndex(){
   });
  });
  // Key settings that must always be findable
- [['Join our Discord','controls','Discord invite link, button label, colour and placement'],['Require account approval','controls','Registration approval or instant access for new accounts'],['Portal icon','appearance','Upload icon image for the sidebar crest / logo'],['Colour editor','appearance','Edit every colour and theme preset'],['Motion presets','motion','Animation style, transitions, ripple and mouse glow'],['Yellow mouse glow','motion','Yellow colour following the mouse'],['Schedule exams','content','Exams are scheduled by Admins only; staff can view'],['Shift Leaderboard','content','Leaderboard in Staff Tools'],['Right-click add menu','controls','Right-click anywhere to add things'],['Sidebar search','controls','Search anything from the sidebar'],['Made by Monsta credit','appearance','Made by Monsta portal credit text and show or hide toggle']].forEach(([title,section,desc])=>{
+ [['Join our Discord','controls','Discord invite link, button label, colour and placement'],['Require account approval','controls','Registration approval or instant access for new accounts'],['Portal icon','appearance','Upload icon image for the sidebar crest / logo'],['Colour editor','appearance','Edit every colour and theme preset'],['Motion presets','motion','Animation style, transitions, ripple and mouse glow'],['Yellow mouse glow','motion','Yellow colour following the mouse'],['Schedule exams','content','Exams are scheduled by Admins only; staff can view'],['Shift Leaderboard','content','Leaderboard in Staff Tools'],['Right-click add menu','controls','Right-click anywhere to add things'],['Sidebar search','controls','Search anything from the sidebar'],['Made by @Monsta credit','appearance','Made by @Monsta Monsta portal credit text and show or hide toggle']].forEach(([title,section,desc])=>{
   if(!out.some(x=>x.title.toLowerCase()===title.toLowerCase()))out.push({title,section,sectionLabel:(SETTINGS_SECTIONS.find(x=>x[0]===section)||[])[1]||section,desc,keywords:(title+' '+desc).toLowerCase()});
  });
  _setSearchCache=out;return out}
@@ -27303,7 +27304,7 @@ changelogView=function(){
   return '<div class="card" style="margin-bottom:16px"><h3>🎵 Music player simplified</h3><p class="muted">A connected music service was removed at admin request. YouTube full songs, Audius/no-ads tracks, previews and paste-a-link still play for you only and keep playing when the panel closes. Build: '+esc(MUSIC_BUILD)+'.</p></div>'+_changelogMusicSimplified();
 };
 
-/* Made by Monsta credit: build marker, build footer and Changelog. */
+/* Made by @Monsta credit: build marker, build footer and Changelog. */
 const _ensureMusicButtonCredit=ensureFloatingMusicButton;
 ensureFloatingMusicButton=function(){
  _ensureMusicButtonCredit();
