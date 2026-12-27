@@ -25182,6 +25182,199 @@ changelogView=function(){
  +_changelogOrganised()};
 
 
+/* ================= Shift Leaderboard (Staff Tools) =================
+   Rankings from shared roster shifts, every account's shift-clock log,
+   staff actions / points, plus Admin manual adjustments (shared saving).
+   All staff can view; only Admins can adjust hours manually. */
+let slRange='week',slMetric='',slQuery='',slArea='',slRank='';
+function slEnsure(){if(state.showShiftLeaderboard===undefined)state.showShiftLeaderboard=true;
+ if(state.shiftLeaderboardOverview===undefined)state.shiftLeaderboardOverview=true;
+ if(!['hours','shifts','points'].includes(state.shiftLeaderboardMetric))state.shiftLeaderboardMetric='hours';
+ if(!Array.isArray(state.shiftManual))state.shiftManual=[];
+ if(!slMetric)slMetric=state.shiftLeaderboardMetric}
+function slDayKey(t){const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function slRangeStart(range){const now=new Date();now.setHours(0,0,0,0);
+ if(range==='month')return new Date(now.getFullYear(),now.getMonth(),1).getTime();
+ if(range==='week'){const dow=(now.getDay()+6)%7;now.setDate(now.getDate()-dow);return now.getTime()}
+ return 0}
+function slInRange(t,range){const n=Number(t)||0;return n>=slRangeStart(range)&&n<=Date.now()+86400000}
+function slRosterMins(s){const m=v=>{const p=String(v||'').split(':');return p.length===2?(Number(p[0])*60+Number(p[1])):null};
+ const a=m(s.start),b=m(s.end);if(a===null||b===null)return Number(s.hours)?Math.round(Number(s.hours)*60):0;
+ let d=b-a;if(d<=0)d+=1440;return Math.min(d,1440)}
+function slRows(range){
+ slEnsure();const rows=new Map();
+ const keyFor=(id,name)=>id?'id:'+id:'name:'+String(name||'').trim().toLowerCase();
+ const get=(id,name,extra)=>{const k=keyFor(id,name);if(!rows.has(k))rows.set(k,Object.assign({id:id||'',name:name||'Staff member',rank:'Staff',area:'',callsign:'',points:0,mins:0,shifts:0,actions:0,days:new Set(),clockMins:0,rosterMins:0,manualMins:0},extra||{}));return rows.get(k)};
+ const byName={};
+ (state.staffMembers||[]).forEach(m=>{const r=get(m.id,m.name,{rank:m.rank||'Staff',area:m.area||'',callsign:m.callsign||''});
+  r.rank=m.rank||r.rank;r.area=m.area||r.area;r.callsign=m.callsign||'';
+  if(range==='all')r.points=Number(m.points)||0;
+  byName[String(m.name||'').trim().toLowerCase()]=r;
+  if(m.roblox)byName[String(m.roblox).trim().toLowerCase()]=r});
+ const findRow=(name,extra)=>byName[String(name||'').trim().toLowerCase()]||get('',name,extra);
+ /* Shift-clock logs from every account's preferences */
+ (state.accounts||[]).forEach(a=>{const log=Array.isArray(a.preferences?.shiftLog)?a.preferences.shiftLog:[];
+  if(!log.length)return;const name=a.displayName||String(a.email||'').split('@')[0]||'Staff member';
+  const r=findRow(name,{rank:accountRoles(a).join(', '),area:(a.areas||[])[0]||''});
+  if(!r.area)r.area=(a.areas||[])[0]||'';
+  log.forEach(x=>{const t=Number(x.start)||Number(x.end)||0;if(!slInRange(t,range))return;
+   const mins=Math.max(0,Number(x.mins)||0);r.mins+=mins;r.clockMins+=mins;r.shifts++;r.days.add(slDayKey(t))})});
+ /* Roster shifts (today and past only — future shifts have not been worked) */
+ const today=slDayKey(Date.now());
+ (state.shifts||[]).forEach(s=>{if(!s.staff||!s.date||String(s.date)>today)return;
+  const t=new Date(String(s.date)+'T12:00:00').getTime();if(!slInRange(t,range))return;
+  const r=findRow(s.staff,{area:s.area&&s.area!=='All sections'?s.area:''});
+  const mins=slRosterMins(s);r.mins+=mins;r.rosterMins+=mins;r.shifts++;r.days.add(String(s.date));
+  if(!r.area&&s.area&&s.area!=='All sections')r.area=s.area});
+ /* Admin manual adjustments */
+ (state.shiftManual||[]).forEach(x=>{const t=x.date?new Date(String(x.date)+'T12:00:00').getTime():(Number(x.at)||0);
+  if(!slInRange(t,range))return;
+  const r=(x.staffId&&rows.get('id:'+x.staffId))||findRow(x.staffName||'Staff member');
+  const mins=Math.round((Number(x.hours)||0)*60);r.mins+=mins;r.manualMins+=mins;
+  r.shifts+=Number(x.shifts)||0;if(mins||Number(x.shifts))r.days.add(slDayKey(t))});
+ /* Staff actions + points in range */
+ (state.staffActions||[]).forEach(a=>{if(!a.staff||!slInRange(a.at,range))return;findRow(a.staff).actions++});
+ if(range!=='all')(state.pointsHistory||[]).forEach(h=>{if(!slInRange(h.at,range))return;
+  const r=(h.staffId&&rows.get('id:'+h.staffId))||findRow(h.staffName||'Staff member');
+  r.points+=Number(h.delta)||0});
+ const streak=days=>{let n=0;const d=new Date();d.setHours(12,0,0,0);
+  if(!days.has(slDayKey(d.getTime())))d.setDate(d.getDate()-1);
+  while(days.has(slDayKey(d.getTime()))){n++;d.setDate(d.getDate()-1)}return n};
+ return [...rows.values()].map(r=>({...r,hours:Math.round(r.mins/6)/10,
+   avgMins:r.shifts?Math.round(r.mins/r.shifts):0,streak:streak(r.days)}))
+  .filter(r=>r.mins||r.shifts||r.points||r.actions)}
+function slSorted(range,metric){const val=r=>metric==='shifts'?r.shifts:metric==='points'?r.points:r.mins;
+ return slRows(range).sort((a,b)=>val(b)-val(a)||b.mins-a.mins||b.shifts-a.shifts||b.points-a.points||a.name.localeCompare(b.name))}
+function slFmtMins(mins){mins=Math.max(0,Math.round(mins));return Math.floor(mins/60)+'h '+(mins%60?String(mins%60).padStart(2,'0')+'m':'')}
+function slInitials(name){return String(name||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?'}
+function slMetricVal(r,metric){return metric==='shifts'?r.shifts+' shift'+(r.shifts===1?'':'s'):metric==='points'?r.points+' pts':slFmtMins(r.mins)}
+function slSetRange(v){slRange=v;slRefresh()}
+function slSetMetric(v){slMetric=v;slRefresh()}
+function slSetFilter(kind,v){if(kind==='q')slQuery=v;if(kind==='area')slArea=v;if(kind==='rank')slRank=v;slRefresh(true)}
+function slRefresh(keepFocus){const box=document.getElementById('shiftLeaderboardBody');if(!box)return;
+ box.innerHTML=shiftLeaderboardBodyHtml();
+ if(keepFocus){const el=document.getElementById('slSearch');if(el&&document.activeElement!==el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}}}
+function shiftLeaderboardBodyHtml(){
+ slEnsure();const metric=slMetric||state.shiftLeaderboardMetric;
+ let rows=slSorted(slRange,metric);
+ const ranks=[...new Set(rows.map(r=>r.rank).filter(Boolean))];
+ rows=rows.filter(r=>(!slQuery||(r.name+' '+r.rank+' '+r.callsign).toLowerCase().includes(slQuery.toLowerCase()))
+  &&(!slArea||r.area===slArea)&&(!slRank||r.rank===slRank));
+ const tab=(v,l)=>'<button class="'+(slRange===v?'':'secondary ')+'small" onclick="slSetRange(\''+v+'\')">'+l+'</button>';
+ const mtab=(v,l)=>'<button class="'+(metric===v?'':'secondary ')+'small" onclick="slSetMetric(\''+v+'\')">'+l+'</button>';
+ let html='<div class="toolbar" style="flex-wrap:wrap;gap:8px;margin-bottom:12px">'
+  +tab('week','This Week')+tab('month','This Month')+tab('all','All Time')
+  +'<span style="flex:1"></span>'+mtab('hours','⏱ Hours')+mtab('shifts','🗓 Shifts')+mtab('points','⭐ Points')+'</div>'
+  +'<div class="toolbar" style="flex-wrap:wrap;gap:8px;margin-bottom:14px">'
+  +'<input id="slSearch" class="searchbox" placeholder="Search staff…" value="'+esc(slQuery)+'" oninput="slSetFilter(\'q\',this.value)">'
+  +'<select style="width:auto" onchange="slSetFilter(\'area\',this.value)"><option value="">All sections</option>'
+  +(state.areas||[]).map(a=>'<option '+(slArea===a?'selected':'')+'>'+esc(a)+'</option>').join('')+'</select>'
+  +'<select style="width:auto" onchange="slSetFilter(\'rank\',this.value)"><option value="">All ranks</option>'
+  +ranks.map(r=>'<option '+(slRank===r?'selected':'')+'>'+esc(r)+'</option>').join('')+'</select></div>';
+ if(!rows.length)return html+'<div class="empty">No shifts counted '+(slRange==='all'?'yet':'in this period')+' yet.<br>'
+  +'<span class="small muted">Clock in and out with the Shift clock below, add roster shifts on the Roster page,'
+  +(isAdmin()?' or add manual shift hours underneath':'')+' — the leaderboard fills in automatically.</span></div>';
+ const top=rows.slice(0,3),order=top.length===3?[top[1],top[0],top[2]]:top;
+ const medals=top.length===3?['🥈','👑','🥉']:['👑','🥈','🥉'];
+ const classes=top.length===3?['second','first','third']:['first','second','third'];
+ html+='<div class="podium" style="margin-bottom:16px">'+order.map((r,i)=>'<div class="podium-step '+classes[i]+'">'
+  +'<div class="podium-medal">'+medals[i]+'</div>'
+  +'<div class="crest" style="width:48px;height:48px;flex-basis:48px;font-size:16px;margin:8px auto">'+esc(slInitials(r.name))+'</div>'
+  +'<b>'+esc(r.name)+'</b>'+(r.callsign?'<div class="callsign">'+esc(r.callsign)+'</div>':'')
+  +'<div class="small muted">'+esc(r.rank||'Staff')+(r.area?' · '+esc(r.area):'')+'</div>'
+  +'<div class="stat" style="font-size:26px">'+esc(slMetricVal(r,metric))+'</div>'
+  +'<div class="small muted">'+slFmtMins(r.mins)+' · '+r.shifts+' shift'+(r.shifts===1?'':'s')+' · '+r.points+' pts</div></div>').join('')+'</div>';
+ const leader=Math.max(1,metric==='shifts'?rows[0].shifts:metric==='points'?rows[0].points:rows[0].mins);
+ html+='<div class="list">'+rows.map((r,i)=>{const v=metric==='shifts'?r.shifts:metric==='points'?r.points:r.mins;
+  return '<div class="item leader-row" style="align-items:flex-start"><span class="rank-medal">'+(['🥇','🥈','🥉'][i]||(i+1))+'</span>'
+  +'<div class="crest" style="width:42px;height:42px;flex-basis:42px;font-size:14px">'+esc(slInitials(r.name))+'</div>'
+  +'<div style="flex:1;min-width:0"><b>'+esc(r.name)+'</b>'+(r.callsign?' <span class="callsign">'+esc(r.callsign)+'</span>':'')
+  +' <span class="pill">'+esc(r.rank||'Staff')+'</span>'+(r.area?' <span class="pill grey">'+esc(r.area)+'</span>':'')
+  +'<div class="progress" style="margin-top:7px"><span style="width:'+Math.min(100,Math.round(Math.max(0,v)/leader*100))+'%"></span></div>'
+  +'<div class="small muted" style="margin-top:5px">'+slFmtMins(r.mins)+' total · '+r.shifts+' shift'+(r.shifts===1?'':'s')
+  +' · avg '+(r.avgMins?slFmtMins(r.avgMins):'—')+' · '+r.actions+' actions · '+r.points+' pts'
+  +(r.streak>1?' · 🔥 '+r.streak+'-day streak':'')+'</div></div>'
+  +'<span class="pill">'+esc(slMetricVal(r,metric))+'</span>'
+  +(r.id?'<button class="secondary small" onclick="openStaffProfile(\''+esc(r.id)+'\')">Profile</button>':'')
+  +'</div>'}).join('')+'</div>';
+ return html}
+function slManualAdjust(){if(!isAdmin())return toast('Only Admins can adjust shift hours.');
+ slEnsure();const sel=document.getElementById('slManualStaff');
+ const m=(state.staffMembers||[]).find(x=>x.id===sel?.value);
+ if(!m)return toast('Choose a staff member first (add them in the Staff Directory if needed).');
+ const hours=Number(document.getElementById('slManualHours')?.value)||0;
+ const shifts=Number(document.getElementById('slManualShifts')?.value)||0;
+ if(!hours&&!shifts)return toast('Enter hours and/or shifts to add (use a negative number to deduct).');
+ const date=document.getElementById('slManualDate')?.value||slDayKey(Date.now());
+ const note=(document.getElementById('slManualNote')?.value||'').trim().slice(0,160);
+ state.shiftManual=[{id:uid('shiftmanual'),staffId:m.id,staffName:m.name,hours,shifts,date,note,
+   by:me()?.displayName||me()?.email||'Admin',at:Date.now()},...(state.shiftManual||[])].slice(0,300);
+ logActivity('Adjusted shift hours for '+m.name+': '+(hours>=0?'+':'')+hours+'h, '+(shifts>=0?'+':'')+shifts+' shifts'+(note?' — '+note:''));
+ save();render();toast('Shift hours updated for '+m.name+' — leaderboard saved for everyone.')}
+function slDeleteManual(id){if(!isAdmin())return toast('Only Admins can adjust shift hours.');
+ state.shiftManual=(state.shiftManual||[]).filter(x=>x.id!==id);
+ logActivity('Removed a manual shift adjustment');save();render();toast('Manual adjustment removed.')}
+function shiftLeaderboardHtml(){slEnsure();if(state.showShiftLeaderboard===false)return '';
+ const staff=[...(state.staffMembers||[])].sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+ const manual=isAdmin()?'<hr style="border-color:var(--line);margin:18px 0">'
+  +'<h4 style="margin:0 0 6px">👑 Admin: add / adjust shift hours</h4>'
+  +'<p class="small muted">Admin only. Use this to populate or correct the leaderboard — it saves for everyone and is recorded in the activity log. Use negative numbers to deduct.</p>'
+  +'<label>Staff member</label><select id="slManualStaff">'
+  +(staff.length?staff.map(m=>'<option value="'+esc(m.id)+'">'+esc(m.name)+(m.callsign?' ('+esc(m.callsign)+')':'')+' — '+esc(m.rank||'Staff')+'</option>').join(''):'<option value="">No staff in directory yet</option>')+'</select>'
+  +'<div class="two"><div><label>Hours to add</label><input id="slManualHours" type="number" step="0.25" value="1"></div>'
+  +'<div><label>Shifts to add</label><input id="slManualShifts" type="number" step="1" value="1"></div></div>'
+  +'<div class="two"><div><label>Date</label><input id="slManualDate" type="date" value="'+slDayKey(Date.now())+'"></div>'
+  +'<div><label>Note (audit)</label><input id="slManualNote" placeholder="e.g. Weekend event shift"></div></div>'
+  +'<div class="actions" style="justify-content:flex-start"><button onclick="slManualAdjust()">Add shift hours</button></div>'
+  +((state.shiftManual||[]).length?'<h4 style="margin:16px 0 8px">Recent manual adjustments</h4><div class="list">'
+    +(state.shiftManual||[]).slice(0,8).map(x=>'<div class="item"><div style="flex:1"><b>'+esc(x.staffName)+'</b> '
+      +'<span class="pill">'+(Number(x.hours)>=0?'+':'')+(Number(x.hours)||0)+'h · '+(Number(x.shifts)>=0?'+':'')+(Number(x.shifts)||0)+' shifts</span>'
+      +'<div class="small muted">'+esc(x.date||'')+(x.note?' · '+esc(x.note):'')+' · by '+esc(x.by||'Admin')+'</div></div>'
+      +'<button class="iconbtn" title="Remove adjustment" onclick="slDeleteManual(\''+esc(x.id)+'\')">🗑</button></div>').join('')+'</div>':'')
+  :'';
+ return '<div class="card" id="shiftLeaderboard" style="margin-bottom:16px">'
+  +'<div class="row between" style="flex-wrap:wrap;gap:10px"><div><h3 style="margin:0">🏆 Shift Leaderboard</h3>'
+  +'<div class="small muted" style="margin-top:4px">Ranked by shift hours, shifts worked or points — from the shift clock, roster shifts and Admin adjustments.</div></div>'
+  +'<button class="secondary small" onclick="go(\'Roster\')">🗓 Roster</button></div>'
+  +'<div id="shiftLeaderboardBody" style="margin-top:14px">'+shiftLeaderboardBodyHtml()+'</div>'+manual+'</div>'}
+function slOverviewHtml(){slEnsure();if(state.showShiftLeaderboard===false||state.shiftLeaderboardOverview===false)return '';
+ const rows=slSorted('week',state.shiftLeaderboardMetric).slice(0,5);if(!rows.length)return '';
+ return '<div class="card" style="margin-bottom:16px"><div class="row between"><h3 style="margin:0">🏆 Shift Leaderboard — this week</h3>'
+  +'<button class="secondary small" onclick="go(\'Staff Tools\')">Staff Tools</button></div><div class="list" style="margin-top:12px">'
+  +rows.map((r,i)=>'<div class="item leader-row"><span class="rank-medal">'+(['🥇','🥈','🥉'][i]||(i+1))+'</span>'
+   +'<div style="flex:1;min-width:0"><b>'+esc(r.name)+'</b><div class="small muted">'+esc(r.rank||'Staff')+' · '+r.shifts+' shift'+(r.shifts===1?'':'s')+'</div></div>'
+   +'<span class="pill">'+esc(slMetricVal(r,state.shiftLeaderboardMetric))+'</span></div>').join('')
+  +'</div></div>'}
+/* Wiring: prominent section at top of Staff Tools, Overview widget, settings, search */
+const _staffToolsViewSL=staffToolsView;
+staffToolsView=function(){const base=_staffToolsViewSL();const board=shiftLeaderboardHtml();if(!board)return base;
+ const marker='<div class="card" style="margin-bottom:16px"><h3>⏱ Shift clock</h3>';
+ return base.includes(marker)?base.replace(marker,board+marker):board+base};
+const _overviewSL=overviewView;
+overviewView=function(){return _overviewSL()+slOverviewHtml()};
+const _settingsContentSL=settingsContent;
+settingsContent=function(){const base=_settingsContentSL();if(!isAdmin())return base;slEnsure();
+ return base+'<div class="card" style="margin-top:16px"><h3>🏆 Shift Leaderboard (Admin only)</h3>'
+ +'<p class="small muted">Shown at the top of Staff Tools. All staff can view it; only Admins can add or adjust shift hours manually in Staff Tools.</p>'
+ +switchRow('showShiftLeaderboard','Show Shift Leaderboard','Show the Shift Leaderboard section in Staff Tools for everyone.')
+ +switchRow('shiftLeaderboardOverview','Shift Leaderboard on Overview','Show this week\'s top 5 shift leaders on Overview.')
+ +'<div class="settingline"><div><b>Default ranking</b><div class="small muted">What the leaderboard ranks by first. Staff can switch tabs themselves.</div></div>'
+ +'<select style="width:170px" onchange="setAdminSetting(\'shiftLeaderboardMetric\',this.value)">'
+ +[['hours','⏱ Shift hours'],['shifts','🗓 Number of shifts'],['points','⭐ Points']]
+   .map(([v,l])=>'<option value="'+v+'" '+(state.shiftLeaderboardMetric===v?'selected':'')+'>'+l+'</option>').join('')
+ +'</select></div></div>'};
+const _commandItemsSL=commandItems;
+commandItems=function(){const items=_commandItemsSL();slEnsure();
+ if(state.showShiftLeaderboard!==false)items.push({label:'🏆 Shift Leaderboard',type:'People & Staff',hint:'Staff Tools',action:"closeModal();go('Staff Tools')"});
+ return items};
+const _changelogSL=changelogView;
+changelogView=function(){return '<div class="card" style="margin-bottom:16px"><h3>🏆 Shift Leaderboard update</h3>'
+ +'<p class="muted">Staff Tools now has a Shift Leaderboard: podium for the top 3, This Week / This Month / All Time tabs, '
+ +'rank by hours, shifts or points, search and section/rank filters, streaks and averages. It counts shift-clock logs, '
+ +'roster shifts and Admin manual adjustments. Admins can add or correct shift hours in Staff Tools, and control it in Settings.</p></div>'
+ +_changelogSL()};
+
+
 bootSharedPortal();
 </script>
 </body>

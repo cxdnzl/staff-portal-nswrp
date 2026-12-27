@@ -3655,3 +3655,11 @@ All 148 built-in pages appear exactly once. Settings remains Admin-only and hidd
 - Admins edit it in Settings > Portal Controls > Join our Discord: button label, invite URL, description, button colour, show/hide, and placements (sidebar, My Settings, top bar, sign-in screen). All save shared for everyone.
 - Until an invite URL is set, clicking shows "Discord link not set yet — ask an admin".
 - The Continue with Discord sign-in button remains removed.
+
+## Shift Leaderboard (Staff Tools)
+- A prominent **🏆 Shift Leaderboard** section sits at the top of Staff Tools, with a top-3 podium (crown for #1), ranked list with avatar initials, rank/section badges, progress bars, averages, actions, points and day streaks.
+- Tabs: **This Week / This Month / All Time**, and ranking by **shift hours, number of shifts, or points**. Search plus section and rank filters.
+- Data sources: each account's shift-clock log, roster shifts (today and past; future shifts do not count yet, overnight shifts wrap past midnight), staff actions and points history, plus Admin manual adjustments.
+- All staff can view it. **Admins only** can add/adjust shift hours manually in Staff Tools (staff member, hours, shifts, date, audit note; negative numbers deduct) — adjustments save shared for everyone and are recorded in the activity log.
+- Admin settings in Settings > Content & Directory: show/hide the leaderboard, show this week's top 5 on Overview, and choose the default ranking metric.
+- Sidebar search / Ctrl K: "Shift Leaderboard" opens Staff Tools.
