@@ -3649,3 +3649,9 @@ All 148 built-in pages appear exactly once. Settings remains Admin-only and hidd
 ## Discord sign-in button removed (27/12/2026)
 - The **Continue with Discord** button has been removed from the Sign-in and Create account screens at Lucas's request (Discord provider was not enabled in Supabase). Email sign-in is unchanged, with no leftover divider.
 - **Link Discord account** in My Settings / sidebar remains for signed-in staff.
+
+## Join our Discord (editable)
+- "Link Discord account" has been replaced with **Join our Discord** in My Settings, the sidebar and search. The button opens the Discord invite/server link in a new tab.
+- Admins edit it in Settings > Portal Controls > Join our Discord: button label, invite URL, description, button colour, show/hide, and placements (sidebar, My Settings, top bar, sign-in screen). All save shared for everyone.
+- Until an invite URL is set, clicking shows "Discord link not set yet — ask an admin".
+- The Continue with Discord sign-in button remains removed.

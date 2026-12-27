@@ -828,7 +828,7 @@ const defaultState={version:2,accounts:[],staffMembers:[],staffActions:[],activi
   {id:'information',label:'Information',icon:'ℹ',heading:'Information',body:'# Information\nWelcome to the **New South Wales Roleplay** staff portal.\n\n> [!] Check announcements regularly for updates.\n\n- Be respectful to all staff and players\n- Follow the chain of command\n- Ask a team leader if you are unsure',enabled:true,visibleRoles:[]},
   {id:'discord-bots',label:'Discord bots',icon:'🤖',heading:'Discord bots',body:'# Discord bots\nInformation about our Discord bots will be posted here.\n\n- Bot commands\n- Bot status\n- How to request a new bot',enabled:true,visibleRoles:[]}],
  messages:[{id:'welcome-msg',title:'Welcome to the new portal',body:'The staff portal has been rebuilt. Check the Information and Discord bots pages in the top bar.',colour:'#e0b52d',pinned:true,visibleRoles:[],at:Date.now()}],
- allowRegistration:true,requireAccountApproval:true,defaultUserRole:'Viewer',showDiscordSignIn:false,discordButtonLabel:'Continue with Discord',showLinkDiscord:true,showSidebarSearch:true,sidebarSearchPlaceholder:'Search anything…',showRightClickMenu:true,rightClickLongPress:true,
+ allowRegistration:true,requireAccountApproval:true,defaultUserRole:'Viewer',showDiscordSignIn:false,discordButtonLabel:'Continue with Discord',showLinkDiscord:true,showJoinDiscord:true,joinDiscordLabel:'Join our Discord',joinDiscordUrl:'https://discord.gg/',joinDiscordDescription:'Join our Discord server to chat with staff, get updates and take part in sessions.',joinDiscordColour:'#5865F2',joinDiscordSidebar:true,joinDiscordMySettings:true,joinDiscordTopBar:false,joinDiscordSignIn:false,showSidebarSearch:true,sidebarSearchPlaceholder:'Search anything…',showRightClickMenu:true,rightClickLongPress:true,
  announcementEnabled:false,announcementMessage:'',announcementColour:'#e0b52d',announcementDismissible:true,announcementVisibleRoles:[],
  confirmPageDelete:true,showStaffDirectory:true,
  pages:[
@@ -1382,7 +1382,7 @@ function settingsControls(){return '<div class="card" style="margin-bottom:16px"
  '<label>Login notice message</label><textarea rows="2" id="loginNoticeText" maxlength="500">'+esc(state.loginNoticeText||'')+'</textarea><div class="actions"><button onclick="saveLoginNotice()">Save login notice</button></div>'+
  textRow('loginHeading','Login heading','Big heading on the sign-in screen.',state.loginHeading)+
  textRow('loginSubtext','Login subtext','Text under the login heading.',state.loginSubtext)+
- textRow('registrationHelpText','Registration help text','Help text shown for new staff.',state.registrationHelpText)+switchRow('showLinkDiscord','Show Link Discord account button','Show Link Discord account in My Settings and the sidebar so signed-in staff can link Discord to their portal account. Supabase Discord provider and Allow manual linking must also be enabled.')+switchRow('showSidebarSearch','Show sidebar search','Search box at the top of the left sidebar so staff can find anything.')+textRow('sidebarSearchPlaceholder','Sidebar search placeholder','Hint text inside the sidebar search box.',state.sidebarSearchPlaceholder||'Search anything…')+switchRow('showRightClickMenu','Right-click add menu','Right-click anywhere in the portal for quick add options. Staff only see options their role allows.')+switchRow('rightClickLongPress','Long-press add menu (touch)','Long-press on touch screens opens the same right-click add menu.')+'</div>'}
+ textRow('registrationHelpText','Registration help text','Help text shown for new staff.',state.registrationHelpText)+'<h3 style="margin-top:18px">Join our Discord</h3>'+switchRow('showJoinDiscord','Show Join our Discord button','Show the editable Join our Discord button to staff.')+textRow('joinDiscordLabel','Join Discord button label','Text on the button.',state.joinDiscordLabel||'Join our Discord')+textRow('joinDiscordUrl','Discord invite / server URL','Paste your Discord invite link, e.g. https://discord.gg/yourcode',state.joinDiscordUrl||'https://discord.gg/','https://discord.gg/yourcode')+textRow('joinDiscordDescription','Join Discord description','Text shown under the button in My Settings.',state.joinDiscordDescription||'')+'<label>Join Discord button colour</label><div class="row"><input type="color" style="width:70px;padding:4px" value="'+esc(state.joinDiscordColour||'#5865F2')+'" onchange="setAdminSetting(\'joinDiscordColour\',this.value)"><span class="small muted">'+esc(state.joinDiscordColour||'#5865F2')+'</span></div>'+switchRow('joinDiscordSidebar','Show in sidebar','Join our Discord button at the bottom of the left sidebar.')+switchRow('joinDiscordMySettings','Show in My Settings','Join our Discord card in My Settings.')+switchRow('joinDiscordTopBar','Show in top bar','Join our Discord button in the top bar.',false)+switchRow('joinDiscordSignIn','Show on sign-in screen','Join our Discord button on the sign-in screen.',false)+switchRow('showSidebarSearch','Show sidebar search','Search box at the top of the left sidebar so staff can find anything.')+textRow('sidebarSearchPlaceholder','Sidebar search placeholder','Hint text inside the sidebar search box.',state.sidebarSearchPlaceholder||'Search anything…')+switchRow('showRightClickMenu','Right-click add menu','Right-click anywhere in the portal for quick add options. Staff only see options their role allows.')+switchRow('rightClickLongPress','Long-press add menu (touch)','Long-press on touch screens opens the same right-click add menu.')+'</div>'}
 function saveLoginNotice(){if(!isAdmin())return;state.loginNoticeText=document.getElementById('loginNoticeText').value.trim().slice(0,500);save();render();toast('Login notice saved.')}
 function settingsMessages(){return '<div class="card" style="margin-bottom:16px"><h3>Announcement banner</h3>'+
  switchRow('announcementEnabled','Show announcement banner','Display a message across the top of the workspace.',false)+
@@ -1792,7 +1792,7 @@ function rememberLogin(email){const box=document.getElementById('rememberEmail')
 function setAuthMode(mode){authMode=mode==='create'?'create':'login';renderAuth()}
 
 const DISCORD_LOGO='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.058a.082.082 0 0 0 .031.056 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .078-.011c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.099.246.198.373.292a.077.077 0 0 1-.006.128 12.3 12.3 0 0 1-1.873.891.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.055c.5-5.178-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.029ZM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418Zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418Z"/></svg>';
-function discordButtonHtml(){return ''} /* Continue with Discord sign-in button removed at Lucas's request (27/12/2026); Link Discord account in My Settings remains. */
+function discordButtonHtml(){return (typeof joinDiscordButtonHtml==='function'&&state.joinDiscordSignIn)?joinDiscordButtonHtml('join-discord-signin')+'<div class="or-divider">or</div>':''} /* Continue with Discord removed; optional Join our Discord on sign-in is off by default. */
 async function signInWithDiscord(){const btn=document.getElementById('discordSignInBtn');
  if(btn){btn.disabled=true;(btn.querySelector('span')||btn).textContent='Connecting to Discord…'}
  try{const {error}=await sb.auth.signInWithOAuth({provider:'discord',options:{redirectTo:location.origin+location.pathname,scopes:'identify email'}});
@@ -24887,7 +24887,7 @@ function sidebarSearchKey(e){const items=document.querySelectorAll('.ss-item[dat
  if(e.key==='Enter'){e.preventDefault();pickSidebarResult(sideSearchActive)}}
 document.addEventListener('click',e=>{if(!e.target.closest('.side-search')){const panel=document.getElementById('sidebarSearchResults');if(panel)panel.innerHTML=''}});
 
-/* ---------- Link Discord account to portal account ---------- */
+/* ---------- Join our Discord to portal account ---------- */
 let discordIdentities=null,discordLinkChecked=false;
 function discordIdentity(){const list=discordIdentities||authUser?.identities||[];return list.find(i=>i.provider==='discord')||null}
 function discordLinked(){return !!discordIdentity()||connectedProviders().includes('discord')||!!me()?.preferences?.discordLinked}
@@ -24917,7 +24917,7 @@ async function linkDiscordAccount(){if(state.showLinkDiscord===false)return toas
  catch(e){console.error('Discord linking failed:',e);
   try{localStorage.removeItem('nswrp_discord_link_pending')}catch(err){}
   toast('Discord linking is being set up — ask an admin to enable Discord and manual linking in Supabase, then try again.');
-  btns.forEach(b=>{b.disabled=false;const sp=b.querySelector('span');if(sp)sp.textContent='Link Discord account'})}}
+  btns.forEach(b=>{b.disabled=false;const sp=b.querySelector('span');if(sp)sp.textContent='Join our Discord'})}}
 async function unlinkDiscordAccount(){await refreshDiscordIdentities();
  const identity=discordIdentity();const total=(discordIdentities||authUser?.identities||[]).length;
  const providers=connectedProviders();
@@ -24930,33 +24930,33 @@ async function unlinkDiscordAccount(){await refreshDiscordIdentities();
    const a=me();if(a){a.preferences=a.preferences||{};delete a.preferences.discordLinked;delete a.preferences.discordUsername;delete a.preferences.discordId;delete a.preferences.discordAvatar;save({shared:false})}
    render();toast('Discord account unlinked.')}
   catch(e){console.error('Discord unlink failed:',e);toast('Could not unlink Discord: '+(e.message||'please try again.'))}})}
-function linkDiscordCardHtml(){if(state.showLinkDiscord===false)return '';
- if(discordLinked()){const name=discordLinkedName(),avatar=discordLinkedAvatar();
-  return '<div class="card discord-link-card" style="margin-bottom:16px"><h3>Discord account</h3><div class="row" style="align-items:center;gap:12px;flex-wrap:wrap">'
-  +(avatar?'<img class="user-avatar" src="'+esc(avatar)+'" alt="">':DISCORD_LOGO)
-  +'<div style="flex:1;min-width:180px"><span class="discord-linked-badge">Discord linked ✓</span>'
-  +(name?'<div style="margin-top:7px"><b>'+esc(name)+'</b></div>':'')
-  +'<p class="small muted" style="margin:5px 0 0">Your Discord account is linked to this portal account.</p></div>'
-  +'<button class="secondary" onclick="unlinkDiscordAccount()">Unlink Discord</button></div></div>'}
- return '<div class="card discord-link-card" style="margin-bottom:16px"><h3>Link Discord account</h3>'
- +'<p class="small muted" style="line-height:1.55">Link your Discord account to this portal account. You will be taken to Discord’s linking page to approve, then brought back here.</p>'
- +'<button type="button" class="discord-btn discord-link-btn link-discord-btn" onclick="linkDiscordAccount()">'+DISCORD_LOGO+'<span>Link Discord account</span></button></div>'}
+function joinDiscordUrlValid(){const u=(state.joinDiscordUrl||'').trim();try{const x=new URL(u);return x.protocol==='https:'&&x.hostname.includes('discord')&&x.pathname.replace(/\//g,'').length>0}catch(e){return false}}
+function joinDiscordButtonHtml(cls){if(state.showJoinDiscord===false)return '';
+ const label=esc(state.joinDiscordLabel||'Join our Discord'),colour=esc(state.joinDiscordColour||'#5865F2');
+ const style='background:'+colour+';color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:9px;justify-content:center;border-radius:11px;font-weight:800;padding:11px 18px';
+ if(!joinDiscordUrlValid())return '<button type="button" class="discord-btn join-discord-btn '+(cls||'')+'" style="'+style+'" onclick="toast(\'Discord link not set yet — ask an admin to add the invite link in Settings.\')">'+DISCORD_LOGO+'<span>'+label+'</span></button>';
+ return '<a class="discord-btn join-discord-btn '+(cls||'')+'" style="'+style+'" href="'+esc(state.joinDiscordUrl.trim())+'" target="_blank" rel="noopener noreferrer">'+DISCORD_LOGO+'<span>'+label+'</span></a>'}
+function linkDiscordCardHtml(){if(state.showJoinDiscord===false||state.joinDiscordMySettings===false)return '';
+ return '<div class="card discord-link-card" style="margin-bottom:16px"><h3>'+esc(state.joinDiscordLabel||'Join our Discord')+'</h3>'
+ +'<p class="small muted" style="line-height:1.55">'+esc(state.joinDiscordDescription||'Join our Discord server.')+'</p>'
+ +joinDiscordButtonHtml('discord-link-btn')+'</div>'}
 const _mySettingsInnerLinkDiscord=mySettingsInner;
 mySettingsInner=function(){return linkDiscordCardHtml()+_mySettingsInnerLinkDiscord()};
 const _commandItemsLinkDiscord=commandItems;
 commandItems=function(){const items=_commandItemsLinkDiscord();
- if(state.showLinkDiscord!==false)items.push({label:'💬 Link Discord account',type:'Account',hint:'My Settings',action:"closeModal();go('My Settings')"});
+ if(state.showJoinDiscord!==false)items.push({label:'💬 '+(state.joinDiscordLabel||'Join our Discord'),type:'Community',hint:'My Settings',action:"closeModal();go('My Settings')"});
  return items};
 const _renderLinkDiscord=render;
 render=function(){_renderLinkDiscord();
- if(!state.current||state.showLinkDiscord===false||discordLinked())return;
- const side=document.querySelector('.sidebottom');if(!side||side.querySelector('.side-link-discord'))return;
- const holder=document.createElement('div');
- holder.innerHTML='<button type="button" class="discord-btn side-link-discord link-discord-btn" onclick="linkDiscordAccount()">'+DISCORD_LOGO+'<span>Link Discord account</span></button>';
- side.insertBefore(holder.firstChild,side.querySelector('button.secondary')||null)};
-const _finishSupabaseLoginLinkDiscord=finishSupabaseLogin;
-finishSupabaseLogin=async function(user){await _finishSupabaseLoginLinkDiscord(user);
- if(state.current)await handleDiscordLinkReturn()};
+ if(!state.current||state.showJoinDiscord===false)return;
+ if(state.joinDiscordSidebar!==false){const side=document.querySelector('.sidebottom');
+  if(side&&!side.querySelector('.join-discord-sidebar')){const holder=document.createElement('div');
+   holder.innerHTML=joinDiscordButtonHtml('side-link-discord join-discord-sidebar');
+   const btn=holder.firstChild;if(btn){btn.style.width='100%';btn.style.margin='10px 0 0';side.insertBefore(btn,side.querySelector('button.secondary')||null)}}}
+ if(state.joinDiscordTopBar){const tp=document.querySelector('.topbar-pages');
+  if(tp&&!tp.querySelector('.join-discord-topbar')){const holder=document.createElement('div');
+   holder.innerHTML=joinDiscordButtonHtml('join-discord-topbar');
+   if(holder.firstChild)tp.appendChild(holder.firstChild)}}};
 
 
 /* ---------- Right-click "add things" menu ---------- */
