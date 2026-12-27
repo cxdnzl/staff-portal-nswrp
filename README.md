@@ -3754,3 +3754,8 @@ Directory: show page, allow anonymous, Overview widget.
   footer with shortcut hints, session-age reminder, nicer empty states,
   image alt-text audit, and a fix so Portal health shows the real
   slim shared-payload size (measured ~0.8 KB in tests).
+- Batch 6: New staff welcome checklist on Overview (dismissible with
+  undo), search synonyms (Discord/exams/leaderboard/suggestions/IA/
+  Leadership/portal health), Admin data-quality warnings (duplicate
+  staff, missing roles, unset Discord invite, empty directory), and
+  A−/A+ text-size buttons in the top bar.

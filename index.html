@@ -26200,6 +26200,72 @@ enhance30=function(){
 /* Gentle session-age warning (once, after 50 minutes signed in) */
 setTimeout(()=>{if(state.current)toast('You have been signed in a while — save any long edits soon.');},50*60*1000);
 
+
+/* ===== 30-min polish Batch 6: welcome checklist, synonyms, data quality ===== */
+function welcomeChecklist30(){
+ const p=me()?.preferences||{};if(p.welcomeDone)return '';
+ const prog=(typeof trainingProgress==='function')?trainingProgress():{};
+ const mods=(state.trainingModules||[]).filter(m=>canSee(m.visibleRoles));
+ const total=mods.reduce((n,m)=>n+(m.items||[]).length,0),done=mods.reduce((n,m)=>n+(prog[m.id]||[]).length,0);
+ if(total&&done>=total)return '';
+ const step=(ok,label,action)=>'<div class="item"><span>'+(ok?'✅':'⬜')+'</span><span style="flex:1">'+esc(label)+'</span><button class="secondary small" onclick="'+action+'">Open</button></div>';
+ return '<div class="card" style="margin-bottom:16px"><div class="row between"><h3 style="margin:0">👋 New staff checklist</h3><button class="ghost small" onclick="dismissWelcome30()">Dismiss</button></div><div class="list" style="margin-top:10px">'
+ +step(!!p.displayName||!!me()?.displayName,'Set your display name in My Settings',"go('My Settings')")
+ +step(total>0&&done>=total,'Complete your training ('+done+'/'+total+')',"go('Training')")
+ +step(!!(state.joinDiscordUrl&&state.joinDiscordUrl!=='https://discord.gg/'),'Join our Discord',"go('My Settings')")
+ +step((p.favourites||[]).length>0,'Favourite a page with the ☆ button',"go('Portal Guide')")
+ +'</div></div>';
+}
+function dismissWelcome30(){if(!me())return;me().preferences=me().preferences||{};me().preferences.welcomeDone=true;save({shared:false});render();undoToast30('Checklist dismissed.',()=>{me().preferences.welcomeDone=false;save({shared:false});render()})}
+const _overview30d=overviewView;
+overviewView=function(){return welcomeChecklist30()+_overview30d()};
+if(typeof commandItems==='function'){
+ const _cmd30=commandItems;
+ commandItems=function(){
+  const items=_cmd30();
+  const add=(label,page,hint)=>{if(!items.some(i=>i.label===label))items.push({label,action:"closeModal();go('"+page+"')",hint})};
+  add('💬 Join our Discord','My Settings','Discord');
+  add('🎓 Exam schedule','Exams & Assessments','Exams');
+  add('🏆 Shift leaderboard','Staff Tools','Shifts');
+  add('💡 Make a suggestion','Suggestions','Ideas');
+  add('🕵️ Internal Affairs','Overview','IA');
+  add('⭐ Leadership dashboard','Overview','Leadership');
+  if(isAdmin())add('🩺 Portal health','Settings','Admin');
+  return items;
+ };
+}
+function dataQuality30(){
+ if(!isAdmin())return '';
+ const warnings=[];
+ const names={};(state.staffMembers||[]).forEach(m=>{const k=String(m.name||'').toLowerCase();if(k)names[k]=(names[k]||0)+1});
+ const dupes=Object.keys(names).filter(k=>names[k]>1);
+ if(dupes.length)warnings.push(dupes.length+' duplicate staff name(s): '+dupes.slice(0,3).join(', '));
+ const noRole=(state.accounts||[]).filter(a=>!a.role&&!(a.roles||[]).length);
+ if(noRole.length)warnings.push(noRole.length+' account(s) with no role');
+ if(!state.joinDiscordUrl||state.joinDiscordUrl==='https://discord.gg/')warnings.push('Join our Discord invite link is not set yet');
+ if(!(state.staffMembers||[]).length)warnings.push('Staff Directory is empty');
+ return warnings.length?'<div class="callout" style="margin-bottom:16px"><b>⚠️ Data quality checks</b><ul style="margin:8px 0 0;padding-left:18px">'+warnings.map(w=>'<li>'+esc(w)+'</li>').join('')+'</ul></div>'
+ :'<div class="callout good" style="margin-bottom:16px">✅ Data quality checks passed — no duplicates, missing roles or unset Discord link.</div>';
+}
+const _adv30c=settingsAdvanced;
+settingsAdvanced=function(){return (isAdmin()?dataQuality30():'')+_adv30c()};
+function textSize30(delta){
+ if(!me())return;me().preferences=me().preferences||{};
+ const cur=Number(me().preferences.fontScale||state.fontScale||1);
+ me().preferences.fontScale=Math.min(1.35,Math.max(0.85,Math.round((cur+delta)*100)/100));
+ save({shared:false});render();toast('Text size '+Math.round(me().preferences.fontScale*100)+'%');
+}
+const _enhance30d=enhance30;
+enhance30=function(){
+ _enhance30d();
+ const top=document.querySelector('.topbar');
+ if(top&&state.current&&!document.getElementById('textSize30')){
+  const wrap=document.createElement('span');wrap.id='textSize30';wrap.className='row';
+  wrap.innerHTML='<button class="ghost small" aria-label="Smaller text" title="Smaller text" onclick="textSize30(-0.05)">A−</button><button class="ghost small" aria-label="Larger text" title="Larger text" onclick="textSize30(0.05)">A+</button>';
+  top.appendChild(wrap);
+ }
+};
+
 bootSharedPortal();
 </script>
 </body>
