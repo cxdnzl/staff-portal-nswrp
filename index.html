@@ -823,6 +823,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(prefers-reduced-motion:reduce){.skl{animation:none}}
 .focus-mode .sidebar{display:none!important}.focus-mode .shell{grid-template-columns:1fr!important}
 .empty{border:1.5px dashed var(--line);border-radius:14px;padding:18px;text-align:center;color:var(--muted)}
+.back-top{position:fixed;right:18px;bottom:18px;z-index:9000;display:none;border-radius:999px}
+@media print{.back-top{display:none!important}}
 </style>
 </head>
 <body>
@@ -26265,6 +26267,41 @@ enhance30=function(){
   top.appendChild(wrap);
  }
 };
+
+
+/* ===== 30-min polish Batch 7: share link, back-to-top, print ===== */
+function sharePortal30(){
+ const url=location.origin+location.pathname;
+ const done=()=>toast('Portal link copied — share it with your staff.');
+ if(navigator.clipboard?.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>promptAction('Copy portal link',url,()=>{}));
+ else promptAction('Copy portal link',url,()=>{});
+}
+const _adv30d=settingsAdvanced;
+settingsAdvanced=function(){
+ const base=_adv30d();if(!isAdmin())return base;
+ return '<div class="card" style="margin-bottom:16px"><h3>🔗 Share the portal</h3>'
+ +'<p class="small muted">Registration is instant for now — anyone with this link can join as Viewer. Assign roles in Accounts afterwards.</p>'
+ +'<div class="row" style="flex-wrap:nowrap"><input readonly value="'+esc(location.origin+location.pathname)+'" aria-label="Portal link"><button onclick="sharePortal30()">Copy link</button></div></div>'+base;
+};
+const _enhance30e=enhance30;
+enhance30=function(){
+ _enhance30e();
+ if(state.current&&!document.getElementById('backTop30')){
+  const b=document.createElement('button');b.id='backTop30';b.className='back-top';b.textContent='↑ Top';
+  b.setAttribute('aria-label','Back to top');b.onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
+  document.body.appendChild(b);
+ }
+ const top=document.querySelector('.topbar');
+ if(top&&state.current&&!document.getElementById('printBtn30')){
+  const b=document.createElement('button');b.id='printBtn30';b.className='ghost small';b.textContent='🖨';
+  b.title='Print this page';b.setAttribute('aria-label','Print this page');b.onclick=()=>window.print();
+  top.appendChild(b);
+ }
+};
+window.addEventListener('scroll',()=>{
+ const b=document.getElementById('backTop30');
+ if(b)b.style.display=window.scrollY>700?'block':'none';
+},{passive:true});
 
 bootSharedPortal();
 </script>

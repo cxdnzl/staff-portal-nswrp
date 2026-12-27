@@ -3759,3 +3759,6 @@ Directory: show page, allow anonymous, Overview widget.
   Leadership/portal health), Admin data-quality warnings (duplicate
   staff, missing roles, unset Discord invite, empty directory), and
   A−/A+ text-size buttons in the top bar.
+- Batch 7: Admin Share-the-portal card with copy-link, back-to-top
+  button, print-page button. Contrast audit of the default palette:
+  body text 17.9:1, muted text 7.0:1, gold button text 9.1:1.
