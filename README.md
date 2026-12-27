@@ -3746,3 +3746,7 @@ Directory: show page, allow anonymous, Overview widget.
   right-click menu, area dashboards, Suggestions, My day), keyboard
   activation for clickable cards, saving cursor indicator, unsaved
   modal-text leave warning, tablet/print/reduced-motion polish.
+- Batch 4: daily rotating Staff spotlight on Overview, Admin display
+  presets (Calm / Colourful / Focus) in Settings > Advanced, build
+  marker, What's New entry. Handler audit: 1,051 inline handlers, none
+  missing; common-typo scan clean.

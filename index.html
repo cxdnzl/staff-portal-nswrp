@@ -26131,6 +26131,44 @@ window.addEventListener('beforeunload',e=>{
  if(dirty){e.preventDefault();e.returnValue=''}
 });
 
+
+/* ===== 30-min polish Batch 4: spotlight rotation, presets, version ===== */
+const PORTAL_BUILD30='30-min polish · 27 Dec 2026';
+function spotlightRotate30(){
+ const staff=(state.staffMembers||[]).filter(m=>m.name);
+ if(!staff.length||state.showSpotlight===false)return '';
+ const day=Math.floor(Date.now()/86400000);
+ const m=staff[day%staff.length];
+ return '<div class="card" style="margin-bottom:16px"><div class="row between" style="flex-wrap:wrap;gap:8px"><h3 style="margin:0">🌟 Staff spotlight of the day</h3><span class="pill">Rotates daily</span></div>'
+ +'<p style="margin:10px 0 4px"><b>'+esc(m.name)+'</b>'+(m.rank?' · '+esc(m.rank):'')+(m.area?' · '+esc(m.area):'')+'</p>'
+ +'<p class="muted small" style="margin:0">Give them a shout-out in Shout-Outs or nominate them for an award.</p>'
+ +'<div class="toolbar" style="margin-top:10px"><button class="secondary small" onclick="go(\'Shout-Outs\')">Shout-Outs</button><button class="secondary small" onclick="go(\'Awards Nominations\')">Nominate</button></div></div>';
+}
+const _overview30c=overviewView;
+overviewView=function(){return _overview30c()+spotlightRotate30()};
+function applyDisplayPreset30(name){
+ if(!isAdmin())return toast('Display presets are for administrators only.');
+ state.motion={...(state.motion||{})};
+ if(name==='calm'){state.motion.preset='fade';state.motion.ripple=false;state.confetti=false;state.cursorTrail=false}
+ if(name==='colourful'){state.motion.preset='bouncy';state.motion.ripple=true;state.confetti=true;state.cursorTrail=true}
+ if(name==='focus'){state.motion.preset='minimal';state.motion.ripple=false;state.confetti=false;state.cursorTrail=false;state.compactDefault=true}
+ logActivity('Applied display preset '+name);save();render();toast('Display preset applied: '+name);
+}
+const _adv30b=settingsAdvanced;
+settingsAdvanced=function(){
+ const base=_adv30b();if(!isAdmin())return base;
+ return '<div class="card" style="margin-bottom:16px"><h3>🎛 Display presets (Admin only)</h3>'
+ +'<p class="small muted">One-tap portal feel for everyone. Colours and areas are not changed.</p>'
+ +'<div class="toolbar"><button class="secondary" onclick="applyDisplayPreset30(\'calm\')">😌 Calm</button>'
+ +'<button class="secondary" onclick="applyDisplayPreset30(\'colourful\')">🌈 Colourful</button>'
+ +'<button class="secondary" onclick="applyDisplayPreset30(\'focus\')">🎯 Focus</button></div>'
+ +'<p class="small muted" style="margin-top:10px">Build: '+esc(PORTAL_BUILD30)+' · Hard-refresh (Ctrl+Shift+R) if you see an old version.</p></div>'+base;
+};
+const _changelog30=changelogView;
+changelogView=function(){
+ return '<div class="card" style="margin-bottom:16px"><h3>✨ 30-minute polish</h3><p class="muted">My day card, sidebar badges, offline banner, shortcuts help (?), undo toasts, draft autosave, Admin portal health with bulk approve and announcement preview, loading skeleton, quick shift clock, daily staff spotlight rotation and display presets.</p></div>'+_changelog30();
+};
+
 bootSharedPortal();
 </script>
 </body>
