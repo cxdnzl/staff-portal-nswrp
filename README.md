@@ -3762,3 +3762,7 @@ Directory: show page, allow anonymous, Overview widget.
 - Batch 7: Admin Share-the-portal card with copy-link, back-to-top
   button, print-page button. Contrast audit of the default palette:
   body text 17.9:1, muted text 7.0:1, gold button text 9.1:1.
+- Batch 8: What's-new NEW badge on Changelog until viewed, Admin
+  announcement templates (training/event/maintenance/welcome).
+  Exhaustive QA: all 153 sidebar pages render for Admin and Viewer
+  with no thin pages or errors (170 ms / 77 ms headless).

@@ -26303,6 +26303,45 @@ window.addEventListener('scroll',()=>{
  if(b)b.style.display=window.scrollY>700?'block':'none';
 },{passive:true});
 
+
+/* ===== 30-min polish Batch 8: what's-new badge, announcement templates ===== */
+const _enhance30f=enhance30;
+enhance30=function(){
+ _enhance30f();
+ try{
+  const seen=localStorage.getItem('nswrp-build-seen');
+  if(state.current&&seen!==PORTAL_BUILD30){
+   document.querySelectorAll('.sidebar .navbtn,.sidebar button').forEach(b=>{
+    if((b.textContent||'').includes('Changelog')&&!b.querySelector('.nav-badge')){
+     const s=document.createElement('span');s.className='nav-badge';s.textContent='NEW';b.appendChild(s);
+    }});
+   if(state.page==='Changelog')localStorage.setItem('nswrp-build-seen',PORTAL_BUILD30);
+  }
+ }catch(e){}
+};
+function announcementTemplate30(kind){
+ if(!isAdmin())return toast('Announcement templates are for administrators only.');
+ const templates={
+  training:'📚 Training reminder: please complete your outstanding training modules this week.',
+  event:'📅 Upcoming event: check the Calendar page for details and RSVP if you can make it.',
+  maintenance:'🛠️ Planned maintenance: the portal may be unavailable briefly. Save your work regularly.',
+  welcome:'👋 Welcome to our new staff! Check the New staff checklist on Overview and join our Discord.'
+ };
+ state.announcementMessage=templates[kind]||'';state.announcementEnabled=true;
+ logActivity('Applied announcement template '+kind);save();render();
+ toast('Announcement template applied — preview it in Portal health.');
+}
+const _adv30e=settingsAdvanced;
+settingsAdvanced=function(){
+ const base=_adv30e();if(!isAdmin())return base;
+ return '<div class="card" style="margin-bottom:16px"><h3>📣 Announcement templates</h3>'
+ +'<p class="small muted">One tap sets the banner text and turns it on. Edit the exact wording in Announcements &amp; Messages.</p>'
+ +'<div class="toolbar"><button class="secondary" onclick="announcementTemplate30(\'training\')">Training reminder</button>'
+ +'<button class="secondary" onclick="announcementTemplate30(\'event\')">Upcoming event</button>'
+ +'<button class="secondary" onclick="announcementTemplate30(\'maintenance\')">Maintenance</button>'
+ +'<button class="secondary" onclick="announcementTemplate30(\'welcome\')">Welcome new staff</button></div></div>'+base;
+};
+
 bootSharedPortal();
 </script>
 </body>
