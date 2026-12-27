@@ -3741,3 +3741,8 @@ Directory: show page, allow anonymous, Overview widget.
   last activity), bulk-approve pending accounts, announcement preview,
   health report JSON export, Recently updated card on Overview, and
   friendlier form validation messages.
+- Batch 3: loading skeleton, lazy-loaded images, quick shift-clock
+  button in the top bar, updated Help (sidebar/settings search,
+  right-click menu, area dashboards, Suggestions, My day), keyboard
+  activation for clickable cards, saving cursor indicator, unsaved
+  modal-text leave warning, tablet/print/reduced-motion polish.

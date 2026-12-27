@@ -815,10 +815,16 @@ body[data-reduced="1"] .rc-menu{animation:none}
 .undo-toast{display:flex;gap:10px;align-items:center}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent,#e0b52d);outline-offset:2px}
 @media(max-width:640px){.myday-grid{grid-template-columns:1fr 1fr}}
+.is-saving{cursor:progress}
+.skeleton{padding:28px}.skl{height:18px;border-radius:9px;margin:12px 0;background:linear-gradient(90deg,var(--panel2,#18243a),var(--line,#263651),var(--panel2,#18243a));background-size:200% 100%;animation:skl 1.2s infinite}
+@keyframes skl{to{background-position:-200% 0}}
+@media(max-width:900px){.topbar{flex-wrap:wrap}.myday-cell{min-height:84px}}
+@media print{.sidebar,.topbar,.offline-banner,.myday button{display:none!important}.card{break-inside:avoid}}
+@media(prefers-reduced-motion:reduce){.skl{animation:none}}
 </style>
 </head>
 <body>
-<div id="app"></div>
+<div id="app"><div class="skeleton" aria-label="Loading portal"><div class="skl" style="width:42%"></div><div class="skl"></div><div class="skl" style="width:76%"></div><p class="muted">Loading NSW Roleplay Staff Portal…</p></div></div>
 <div id="toast-wrap"></div>
 <div id="modal-root"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -26071,6 +26077,59 @@ document.addEventListener('invalid',e=>{
   setTimeout(()=>el.setCustomValidity(''),4000);
  }
 },true);
+
+
+/* ===== 30-min polish Batch 3: performance, a11y, help, quick clock ===== */
+const _openHelp30=openHelp;
+openHelp=function(){
+ openModal('<h2>Portal help</h2><div class="md">'
+ +'<p>Use the <b>top bar</b> for Information and Discord bots, the <b>sidebar</b> for your workspace, and <b>My Settings</b> for your own motion, colour, font and checklist.</p>'
+ +'<h3>New &amp; handy</h3><ul>'
+ +'<li><b>Sidebar search</b> finds anything you can access; <b>Settings search</b> (Admins) finds every setting.</li>'
+ +'<li><b>Right-click anywhere</b> for the Add things menu (Shift+right-click = browser menu).</li>'
+ +'<li><b>Area dashboards</b> differ for General Staff, IA, Leadership and Quota — switch area in the top bar.</li>'
+ +'<li><b>Suggestions</b> in Community: submit, upvote and track ideas.</li>'
+ +'<li><b>My day</b> on Overview shows your next shift/event, training and points.</li>'
+ +'<li>Drafts in pop-up forms save automatically on this device.</li></ul>'
+ +'<h3>Keyboard shortcuts</h3><ul><li><span class="kbd">Ctrl K</span> Search</li><li><span class="kbd">?</span> Shortcuts help</li><li><span class="kbd">Esc</span> Close pop-ups</li></ul>'
+ +(isAdmin()?'<h3>Admin</h3><p>Settings is Admin-only by default. Check <b>Settings &gt; Advanced &gt; Portal health</b> for save status and counts.</p>':'<p>Portal settings are managed by administrators. Your personal settings are in My Settings.</p>')
+ +'</div><div class="actions"><button class="secondary" onclick="openShortcuts30()">⌨️ Shortcuts</button><button onclick="closeModal()">Got it</button></div>');
+};
+const _enhance30b=enhance30;
+enhance30=function(){
+ _enhance30b();
+ document.querySelectorAll('img:not([loading])').forEach(img=>{img.loading='lazy';img.decoding='async'});
+ const top=document.querySelector('.topbar');
+ if(top&&state.current&&!document.getElementById('quickClock30')){
+  const b=document.createElement('button');b.id='quickClock30';b.className='ghost small';
+  const on=!!me()?.preferences?.shiftClock;
+  b.textContent=on?'⏱ On shift':'▶ Clock in';b.title='Shift clock in Staff Tools';b.setAttribute('aria-label','Shift clock');
+  b.onclick=()=>go('Staff Tools');
+  const search=[...top.querySelectorAll('button')].find(x=>x.textContent.includes('Search'));
+  if(search)top.insertBefore(b,search);else top.appendChild(b);
+ }
+ document.querySelectorAll('.card,.item').forEach(c=>{if(!c.getAttribute('role')&&c.classList.contains('clickable')){c.setAttribute('role','button');c.setAttribute('tabindex','0')}});
+};
+document.addEventListener('keydown',e=>{
+ if((e.key==='Enter'||e.key===' ')&&document.activeElement?.classList?.contains('clickable')){
+  e.preventDefault();document.activeElement.click();
+ }
+});
+/* Saving indicator on the page title + body class */
+if(typeof save==='function'){
+ const _save30=save;
+ save=function(opts){
+  document.body?.classList?.add('is-saving');
+  const r=_save30(opts);
+  setTimeout(()=>document.body?.classList?.remove('is-saving'),650);
+  return r;
+ };
+}
+/* Warn before leaving with unsaved modal text */
+window.addEventListener('beforeunload',e=>{
+ const dirty=[...document.querySelectorAll('.modal-panel textarea,.modal-panel input')].some(el=>el.value&&el.type!=='password');
+ if(dirty){e.preventDefault();e.returnValue=''}
+});
 
 bootSharedPortal();
 </script>
