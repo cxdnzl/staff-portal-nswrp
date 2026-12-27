@@ -25506,6 +25506,207 @@ mySettingsView=function(){return _mySettingsViewSearch().replace(mySettingsInner
 const _changelogSetSearch=changelogView;
 changelogView=function(){return '<div class="card" style="margin-bottom:16px"><h3>🔎 Search every setting</h3><p class="muted">Settings now has a big search bar at the top — search every setting across all sections and click a result to jump straight to it, highlighted. My Settings has its own search too.</p></div>'+_changelogSetSearch()};
 
+/* ================= Distinct area experiences =================
+   General Staff, IA, Leadership and Quota each get their own dashboard,
+   welcome, accent, featured pages, quick actions and sidebar emphasis.
+   Role decides access; selected area decides the experience.
+   Admins edit every area profile in Settings > Departments & Roles. */
+const AREA_PROFILE_DEFAULTS={
+ 'General Staff':{icon:'👥',badge:'General Staff',accent:'#e0b52d',title:'General Staff dashboard',welcome:'Welcome to General Staff — announcements, shifts, training and everything for your day-to-day duties.',notice:'Check announcements, your roster and upcoming exams. Exams are view-only here — Admins schedule them.',featured:['Staff Tools','Roster','Training','Exams & Assessments','Calendar','Requests'],quick:[['🗓️ My roster','Roster'],['🎓 Training','Training'],['📝 View exam schedule','Exams & Assessments'],['🙋 Make a request','Requests'],['🏆 Shift leaderboard','Staff Tools']],widgets:{stats:true,quick:true,featured:true,notice:true},widgetOrder:['stats','quick','featured','notice'],navPriority:['sec-main','sec-people','sec-training','sec-operations','sec-community','sec-resources','sec-records','sec-admin']},
+ 'IA':{icon:'🕵️',badge:'Internal Affairs',accent:'#a78bfa',title:'IA dashboard',welcome:'Internal Affairs workspace — complaints, investigations, evidence and oversight in one confidential place.',notice:'🔒 CONFIDENTIAL — IA material is restricted. Only share with IA/Admin on a need-to-know basis.',featured:['Complaints Register','Use of Force','Testing Log','Incident Reports','Evidence Locker','Intel Board'],quick:[['📋 New complaint','Complaints Register'],['🛡️ Use of force','Use of Force'],['🧪 Testing log','Testing Log'],['🔐 Custody oversight','Custody Log'],['🕵️ Intel board','Intel Board']],widgets:{stats:true,quick:true,featured:true,notice:true},widgetOrder:['notice','stats','quick','featured'],navPriority:['sec-main','sec-records','sec-operations','sec-people','sec-training','sec-resources','sec-community','sec-admin']},
+ 'Leadership':{icon:'⭐',badge:'Leadership',accent:'#3b82f6',title:'Leadership dashboard',welcome:'Leadership workspace — approvals, people, performance, budget, risk and portal-wide oversight.',notice:'Leadership view: pending requests, account approvals and management pages are highlighted for you.',featured:['Staff Directory','Performance Reviews','Promotions','Budget Tracker','Risk Register','Audit Schedule'],quick:[['👥 Accounts & requests','Settings'],['📣 Announcements','Noticeboard'],['⬆️ Promotions','Promotions'],['💰 Budget','Budget Tracker'],['⚠️ Risk register','Risk Register']],widgets:{stats:true,quick:true,featured:true,notice:true},widgetOrder:['stats','quick','featured','notice'],navPriority:['sec-main','sec-admin','sec-people','sec-operations','sec-records','sec-training','sec-community','sec-resources']},
+ 'Quota':{icon:'🎯',badge:'Quota',accent:'#55c49a',title:'Quota dashboard',welcome:'Quota workspace — targets, progress, leaderboard and the actions that count.',notice:'Log quota actions in Staff Actions and watch the leaderboard move.',featured:['Staff Tools','Staff Actions','Roster','Statistics','Awards'],quick:[['🏆 Leaderboard','Staff Tools'],['➕ Log quota action','Staff Actions'],['🗓️ Roster','Roster'],['📊 Statistics','Statistics']],widgets:{stats:true,quick:true,featured:true,notice:true},widgetOrder:['stats','quick','featured','notice'],navPriority:['sec-main','sec-people','sec-operations','sec-training','sec-community','sec-resources','sec-records','sec-admin']}
+};
+const AREA_RESTRICTED_PAGES={
+ 'Complaints Register':['IA'],'Testing Log':['IA'],'Incident Reports':['IA'],
+ 'Intel Board':['IA','Leadership'],'Operation Planner':['IA','Leadership'],
+ 'Custody Log':['IA','Leadership'],'Bail Conditions':['IA','Leadership'],
+ 'Firearms Register':['IA','Leadership'],'Use of Force':['IA','Leadership'],
+ 'Pursuit Log':['IA','Leadership'],'Cybercrime Reports':['IA','Leadership'],
+ 'Budget Tracker':['Leadership'],'Risk Register':['Leadership'],'Audit Schedule':['Leadership'],
+ 'Archive & Retention':['Leadership'],'Recruitment':['Leadership'],'Offboarding':['Leadership'],
+ 'Uniform Inspections':['Leadership'],'Victim Support Referrals':['Leadership'],
+ 'Public Order & Events':['Leadership'],'Settings':['Admin']
+};
+function areaProfile(area){
+ const base=AREA_PROFILE_DEFAULTS[area]||{icon:'🏢',badge:area,accent:'#e0b52d',title:area+' dashboard',welcome:state.areaDescriptions?.[area]||'',notice:'',featured:['Overview','Staff Directory','Training'],quick:[['🏠 Overview','Overview']],widgets:{stats:true,quick:true,featured:true,notice:true},widgetOrder:['stats','quick','featured','notice'],navPriority:[]};
+ const saved=(state.areaProfiles||{})[area]||{};
+ return {...base,...saved,widgets:{...base.widgets,...(saved.widgets||{})},
+  featured:Array.isArray(saved.featured)&&saved.featured.length?saved.featured:base.featured,
+  quick:Array.isArray(saved.quick)&&saved.quick.length?saved.quick:base.quick,
+  widgetOrder:Array.isArray(saved.widgetOrder)&&saved.widgetOrder.length?saved.widgetOrder:base.widgetOrder,
+  accent:(state.areaAccents||{})[area]||saved.accent||base.accent}}
+function canAccessAreaPage(page){
+ if(isAdmin())return true;
+ const roles=AREA_RESTRICTED_PAGES[page];
+ if(!roles)return true;
+ return roles.some(r=>accountRoles(me()).includes(r))}
+function areaCount(key){const v=state[key];return Array.isArray(v)?v.length:0}
+function areaOpenCount(key){const v=state[key];if(!Array.isArray(v))return 0;
+ return v.filter(x=>!/closed|resolved|complete|released|expired/i.test(String(x?.status||x?.state||''))).length}
+function areaStatCards(area){
+ const card=(n,label,page)=>'<div class="card clickable" onclick="go(\''+esc(page)+'\')"><div class="stat">'+n+'</div><div class="muted small">'+esc(label)+'</div></div>';
+ if(area==='IA')return card(areaOpenCount('boComplaints'),'Open complaints','Complaints Register')
+  +card(areaOpenCount('boForce'),'Use-of-force reports','Use of Force')
+  +card(areaCount('boTesting')||areaCount('testingLog'),'Testing records','Testing Log')
+  +card(areaOpenCount('boCustody'),'In custody (roleplay)','Custody Log');
+ if(area==='Leadership')return card((state.accounts||[]).filter(a=>a.status==='Pending').length,'Pending account requests','Settings')
+  +card((state.accounts||[]).length,'Registered accounts','Staff Directory')
+  +card(areaCount('staffMembers'),'Staff in directory','Staff Directory')
+  +card(areaOpenCount('bwRiskRegister'),'Open risks','Risk Register');
+ if(area==='Quota'){const q=(state.staffActions||[]).filter(a=>a.area==='Quota').length;
+  return card(q+' / '+(state.quotaTarget||10),'Quota actions vs target','Staff Actions')
+  +card(areaCount('shifts'),'Roster shifts','Roster')
+  +card(areaCount('staffMembers'),'Staff competing','Staff Tools')
+  +card(areaCount('pointsHistory'),'Points awards logged','Staff Tools')}
+ const upcoming=(state.events||[]).filter(e=>String(e.date)>=new Date().toISOString().slice(0,10)).length;
+ const exams=(state.byExams||[]).filter(e=>String(e.date||e.examDate||'9999')>=new Date().toISOString().slice(0,10)).length;
+ return card(upcoming,'Upcoming events','Calendar')
+  +card(exams,'Upcoming exams (view)','Exams & Assessments')
+  +card(areaCount('shifts'),'Roster shifts','Roster')
+  +card(areaCount('trainingModules'),'Training modules','Training')}
+function areaDashboardHtml(){
+ const area=state.selectedArea||'General Staff',prof=areaProfile(area);
+ const name=me()?.displayName||discordName()||'staff member';
+ const parts={};
+ parts.notice=prof.widgets.notice&&prof.notice?'<div class="banner" style="margin:0 0 16px;border-color:'+esc(prof.accent)+'"><div>'+esc(prof.notice)+'</div></div>':'';
+ parts.stats=prof.widgets.stats?'<div class="grid" style="margin-bottom:16px">'+areaStatCards(area)+'</div>':'';
+ const quick=(prof.quick||[]).filter(q=>canAccessAreaPage(q[1]));
+ parts.quick=prof.widgets.quick&&quick.length?'<div class="card" style="margin-bottom:16px"><h3>'+esc(prof.icon)+' '+esc(prof.badge)+' quick actions</h3><div class="toolbar" style="flex-wrap:wrap">'
+  +quick.map(q=>'<button class="secondary" onclick="go(\''+esc(q[1])+'\')">'+esc(q[0])+'</button>').join('')
+  +(area==='General Staff'&&typeof joinDiscordButtonHtml==='function'?joinDiscordButtonHtml(''):'')+'</div></div>':'';
+ const featured=(prof.featured||[]).filter(pg=>canAccessAreaPage(pg));
+ parts.featured=prof.widgets.featured&&featured.length?'<h3 style="margin:18px 0 12px">'+esc(prof.badge)+' featured pages</h3><div class="grid" style="margin-bottom:16px">'
+  +featured.map(pg=>'<div class="card clickable" style="border-top:4px solid '+esc(prof.accent)+'" onclick="go(\''+esc(pg)+'\')"><h3>'+esc(pg)+'</h3><div class="muted small">'+esc(typeof navSectionTitle==='function'?navSectionTitle(pg):area)+'</div></div>').join('')+'</div>':'';
+ const order=[...prof.widgetOrder];Object.keys(parts).forEach(k=>{if(!order.includes(k))order.push(k)});
+ return '<div class="card" style="margin-bottom:16px;border-left:6px solid '+esc(prof.accent)+'">'
+  +'<div class="row between" style="flex-wrap:wrap;gap:10px"><div><h1 style="margin:0">'+esc(prof.icon)+' '+esc(prof.title)+'</h1>'
+  +'<div class="muted" style="margin-top:6px;line-height:1.6">'+esc(prof.welcome)+'</div>'
+  +'<div class="small muted" style="margin-top:6px">Signed in as '+esc(name)+' · '+esc(accountRoles(me()).join(', '))+'</div></div>'
+  +'<span class="pill" style="background:'+esc(prof.accent)+';color:#10131c;font-weight:800">'+esc(prof.badge)+'</span></div></div>'
+  +order.map(k=>parts[k]||'').join('')}
+const _overviewAreaDash=overviewView;
+overviewView=function(){return areaDashboardHtml()+_overviewAreaDash()};
+/* Area accent follows the profile unless personal accent is set */
+const _applyThemeArea=applyTheme;
+applyTheme=function(){_applyThemeArea();
+ try{const p=me()?.preferences||{};if(p.personalAccent||!state.current)return;
+  const prof=areaProfile(state.selectedArea||'General Staff');const r=document.documentElement.style;
+  r.setProperty('--accent',prof.accent);r.setProperty('--nav-active',prof.accent);
+  r.setProperty('--card-hover',prof.accent);r.setProperty('--link',prof.accent)}catch(e){}};
+/* Sidebar: featured-for-area first, sections reordered per area */
+const _navItemsArea=navItems;
+navItems=function(){
+ const groups=_navItemsArea();
+ if(state.useOrganisedSections===false)return groups;
+ const prof=areaProfile(state.selectedArea||'General Staff');
+ const seen=new Set();groups.forEach(g=>(g.items||[]).forEach(n=>seen.add(n)));
+ const featured=(prof.featured||[]).filter(pg=>seen.has(pg)&&canAccessAreaPage(pg));
+ const prio=prof.navPriority||[];
+ const sorted=[...groups].sort((a,b)=>{
+  const ia=prio.indexOf(a.group.id),ib=prio.indexOf(b.group.id);
+  if(ia<0&&ib<0)return 0;if(ia<0)return 1;if(ib<0)return -1;return ia-ib});
+ if(featured.length)sorted.splice(1,0,{group:{id:'area-featured',title:prof.badge+' featured',icon:prof.icon},items:featured});
+ return sorted};
+/* Switching area: access-checked, lands on that area's dashboard */
+const _switchAreaOrig=switchArea;
+switchArea=function(area){
+ if(!accessibleAreas().includes(area)){toast('You do not have access to '+area+'. Ask an administrator for the '+area+' role.');render();return}
+ state.selectedArea=area;if(me())me().lastArea=area;state.page='Overview';
+ save({shared:false});render();window.scrollTo({top:0,behavior:'smooth'});
+ toast(areaProfile(area).icon+' '+areaProfile(area).title)};
+const _enterAreaOrig=enterArea;
+enterArea=function(area){
+ if(!accessibleAreas().includes(area)){toast('You do not have access to '+area+'.');return}
+ state.selectedArea=area;state.needsAreaSelection=false;if(me())me().lastArea=area;
+ state.page='Overview';save({shared:false});render()};
+/* Restricted pages blocked at navigation, not just hidden */
+const _goArea=go;
+go=function(page){
+ if(!canAccessAreaPage(page)){toast('🔒 '+page+' is restricted to '+(AREA_RESTRICTED_PAGES[page]||[]).join(' / ')+' and Admins.');return}
+ _goArea(page)};
+/* Search: area dashboards + restricted filtering */
+const _commandItemsArea=commandItems;
+commandItems=function(){
+ const items=_commandItemsArea().filter(i=>{
+  const m=String(i.action||'').match(/go\('([^']+)'\)/);
+  return !m||canAccessAreaPage(m[1])});
+ accessibleAreas().forEach(a=>{const prof=areaProfile(a);
+  items.push({label:prof.icon+' '+prof.title,type:'Dashboards',hint:a,action:"closeModal();switchArea('"+a+"')"})});
+ return items};
+/* Admin editor + permissions matrix in Departments & Roles */
+function saveAreaProfile(i){
+ if(!isAdmin())return toast('Area profiles are for administrators only.');
+ const area=state.areas[i];if(!area)return;
+ const val=id=>document.getElementById(id+'-'+i)?.value??'';
+ const prof=areaProfile(area);
+ state.areaProfiles=state.areaProfiles||{};
+ state.areaProfiles[area]={...prof,
+  title:val('ap-title').trim()||prof.title,
+  welcome:val('ap-welcome').trim(),
+  notice:val('ap-notice').trim(),
+  badge:val('ap-badge').trim()||area,
+  icon:val('ap-icon').trim()||prof.icon,
+  accent:val('ap-accent')||prof.accent,
+  featured:val('ap-featured').split(',').map(s=>s.trim()).filter(Boolean),
+  quick:val('ap-quick').split('\n').map(l=>l.split('|').map(s=>s.trim())).filter(q=>q[0]&&q[1]),
+  widgetOrder:val('ap-order').split(',').map(s=>s.trim()).filter(Boolean),
+  widgets:{stats:!!document.getElementById('ap-w-stats-'+i)?.checked,
+   quick:!!document.getElementById('ap-w-quick-'+i)?.checked,
+   featured:!!document.getElementById('ap-w-featured-'+i)?.checked,
+   notice:!!document.getElementById('ap-w-notice-'+i)?.checked}};
+ state.areaAccents=state.areaAccents||{};state.areaAccents[area]=state.areaProfiles[area].accent;
+ logActivity('Edited '+area+' dashboard profile');save();render();
+ toast(area+' dashboard saved for everyone.')}
+function resetAreaProfile(i){
+ if(!isAdmin())return;const area=state.areas[i];
+ if(state.areaProfiles)delete state.areaProfiles[area];
+ if(state.areaAccents)delete state.areaAccents[area];
+ logActivity('Reset '+area+' dashboard profile');save();render();toast(area+' dashboard reset.')}
+function areaProfilesSettingsHtml(){
+ if(!isAdmin())return '';
+ const matrix='<div class="card" style="margin-bottom:16px"><h3>🔐 Area permissions matrix</h3>'
+  +'<p class="small muted">What each group can see and do. Restricted pages are hidden from nav/search/guide and blocked if opened directly.</p>'
+  +'<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr>'
+  +['','General Staff','IA','Leadership','Admin'].map(h=>'<th style="text-align:left;padding:8px;border-bottom:1px solid var(--line)">'+h+'</th>').join('')+'</tr></thead><tbody>'
+  +[['Own dashboard','✅ General','✅ IA','✅ Leadership','✅ All areas'],
+    ['Complaints / Testing / Incidents','—','✅','—','✅'],
+    ['Custody / Bail / Force / Intel','—','✅','✅','✅'],
+    ['Budget / Risk / Audit / Recruitment','—','—','✅','✅'],
+    ['Schedule exams','View only','View only','View only','✅ Schedule'],
+    ['Settings','—','—','—','✅ Admin only'],
+    ['Join our Discord / Requests / Training','✅','✅','✅','✅']]
+   .map(r=>'<tr>'+r.map((c,ci)=>'<td style="padding:8px;border-bottom:1px solid var(--line)'+(ci===0?';font-weight:700':'')+'">'+esc(c)+'</td>').join('')+'</tr>').join('')
+  +'</tbody></table></div></div>';
+ const editors=state.areas.map((a,i)=>{const prof=areaProfile(a);
+  return '<div class="card" style="margin-bottom:16px;border-left:6px solid '+esc(prof.accent)+'">'
+  +'<h3>'+esc(prof.icon)+' '+esc(a)+' dashboard (Admin only)</h3>'
+  +'<p class="small muted">Welcome, accent, featured pages, quick actions and widgets for everyone in '+esc(a)+'. Saves shared.</p>'
+  +'<div class="two"><div><label>Dashboard title</label><input id="ap-title-'+i+'" value="'+esc(prof.title)+'"></div>'
+  +'<div><label>Badge label</label><input id="ap-badge-'+i+'" value="'+esc(prof.badge)+'"></div></div>'
+  +'<div class="two"><div><label>Icon (emoji)</label><input id="ap-icon-'+i+'" value="'+esc(prof.icon)+'"></div>'
+  +'<div><label>Accent colour</label><input type="color" id="ap-accent-'+i+'" value="'+esc(prof.accent)+'"></div></div>'
+  +'<label>Welcome message</label><textarea id="ap-welcome-'+i+'" rows="2">'+esc(prof.welcome)+'</textarea>'
+  +'<label>Notice banner</label><textarea id="ap-notice-'+i+'" rows="2">'+esc(prof.notice)+'</textarea>'
+  +'<label>Featured pages (comma separated page names)</label><input id="ap-featured-'+i+'" value="'+esc((prof.featured||[]).join(', '))+'">'
+  +'<label>Quick actions (one per line: Label | Page name)</label><textarea id="ap-quick-'+i+'" rows="4">'+esc((prof.quick||[]).map(q=>q[0]+' | '+q[1]).join('\n'))+'</textarea>'
+  +'<label>Widget order (stats, quick, featured, notice)</label><input id="ap-order-'+i+'" value="'+esc((prof.widgetOrder||[]).join(', '))+'">'
+  +'<div class="row" style="flex-wrap:wrap;gap:14px;margin-top:10px">'
+  +['stats','quick','featured','notice'].map(w=>'<label style="margin:0"><input type="checkbox" style="width:auto" id="ap-w-'+w+'-'+i+'" '+(prof.widgets[w]?'checked':'')+'> '+w+'</label>').join('')+'</div>'
+  +'<div class="actions" style="justify-content:flex-start"><button onclick="saveAreaProfile('+i+')">Save '+esc(a)+' dashboard</button>'
+  +'<button class="secondary" onclick="resetAreaProfile('+i+')">Reset to default</button>'
+  +'<button class="secondary" onclick="switchArea(\''+esc(a)+'\')">Preview</button></div></div>'}).join('');
+ return matrix+editors}
+const _settingsDepartmentsArea=settingsDepartments;
+settingsDepartments=function(){return areaProfilesSettingsHtml()+_settingsDepartmentsArea()};
+const _changelogArea=changelogView;
+changelogView=function(){
+ return '<div class="card" style="margin-bottom:16px"><h3>🏢 Different dashboards for General Staff, IA, Leadership &amp; Quota</h3>'
+ +'<p class="muted">Each area now has its own dashboard, welcome, accent colour, featured pages, quick actions, stats and sidebar emphasis. '
+ +'General Staff see events, exams (view-only), roster and training; IA gets a confidential complaints/investigations workspace; '
+ +'Leadership gets approvals, people, budget and risk; Quota gets targets and leaderboard. Switching area changes the whole experience, '
+ +'and Admins can edit every area dashboard in Settings &gt; Departments &amp; Roles.</p></div>'+_changelogArea()};
+
 bootSharedPortal();
 </script>
 </body>

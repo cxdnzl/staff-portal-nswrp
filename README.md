@@ -3691,3 +3691,26 @@ All 148 built-in pages appear exactly once. Settings remains Admin-only and hidd
   results with count, keyboard navigation, recent searches and
   click-to-jump with scroll, highlight and focus. Admin-only.
 - My Settings has its own personal settings search with jump/highlight.
+
+## Distinct area experiences (General Staff / IA / Leadership / Quota)
+
+Each area has its own dashboard on Overview: distinct title, welcome,
+notice, accent colour, badge, stat cards, quick actions, featured pages,
+widget order/toggles and sidebar section emphasis. Switching area (only
+areas your role allows; Admin all) lands on that area's dashboard and
+changes accent + sidebar ordering.
+
+- **General Staff** (gold): events, upcoming exams (view-only — Admins
+  schedule), roster, training, requests, Join our Discord.
+- **IA** (purple, confidential banner): open complaints, use-of-force,
+  testing, custody oversight; IA-only pages (Complaints, Testing,
+  Incidents) hidden/blocked for others.
+- **Leadership** (blue): pending requests/accounts, staff, risks;
+  Leadership-only pages (Budget, Risk, Audit, Recruitment, etc.).
+- **Quota** (green): quota target progress, roster, leaderboard stats.
+
+Restricted pages are absent from nav/search/guide for unauthorised roles
+and blocked at navigation. Admins edit every area profile (title, badge,
+icon, accent, welcome, notice, featured pages, quick actions, widget
+order/toggles) in Settings > Departments & Roles, where an area
+permissions matrix also lives. Changes save shared for everyone.
