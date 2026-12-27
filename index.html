@@ -825,6 +825,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .empty{border:1.5px dashed var(--line);border-radius:14px;padding:18px;text-align:center;color:var(--muted)}
 .back-top{position:fixed;right:18px;bottom:18px;z-index:9000;display:none;border-radius:999px}
 @media print{.back-top{display:none!important}}
+.music-btn{position:relative}.music-btn .eq{display:none;gap:2px;margin-left:5px;vertical-align:middle}
+.music-btn.playing .eq{display:inline-flex}.music-btn .eq i{width:3px;height:10px;background:var(--accent,#e0b52d);border-radius:2px;animation:eqb .7s infinite alternate}
+.music-btn .eq i:nth-child(2){animation-delay:.2s}.music-btn .eq i:nth-child(3){animation-delay:.4s}
+@keyframes eqb{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
+.music-panel{position:fixed;top:78px;right:16px;z-index:9500;width:min(400px,calc(100vw - 24px));max-height:calc(100vh - 96px);overflow:auto;background:var(--panel,#111a2b);border:1px solid var(--line,#263651);border-radius:18px;padding:16px;box-shadow:0 24px 60px #000a}
+.music-now{margin-top:10px;font-size:14px}
+@media(max-width:640px){.music-panel{top:64px;right:12px}}
+@media(prefers-reduced-motion:reduce){.music-btn .eq i{animation:none}}
 </style>
 </head>
 <body>
@@ -26396,6 +26404,215 @@ enhance30=function(){
   b.title='Edit your display name';b.setAttribute('aria-label','Edit display name');b.onclick=quickName30;
   top.appendChild(b);
  }
+};
+
+/* ===== 30-min polish Batch 11: more shortcuts ===== */
+let _gKey30=false;
+document.addEventListener('keydown',e=>{
+ const tag=document.activeElement?.tagName;
+ if(!state.current||['INPUT','TEXTAREA','SELECT'].includes(tag)||e.ctrlKey||e.metaKey)return;
+ if(e.key==='g'){_gKey30=true;setTimeout(()=>_gKey30=false,900);return}
+ if(_gKey30&&e.key==='s'){_gKey30=false;go('Suggestions')}
+ if(_gKey30&&e.key==='t'){_gKey30=false;go('Staff Tools')}
+ if(_gKey30&&e.key==='r'){_gKey30=false;go('Roster')}
+});
+
+
+/* ===== Personal music player (top right, plays for you only) ===== */
+let musicAudio=null,musicQueue=[],musicIndex=-1,musicResults=[],musicShuffle=false,musicRepeat=false,musicSearchTimer=null;
+function musicPrefs(){const p=me()?.preferences||{};return p}
+function musicSavePrefs(){save({shared:false})}
+function musicEl(){
+ if(!musicAudio){musicAudio=new Audio();musicAudio.preload='auto';
+  musicAudio.volume=Number(localStorage.getItem('nswrp-music-volume')??0.8);
+  musicAudio.muted=localStorage.getItem('nswrp-music-muted')==='1';
+  musicAudio.addEventListener('ended',()=>{if(musicRepeat){musicAudio.currentTime=0;musicAudio.play()}else musicNext()});
+  musicAudio.addEventListener('timeupdate',musicProgress);
+  musicAudio.addEventListener('play',musicSyncUi);musicAudio.addEventListener('pause',musicSyncUi);
+ }
+ return musicAudio;
+}
+function musicButtonHtml(){
+ if(state.showMusicPlayer===false||musicPrefs().hideMusic)return '';
+ return '<button id="musicBtn" class="ghost small music-btn" aria-label="Music player" title="Music — plays for you only" onclick="toggleMusicPanel()">🎵<span class="eq"><i></i><i></i><i></i></span></button>';
+}
+const _enhanceMusic=enhance30;
+enhance30=function(){
+ _enhanceMusic();
+ const top=document.querySelector('.topbar');
+ if(top&&state.current&&state.showMusicPlayer!==false&&!musicPrefs().hideMusic&&!document.getElementById('musicBtn')){
+  const wrap=document.createElement('span');wrap.innerHTML=musicButtonHtml();
+  top.appendChild(wrap.firstChild);
+ }
+ musicSyncUi();
+};
+function toggleMusicPanel(){
+ let panel=document.getElementById('musicPanel');
+ if(panel){panel.remove();return}
+ panel=document.createElement('div');panel.id='musicPanel';panel.className='music-panel';
+ panel.setAttribute('role','dialog');panel.setAttribute('aria-label','Music player');
+ const p=musicPrefs(),favs=p.musicFavourites||[],recent=p.musicRecent||[];
+ panel.innerHTML='<div class="row between"><b>🎵 Music</b><span class="pill grey">Only you hear it</span><button class="ghost small" aria-label="Close music" onclick="toggleMusicPanel()">✕</button></div>'
+ +'<p class="small muted" style="margin:6px 0">Search any song to play its preview, or paste a YouTube / MP3 link for the full song.</p>'
+ +'<input id="musicSearch" placeholder="Search songs…" autocomplete="off" oninput="musicSearchInput(this.value)" onkeydown="if(event.key===\'Enter\')musicSearch(this.value)">'
+ +'<div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="musicLink" placeholder="Paste YouTube or MP3 link…" style="flex:1"><button class="secondary small" onclick="musicPlayLink()">Play link</button></div>'
+ +'<div id="musicNow" class="music-now"></div><div id="musicEmbed"></div>'
+ +'<input id="musicSeek" type="range" min="0" max="100" value="0" aria-label="Seek" oninput="musicSeek(this.value)">'
+ +'<div class="row" style="justify-content:center;gap:8px;margin:8px 0">'
+ +'<button class="secondary small" aria-label="Previous" onclick="musicPrev()">⏮</button>'
+ +'<button id="musicPlayBtn" onclick="musicTogglePlay()">▶ Play</button>'
+ +'<button class="secondary small" aria-label="Next" onclick="musicNext()">⏭</button>'
+ +'<button class="secondary small" id="musicShuffleBtn" onclick="musicToggleShuffle()">🔀</button>'
+ +'<button class="secondary small" id="musicRepeatBtn" onclick="musicToggleRepeat()">🔁</button></div>'
+ +'<div class="row" style="gap:8px;align-items:center"><button class="secondary small" id="musicMuteBtn" onclick="musicToggleMute()">🔊</button>'
+ +'<input id="musicVolume" type="range" min="0" max="100" value="'+Math.round((Number(localStorage.getItem('nswrp-music-volume')??0.8))*100)+'" aria-label="Volume" style="flex:1" oninput="musicSetVolume(this.value)"><span class="small muted">Volume</span></div>'
+ +'<div id="musicResults" class="list" style="margin-top:10px;max-height:300px;overflow:auto">'
+ +(recent.length?'<div class="small muted"><b>Recently played</b></div>'+recent.slice(0,5).map((r,i)=>musicRow(r,'recent',i)).join(''):'<div class="empty">Search for a song above 🎧</div>')
+ +(favs.length?'<div class="small muted" style="margin-top:8px"><b>★ Favourites</b></div>'+favs.slice(0,5).map((r,i)=>musicRow(r,'fav',i)).join(''):'')
+ +'</div>';
+ document.body.appendChild(panel);
+ setTimeout(()=>document.getElementById('musicSearch')?.focus(),60);
+ musicSyncUi();
+}
+function musicRow(r,src,i){
+ return '<div class="item" style="align-items:center;gap:10px">'
+ +(r.art?'<img src="'+esc(r.art)+'" alt="" width="42" height="42" style="border-radius:8px" loading="lazy">':'<span style="font-size:24px">🎵</span>')
+ +'<div style="flex:1;min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(r.title)+'</b>'
+ +'<span class="small muted">'+esc(r.artist||'')+(r.duration?' · '+esc(r.duration):'')+'</span></div>'
+ +'<button class="secondary small" aria-label="Favourite" onclick="musicFavourite(\''+src+'\','+i+')">★</button>'
+ +'<button class="small" onclick="musicPlayFrom(\''+src+'\','+i+')">▶</button></div>';
+}
+function musicSearchInput(q){clearTimeout(musicSearchTimer);musicSearchTimer=setTimeout(()=>musicSearch(q),450)}
+async function musicSearch(q){
+ q=String(q||'').trim();const box=document.getElementById('musicResults');if(!box||!q)return;
+ box.innerHTML='<div class="empty">Searching… 🎧</div>';
+ const url='https://itunes.apple.com/search?term='+encodeURIComponent(q)+'&media=music&entity=song&limit=25';
+ try{
+  let data;
+  try{const res=await fetch(url);data=await res.json()}
+  catch(e){data=await musicJsonp(url)}
+  musicResults=(data.results||[]).filter(r=>r.previewUrl).map(r=>({
+   title:r.trackName||'Unknown song',artist:r.artistName||'',art:r.artworkUrl100||r.artworkUrl60||'',
+   url:r.previewUrl,duration:r.trackTimeMillis?Math.floor(r.trackTimeMillis/60000)+':'+String(Math.floor(r.trackTimeMillis/1000)%60).padStart(2,'0'):''
+  }));
+  box.innerHTML=musicResults.length?musicResults.map((r,i)=>musicRow(r,'search',i)).join('')
+   :'<div class="empty">No songs found. Try another search, or paste a YouTube/MP3 link above.</div>';
+ }catch(e){box.innerHTML='<div class="empty">Search could not load. Check your connection, or paste a YouTube/MP3 link above.</div>'}
+}
+function musicJsonp(url){
+ return new Promise((resolve,reject)=>{
+  const cb='musicCb'+Date.now();const s=document.createElement('script');
+  window[cb]=d=>{delete window[cb];s.remove();resolve(d)};
+  s.onerror=()=>{delete window[cb];s.remove();reject(new Error('jsonp'))};
+  s.src=url+'&callback='+cb;document.head.appendChild(s);
+  setTimeout(()=>reject(new Error('timeout')),9000);
+ });
+}
+function musicPlayFrom(src,i){
+ const list=src==='search'?musicResults:src==='fav'?(musicPrefs().musicFavourites||[]):(musicPrefs().musicRecent||[]);
+ const track=list[i];if(!track)return;
+ musicQueue=list;musicIndex=i;musicPlayTrack(track);
+}
+function musicPlayTrack(track){
+ const a=musicEl();a.src=track.url;a.play().catch(()=>toast('Tap play to start the song.'));
+ const p=musicPrefs();p.musicRecent=[track,...(p.musicRecent||[]).filter(r=>r.url!==track.url)].slice(0,12);
+ if(me())me().preferences=p;musicSavePrefs();
+ const now=document.getElementById('musicNow');
+ if(now)now.innerHTML='<b>Now playing:</b> '+esc(track.title)+' — '+esc(track.artist||'');
+ const btn=document.getElementById('musicBtn');if(btn)btn.title='Now playing: '+track.title+' — '+track.artist;
+ musicSyncUi();
+}
+function musicTogglePlay(){
+ const a=musicEl();
+ if(!a.src){toast('Search for a song first, then tap play.');return}
+ if(a.paused)a.play().catch(()=>{});else a.pause();
+ musicSyncUi();
+}
+function musicNext(){
+ if(!musicQueue.length)return;
+ musicIndex=musicShuffle?Math.floor(Math.random()*musicQueue.length):(musicIndex+1)%musicQueue.length;
+ musicPlayTrack(musicQueue[musicIndex]);
+}
+function musicPrev(){
+ if(!musicQueue.length)return;
+ musicIndex=(musicIndex-1+musicQueue.length)%musicQueue.length;
+ musicPlayTrack(musicQueue[musicIndex]);
+}
+function musicToggleShuffle(){musicShuffle=!musicShuffle;toast('Shuffle '+(musicShuffle?'on':'off')+'.');musicSyncUi()}
+function musicToggleRepeat(){musicRepeat=!musicRepeat;toast('Repeat '+(musicRepeat?'on':'off')+'.');musicSyncUi()}
+function musicToggleMute(){
+ const a=musicEl();a.muted=!a.muted;
+ localStorage.setItem('nswrp-music-muted',a.muted?'1':'0');musicSyncUi();
+}
+function musicSetVolume(v){
+ const a=musicEl();a.volume=Math.min(1,Math.max(0,Number(v)/100));a.muted=a.volume===0;
+ localStorage.setItem('nswrp-music-volume',String(a.volume));
+ localStorage.setItem('nswrp-music-muted',a.muted?'1':'0');musicSyncUi();
+}
+function musicSeek(v){const a=musicEl();if(a.duration)a.currentTime=a.duration*Number(v)/100}
+function musicProgress(){
+ const a=musicAudio,seek=document.getElementById('musicSeek');
+ if(a&&seek&&a.duration)seek.value=Math.round(a.currentTime/a.duration*100);
+}
+function musicFavourite(src,i){
+ const list=src==='search'?musicResults:src==='fav'?(musicPrefs().musicFavourites||[]):(musicPrefs().musicRecent||[]);
+ const track=list[i];if(!track||!me())return;
+ const p=musicPrefs();p.musicFavourites=[track,...(p.musicFavourites||[]).filter(r=>r.url!==track.url)].slice(0,30);
+ me().preferences=p;musicSavePrefs();toast('Added to music favourites ★');
+}
+function musicPlayLink(){
+ const url=(document.getElementById('musicLink')?.value||'').trim();
+ if(!url)return toast('Paste a YouTube or MP3 link first.');
+ const yt=url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+ const embed=document.getElementById('musicEmbed');
+ if(yt&&embed){
+  if(musicAudio)musicAudio.pause();
+  embed.innerHTML='<iframe width="100%" height="200" style="border:0;border-radius:12px;margin-top:10px" src="https://www.youtube.com/embed/'+esc(yt[1])+'?autoplay=1" allow="autoplay; encrypted-media" allowfullscreen title="YouTube player"></iframe>';
+  toast('Playing your YouTube link — only for you.');
+  return;
+ }
+ if(/^https?:\/\/.+\.(mp3|m4a|ogg|wav)(\?.*)?$/i.test(url)){
+  if(embed)embed.innerHTML='';
+  musicQueue=[{title:'Linked song',artist:url,url}];musicIndex=0;musicPlayTrack(musicQueue[0]);return;
+ }
+ toast('That link is not a YouTube or direct audio link.');
+}
+function musicSyncUi(){
+ const a=musicAudio,playing=!!(a&&!a.paused&&a.src);
+ const btn=document.getElementById('musicBtn');
+ if(btn)btn.classList.toggle('playing',playing);
+ const play=document.getElementById('musicPlayBtn');if(play)play.textContent=playing?'⏸ Pause':'▶ Play';
+ const mute=document.getElementById('musicMuteBtn');if(mute)mute.textContent=(a&&a.muted)?'🔇 Muted':'🔊';
+ const sh=document.getElementById('musicShuffleBtn');if(sh)sh.style.opacity=musicShuffle?'1':'0.55';
+ const rp=document.getElementById('musicRepeatBtn');if(rp)rp.style.opacity=musicRepeat?'1':'0.55';
+}
+document.addEventListener('keydown',e=>{
+ if(e.key===' '&&document.getElementById('musicPanel')&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)){
+  e.preventDefault();musicTogglePlay();
+ }
+});
+if('mediaSession' in navigator){
+ try{navigator.mediaSession.setActionHandler('play',()=>musicEl().play());
+ navigator.mediaSession.setActionHandler('pause',()=>musicEl().pause());
+ navigator.mediaSession.setActionHandler('nexttrack',musicNext);
+ navigator.mediaSession.setActionHandler('previoustrack',musicPrev);}catch(e){}
+}
+const _advMusic=settingsAdvanced;
+settingsAdvanced=function(){
+ const base=_advMusic();if(!isAdmin())return base;
+ return '<div class="card" style="margin-bottom:16px"><h3>🎵 Music player (Admin only)</h3>'
+ +'<p class="small muted">Personal music button at the top right. Each person hears only their own music; nothing is shared or synced.</p>'
+ +switchRow('showMusicPlayer','Show music button','🎵 button in the top bar for all staff.')
+ +'</div>'+base;
+};
+const _mySettingsMusic=mySettingsView;
+mySettingsView=function(){
+ const base=_mySettingsMusic();const p=musicPrefs();
+ return base+'<div class="card" style="margin-top:16px"><h3>🎵 Music player</h3>'
+ +'<p class="small muted">The 🎵 button at the top right plays music for you only.</p>'
+ +'<div class="settingline"><div><b>Hide music button</b><div class="small muted">Hide the top-right music button for your account.</div></div>'
+ +'<input class="switch" type="checkbox" '+(p.hideMusic?'checked':'')+' onchange="setUserPreference(\'hideMusic\',this.checked)" aria-label="Hide music button"></div>'
+ +'<div class="actions" style="justify-content:flex-start"><button class="secondary" onclick="toggleMusicPanel()">Open music player</button></div></div>';
 };
 
 bootSharedPortal();

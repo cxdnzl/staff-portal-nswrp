@@ -3770,3 +3770,19 @@ Directory: show page, allow anonymous, Overview widget.
   restart guided tour button.
 - Batch 10: 7-day activity chart in Settings > Advanced (Admin),
   quick display-name edit button in the top bar.
+- Batch 11: extra keyboard shortcuts (g then s Suggestions, t Staff
+  Tools, r Roster). Final QA and live verification below.
+
+## Personal music player (27 Dec 2026)
+- 🎵 Music button at the top right of the portal (animated equaliser
+  bars while playing). Click it to search songs and play them — music
+  plays for that person only, never shared or synced to other staff.
+- Search uses the iTunes catalogue (cover art, title, artist,
+  duration) and plays song previews. Paste a YouTube link or direct
+  MP3/audio link to play that exact song in full where the source
+  allows.
+- Controls: play/pause, previous/next, shuffle, repeat, mute, volume
+  slider, seek bar, favourites, recently played, now-playing label.
+  Volume/mute/favourites/recent are personal preferences only.
+- No autoplay on load. Admins can hide the button in Settings >
+  Advanced > Music player; each person can hide it in My Settings.
