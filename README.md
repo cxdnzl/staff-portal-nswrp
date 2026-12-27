@@ -3786,3 +3786,17 @@ Directory: show page, allow anonymous, Overview widget.
   Volume/mute/favourites/recent are personal preferences only.
 - No autoplay on load. Admins can hide the button in Settings >
   Advanced > Music player; each person can hide it in My Settings.
+
+## Music button fix (27 Dec 2026)
+- The 🎵 Music button is now a fixed floating "🎵 Music" pill at the
+  top right of every screen (sign-in and portal, phone and computer),
+  regardless of top-bar show/hide or overflow, so it cannot be missed.
+- Any accidentally-hidden music flags are reset once on first load of
+  this build; Admins (Settings > Advanced > Music player) and each
+  person (My Settings > Hide music button) can hide it again afterwards.
+- Panel opens anchored top-right under the button, closes on Esc or
+  outside click. Build marker "Music button top right · 27 Dec 2026"
+  shows bottom-left and in What's New / Changelog.
+- If you cannot see it, hard-refresh: Ctrl+Shift+R (Windows) or
+  Cmd+Shift+R (Mac); on phone, close and reopen the tab / pull to
+  refresh, then look for the gold 🎵 Music pill at the top right.

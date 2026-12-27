@@ -829,9 +829,21 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .music-btn.playing .eq{display:inline-flex}.music-btn .eq i{width:3px;height:10px;background:var(--accent,#e0b52d);border-radius:2px;animation:eqb .7s infinite alternate}
 .music-btn .eq i:nth-child(2){animation-delay:.2s}.music-btn .eq i:nth-child(3){animation-delay:.4s}
 @keyframes eqb{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
-.music-panel{position:fixed;top:78px;right:16px;z-index:9500;width:min(400px,calc(100vw - 24px));max-height:calc(100vh - 96px);overflow:auto;background:var(--panel,#111a2b);border:1px solid var(--line,#263651);border-radius:18px;padding:16px;box-shadow:0 24px 60px #000a}
+/* Floating music button: impossible to miss, top-right on every screen */
+.music-float-btn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);right:calc(env(safe-area-inset-right,0px) + 14px);z-index:9400;display:inline-flex;align-items:center;gap:7px;padding:11px 18px;border-radius:999px;background:linear-gradient(135deg,var(--accent,#e0b52d),#f5d76e);color:#151923;font-weight:800;font-size:15px;border:2px solid #ffffff55;box-shadow:0 10px 30px #0009,0 0 0 4px color-mix(in srgb,var(--accent,#e0b52d) 25%,transparent);cursor:pointer}
+.music-float-btn:hover{filter:brightness(1.08);transform:translateY(-1px) scale(1.03)}
+.music-float-btn:active{transform:scale(.97)}
+.music-float-btn .eq{display:none;gap:2px;margin-left:2px;vertical-align:middle}
+.music-float-btn.playing .eq{display:inline-flex}
+.music-float-btn .eq i{width:3px;height:11px;background:#151923;border-radius:2px;animation:eqb .7s infinite alternate}
+.music-float-btn .eq i:nth-child(2){animation-delay:.2s}.music-float-btn .eq i:nth-child(3){animation-delay:.4s}
+.music-build-marker{position:fixed;left:10px;bottom:8px;z-index:9300;font-size:11px;color:var(--muted,#96a6bd);background:color-mix(in srgb,var(--panel,#111a2b) 82%,transparent);border:1px solid var(--line,#263651);border-radius:999px;padding:4px 10px;pointer-events:none;max-width:70vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:640px){.music-float-btn{top:calc(env(safe-area-inset-top,0px) + 10px);right:calc(env(safe-area-inset-right,0px) + 10px);padding:10px 15px;font-size:14px}}
+@media print{.music-float-btn,.music-panel,.music-build-marker{display:none!important}}
+@media(prefers-reduced-motion:reduce){.music-float-btn .eq i{animation:none}.music-float-btn:hover{transform:none}}
+.music-panel{position:fixed;top:calc(env(safe-area-inset-top,0px) + 72px);right:14px;z-index:9500;width:min(400px,calc(100vw - 24px));max-height:calc(100vh - 96px);overflow:auto;background:var(--panel,#111a2b);border:1px solid var(--line,#263651);border-radius:18px;padding:16px;box-shadow:0 24px 60px #000a}
 .music-now{margin-top:10px;font-size:14px}
-@media(max-width:640px){.music-panel{top:64px;right:12px}}
+@media(max-width:640px){.music-panel{top:calc(env(safe-area-inset-top,0px) + 64px);right:10px}}
 @media(prefers-reduced-motion:reduce){.music-btn .eq i{animation:none}}
 </style>
 </head>
@@ -26615,7 +26627,85 @@ mySettingsView=function(){
  +'<div class="actions" style="justify-content:flex-start"><button class="secondary" onclick="toggleMusicPanel()">Open music player</button></div></div>';
 };
 
+/* ===== Floating music button fix: top-right on every screen =====
+   Lucas could not see the top-bar music button (top bar can be hidden /
+   overflow / cached). This adds a fixed floating pill, resets any
+   accidentally-hidden flags once, and keeps all existing controls. */
+const PORTAL_BUILD_MUSIC='Music button top right · 27 Dec 2026';
+function musicVisibleFixMigration(){
+ try{
+  if(localStorage.getItem('nswrp-music-visible-v2')==='1')return;
+  let changed=false;
+  if(state.showMusicPlayer===false){state.showMusicPlayer=true;changed=true}
+  const p=me()?.preferences;
+  if(p&&p.hideMusic){p.hideMusic=false;changed=true;try{save({shared:false})}catch(e){}}
+  localStorage.setItem('nswrp-music-visible-v2','1');
+  if(changed&&isAdmin()){try{save()}catch(e){}}
+ }catch(e){}
+}
+function ensureFloatingMusicButton(){
+ musicVisibleFixMigration();
+ const hidden=state.showMusicPlayer===false||musicPrefs().hideMusic;
+ let btn=document.getElementById('musicFloatBtn');
+ if(hidden){if(btn)btn.remove();const panel=document.getElementById('musicPanel');if(panel)panel.remove();return}
+ if(!btn){
+  btn=document.createElement('button');
+  btn.id='musicFloatBtn';
+  btn.className='music-float-btn';
+  btn.type='button';
+  btn.setAttribute('aria-label','Music player — plays for you only');
+  btn.title='Music — plays for you only';
+  btn.innerHTML='🎵 <span>Music</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>';
+  btn.onclick=function(e){e.stopPropagation();toggleMusicPanel()};
+  document.body.appendChild(btn);
+ }
+ let marker=document.getElementById('portalBuildMarker');
+ if(!marker){
+  marker=document.createElement('div');
+  marker.id='portalBuildMarker';
+  marker.className='music-build-marker';
+  marker.textContent='Build: '+PORTAL_BUILD_MUSIC;
+  document.body.appendChild(marker);
+ }
+ musicSyncUi();
+}
+const _renderMusicFix=render;
+render=function(){
+ musicVisibleFixMigration();
+ _renderMusicFix();
+ setTimeout(ensureFloatingMusicButton,0);
+};
+/* Keep equaliser state in sync on floating + top-bar buttons */
+const _musicSyncUiFix=musicSyncUi;
+musicSyncUi=function(){
+ _musicSyncUiFix();
+ const a=musicAudio,playing=!!(a&&!a.paused&&a.src);
+ const fb=document.getElementById('musicFloatBtn');
+ if(fb)fb.classList.toggle('playing',playing);
+};
+/* Close panel on outside click / Esc (button click is stopped above) */
+document.addEventListener('click',function(e){
+ const panel=document.getElementById('musicPanel');
+ if(!panel)return;
+ if(panel.contains(e.target))return;
+ if(e.target.closest&&e.target.closest('#musicFloatBtn,#musicBtn'))return;
+ panel.remove();
+});
+document.addEventListener('keydown',function(e){
+ if(e.key==='Escape'){const panel=document.getElementById('musicPanel');if(panel)panel.remove()}
+});
+/* What's New entry */
+const _changelogMusicFix=changelogView;
+changelogView=function(){
+ return '<div class="card" style="margin-bottom:16px"><h3>🎵 Music button top right</h3><p class="muted">The 🎵 Music button is now a floating pill at the top right of every screen — sign-in and portal, phone and computer. Tap it, search a song, and it plays for you only, with pause, mute and volume controls. Build: '+esc(PORTAL_BUILD_MUSIC)+'.</p></div>'+_changelogMusicFix();
+};
+/* Show it immediately (sign-in screen included), before/without top bar */
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(ensureFloatingMusicButton,0)});
+else setTimeout(ensureFloatingMusicButton,0);
+setInterval(ensureFloatingMusicButton,4000);
+
 bootSharedPortal();
+
 </script>
 </body>
 </html>
