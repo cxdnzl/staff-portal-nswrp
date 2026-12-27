@@ -3768,3 +3768,5 @@ Directory: show page, allow anonymous, Overview widget.
   with no thin pages or errors (170 ms / 77 ms headless).
 - Batch 9: Admin Test save + Copy diagnostics in Settings > Advanced,
   restart guided tour button.
+- Batch 10: 7-day activity chart in Settings > Advanced (Admin),
+  quick display-name edit button in the top bar.

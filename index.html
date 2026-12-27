@@ -26366,6 +26366,38 @@ settingsAdvanced=function(){
  +'<button class="secondary" onclick="if(typeof startTour===\'function\'){closeModal();startTour(0)}else toast(\'Tour unavailable.\')">Restart guided tour</button></div></div>'+base;
 };
 
+
+/* ===== 30-min polish Batch 10: activity chart, quick name ===== */
+function activityChart30(){
+ if(!isAdmin())return '';
+ const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));return d.toISOString().slice(0,10)});
+ const counts=days.map(day=>(state.activityLog||[]).filter(r=>new Date(r.at).toISOString().slice(0,10)===day).length);
+ const max=Math.max(1,...counts);
+ return '<div class="card" style="margin-bottom:16px"><h3>📈 Activity — last 7 days</h3>'
+ +'<div style="display:flex;gap:8px;align-items:flex-end;height:110px;margin-top:12px">'
+ +days.map((d,i)=>'<div style="flex:1;text-align:center"><div title="'+esc(d)+': '+counts[i]+' actions" style="height:'+Math.max(6,Math.round(counts[i]/max*78))+'px;background:var(--accent,#e0b52d);border-radius:8px 8px 0 0"></div><div class="small muted" style="margin-top:5px">'+esc(d.slice(8))+'/'+esc(d.slice(5,7))+'</div><b class="small">'+counts[i]+'</b></div>').join('')
+ +'</div><p class="small muted">Recorded admin/staff actions per day from the activity log.</p></div>';
+}
+const _adv30g=settingsAdvanced;
+settingsAdvanced=function(){return (isAdmin()?activityChart30():'')+_adv30g()};
+function quickName30(){
+ if(!me())return;
+ promptAction('Your display name',me().displayName||'',v=>{
+  me().displayName=String(v||'').trim().slice(0,60);
+  save({shared:false});render();toast('Display name updated.');
+ });
+}
+const _enhance30g=enhance30;
+enhance30=function(){
+ _enhance30g();
+ const top=document.querySelector('.topbar');
+ if(top&&state.current&&!document.getElementById('quickName30')){
+  const b=document.createElement('button');b.id='quickName30';b.className='ghost small';b.textContent='👤 Name';
+  b.title='Edit your display name';b.setAttribute('aria-label','Edit display name');b.onclick=quickName30;
+  top.appendChild(b);
+ }
+};
+
 bootSharedPortal();
 </script>
 </body>
