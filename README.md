@@ -3833,3 +3833,12 @@ The music button is a floating pill fixed at the top right of every screen (sign
 - Same controls in **My Settings > Mobile sidebar size / Slim sidebar on mobile**.
 - Admins can set the shared phone default in **Settings > Appearance & Colours > Mobile sidebar width (mobile only)**; staff can override it for themselves.
 - Desktop and tablet layout/content are unchanged: size controls only apply under the 768px mobile breakpoint.
+
+## Made by Monsta credit (27 Dec 2026)
+- The portal now shows **Made by Monsta** on the sign-in screen, at the
+  bottom of the left sidebar, in the portal footer/build marker, and in
+  Help and What's New / Changelog.
+- Admins can edit the credit text or hide it in **Settings > Appearance
+  & Colours > Portal identity** using **Made by Monsta credit** and
+  **Show Made by Monsta credit**. Changes save for everyone.
+- Settings search finds it by searching **Monsta** or **credit**.

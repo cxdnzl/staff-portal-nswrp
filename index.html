@@ -147,6 +147,12 @@ h1{font:800 30px Manrope;margin:0 0 6px;letter-spacing:-.01em}h2{font:800 23px M
 .md-btn{display:inline-block;margin:8px 6px 8px 0;padding:10px 18px;border-radius:11px;background:linear-gradient(var(--btn-angle),var(--accent),color-mix(in srgb,var(--accent) 75%,#fff));color:var(--btntext)!important;font-weight:800;text-decoration:none;transition:transform .18s}
 .md-btn:hover{transform:translateY(-2px)}
 .footer{padding:20px 28px;color:var(--muted);font-size:12.5px;text-align:center;border-top:1px solid var(--line)}
+.portal-credit{color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.02em;text-align:center;line-height:1.45}
+.portal-credit-sidebar{padding:10px 8px 2px;border-top:1px solid var(--line)}
+.portal-credit-auth{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.portal-credit-footer{display:inline}
+.portal-credit-help{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+@media(max-width:768px){body.mobile-sidebar-slim .portal-credit-sidebar{display:none!important}.portal-credit-auth{margin-top:14px}}
 .searchbox{max-width:340px}
 .compact-layout .card{padding:14px}.compact-layout .content{padding:18px}.compact-layout .item{padding:9px 12px}.compact-layout .settingline{padding:9px 0}
 .reduced-motion *, .reduced-motion *:before, .reduced-motion *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
@@ -907,7 +913,7 @@ const defaultState={version:2,accounts:[],staffMembers:[],staffActions:[],activi
  portalSubtitle:'Staff Access',crestLetters:'NSW',portalIcon:'',portalIconShape:'rounded',portalIconFit:'cover',portalIconBg:'#101b2d',
  sidebarWidth:264,mobileSidebarWidth:220,cornerRadius:16,fontScale:1,glowIntensity:13,shadowIntensity:32,
  topBarHeight:70,topBarSticky:true,showTopBar:true,defaultLandingPage:'Overview',
- welcomeMessage:'',footerText:'New South Wales Roleplay — Staff Portal',loginHeading:'Welcome back',
+ welcomeMessage:'',footerText:'New South Wales Roleplay — Staff Portal',creditText:'Made by Monsta',showCredit:true,loginHeading:'Welcome back',
  loginSubtext:'Sign in to access the shared NSW Roleplay staff portal.',
  registrationHelpText:'New staff can create an account and get instant access. An administrator assigns roles and sections afterwards.',
  maintenanceMessage:'The portal is temporarily unavailable while administrators carry out maintenance. Please try again later.',
@@ -950,6 +956,8 @@ const defaultState={version:2,accounts:[],staffMembers:[],staffActions:[],activi
 let state=structuredClone(defaultState);
 let authMode='login',authUser=null,settingsSection='appearance',directoryQuery='',directoryRank='',actionQuery='',actionTypeFilter='',auditQuery='',auditUser='',dismissedBanner=false,tourShown=false;
 function esc(s=''){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function portalCreditText(){const t=String(state.creditText??'Made by Monsta').trim();return t||'Made by Monsta'}
+function portalCreditHtml(cls=''){return state.showCredit===false?'':'<div class="portal-credit '+cls+'" aria-label="Portal credit">'+esc(portalCreditText())+'</div>'}
 function uid(p='id'){return p+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8)}
 function me(){return state.accounts.find(a=>a.id===state.current)}
 function accountRoles(a){return [...new Set(Array.isArray(a?.roles)&&a.roles.length?a.roles:(a?.role?[a.role]:['Viewer']))]}
@@ -1090,8 +1098,8 @@ function render(){applyTheme();
   sidebarSizeToolsHtml()+
   sidebarSearchHtml()+sidebarNavHtml()+
   '<div class="sidebottom"><div class="row" style="align-items:center;gap:10px">'+(discordAvatar()?'<img class="user-avatar" src="'+esc(discordAvatar())+'" alt="">':'')+'<div class="small" style="color:#c4d2e6"><b>'+esc(me()?.displayName||discordName()||me()?.email||'')+'</b>'+(discordName()&&!me()?.displayName?'<div style="color:#8ea2ff;font-size:11px">Discord · '+esc(discordName())+'</div>':'')+(p.showEmail!==false&&me()?.displayName?'<div style="color:var(--muted)">'+esc(me()?.email||'')+'</div>':'')+
-  (state.showRoleBadges!==false?'<div class="row" style="margin-top:7px">'+accountRoles(me()).map(r=>'<span class="pill">'+esc(r)+'</span>').join('')+'</div>':'')+'</div>'+
-  '<button class="secondary" onclick="logout()">Sign out</button></div></aside>';
+  (state.showRoleBadges!==false?'<div class="row" style="margin-top:7px">'+accountRoles(me()).map(r=>'<span class="pill">'+esc(r)+'</span>').join('')+'</div>':'')+'</div></div>'+
+  portalCreditHtml('portal-credit-sidebar')+'<button class="secondary" onclick="logout()">Sign out</button></div></aside>';
  const topPages=(state.topBarPages||[]).filter(t=>t.enabled!==false&&canSee(t.visibleRoles));
  const topbar=state.showTopBar===false?'':'<div class="topbar '+(state.topBarSticky!==false?'sticky':'')+'" role="banner"><button class="ghost small menu-btn" aria-label="Open menu" onclick="toggleSidebar()">☰ Menu</button>'+(state.portalIcon?crestHtml('width:34px;height:34px;flex-basis:34px;border-radius:10px'):'')+
   (state.showAreaSwitcher!==false?'<select aria-label="Section" onchange="switchArea(this.value)">'+areas.map(a=>'<option '+(a===state.selectedArea?'selected':'')+' value="'+esc(a)+'">'+esc(a)+'</option>').join('')+'</select>':'<b>'+esc(state.selectedArea)+'</b>')+
@@ -1103,7 +1111,7 @@ function render(){applyTheme();
  if(state.announcementEnabled&&state.announcementMessage&&(!state.announcementStart||Date.now()>=new Date(state.announcementStart).getTime())&&(!state.announcementEnd||Date.now()<=new Date(state.announcementEnd).getTime())&&!dismissedBanner&&!p.hideAnnouncements&&canSee(state.announcementVisibleRoles)){
   const col=state.announcementColour||'#e0b52d';
   banner='<div class="banner" style="background:color-mix(in srgb,'+esc(col)+' 14%,var(--panel));border-color:'+esc(col)+'"><div><b>Announcement</b><div>'+esc(state.announcementMessage)+'</div></div>'+(state.announcementDismissible!==false?'<button class="ghost" onclick="dismissBanner()">✕</button>':'')+'</div>'}
- document.getElementById('app').innerHTML='<a class="skip-link" href="#pageContent">Skip to content</a><div class="drawer-overlay" id="drawerOverlay" onclick="toggleSidebar(false)"></div><div class="shell">'+sidebar+'<div class="main">'+topbar+banner+'<main class="content" role="main" aria-label="Portal content"><div class="page-enter" id="pageContent">'+view()+'</div></main>'+(state.footerText?'<div class="footer">'+esc(state.footerText)+(state.sessionNote?' · '+esc(state.sessionNote):'')+'</div>':'')+'</div></div>';
+ document.getElementById('app').innerHTML='<a class="skip-link" href="#pageContent">Skip to content</a><div class="drawer-overlay" id="drawerOverlay" onclick="toggleSidebar(false)"></div><div class="shell">'+sidebar+'<div class="main">'+topbar+banner+'<main class="content" role="main" aria-label="Portal content"><div class="page-enter" id="pageContent">'+view()+'</div></main>'+((state.footerText||state.showCredit!==false)?'<div class="footer">'+esc(state.footerText||'')+(state.sessionNote?' · '+esc(state.sessionNote):'')+((state.footerText||state.sessionNote)&&state.showCredit!==false?' · ':'')+portalCreditHtml('portal-credit-footer')+'</div>':'')+'</div></div>';
  applyContentEdits();if(!tourShown&&me()&&!me().preferences?.tourDone){tourShown=true;setTimeout(()=>startTour(0),600)}}
 function dismissBanner(){dismissedBanner=true;render()}
 function toggleFavourite(page){if(!me())return;me().preferences=me().preferences||{};const favs=new Set(me().preferences.favourites||[]);favs.has(page)?favs.delete(page):favs.add(page);me().preferences.favourites=[...favs];save({shared:false});render();toast(favs.has(page)?'Added to favourites.':'Removed from favourites.')}
@@ -1114,8 +1122,8 @@ function enterArea(area){state.selectedArea=area;state.needsAreaSelection=false;
 function renderAreaPicker(){applyTheme();const areas=accessibleAreas();
  document.getElementById('app').innerHTML='<div class="auth"><div style="width:min(860px,100%)"><div class="brand" style="margin-bottom:18px">'+crestHtml()+'<div><b>'+esc(state.portalName)+'</b><small>'+esc(state.portalSubtitle||'Staff Access')+'</small></div></div><h1>Choose your section</h1><p class="muted">Pick a workspace area to enter. You can switch at any time from the top bar.</p><div class="area-grid">'+
  areas.map((a,i)=>'<button class="area-card" onclick="enterAreaByIndex('+i+')"><b>'+esc(a)+'</b><span>'+esc(state.areaDescriptions?.[a]||'')+'</span></button>').join('')+
- '</div><div class="actions" style="justify-content:flex-start"><button class="secondary" onclick="logout()">Sign out</button></div></div></div>'}
-function renderMaintenance(){applyTheme();document.getElementById('app').innerHTML='<div class="auth"><div class="authbox"><div class="brand">'+crestHtml()+'<div><b>'+esc(state.portalName)+'</b><small>'+esc(state.portalSubtitle||'Staff Access')+'</small></div></div><h2>Portal maintenance</h2><p class="muted" style="line-height:1.6">'+esc(state.maintenanceMessage||'The portal is temporarily unavailable while administrators carry out maintenance. Please try again later.')+'</p><button class="secondary" style="width:100%" onclick="logout()">Sign out</button></div></div>'}
+  '</div><div class="actions" style="justify-content:flex-start"><button class="secondary" onclick="logout()">Sign out</button></div>'+portalCreditHtml('portal-credit-auth')+'</div></div>'}
+function renderMaintenance(){applyTheme();document.getElementById('app').innerHTML='<div class="auth"><div class="authbox"><div class="brand">'+crestHtml()+'<div><b>'+esc(state.portalName)+'</b><small>'+esc(state.portalSubtitle||'Staff Access')+'</small></div></div><h2>Portal maintenance</h2><p class="muted" style="line-height:1.6">'+esc(state.maintenanceMessage||'The portal is temporarily unavailable while administrators carry out maintenance. Please try again later.')+'</p><button class="secondary" style="width:100%" onclick="logout()">Sign out</button>'+portalCreditHtml('portal-credit-auth')+'</div></div>'}
 function view(){const page=state.page||'Overview';
  if(page.startsWith('top:')){const t=(state.topBarPages||[]).find(x=>x.id===page.slice(4));if(!t||!canSee(t.visibleRoles))return '<div class="empty">This page is not available for your role.</div>';
   return '<div class="heading"><div><h1>'+esc(t.icon||'')+' '+esc(t.heading||t.label)+'</h1><div class="muted">'+esc(state.selectedArea)+'</div></div>'+(isAdmin()?'<button class="secondary" onclick="editTopBarPage(\''+esc(t.id)+'\')">✎ Edit page</button>':'')+'</div><div class="card">'+markdown(t.body)+'</div>'+(t.id==='discord-bots'?botCardsView():'')}
@@ -1255,7 +1263,7 @@ function settingsAppearance(){const c={...ORIGINAL_COLOURS,...(state.colours||{}
  textRow('portalSubtitle','Portal subtitle','Small text under the portal name.',state.portalSubtitle)+
  textRow('crestLetters','Crest letters','Letters inside the crest badge (e.g. NSW). Used when no portal icon image is set.',state.crestLetters)+portalIconSettingsHtml()+
  textRow('welcomeMessage','Welcome message','Heading on Overview. Leave blank for “Welcome, name”.',state.welcomeMessage)+
- textRow('footerText','Footer text','Shown at the bottom of every page.',state.footerText)+'</div>'+
+ textRow('footerText','Footer text','Shown at the bottom of every page.',state.footerText)+textRow('creditText','Made by Monsta credit','Portal credit text shown on the sign-in screen, sidebar bottom, footer/build marker, Help and Changelog. Saves for everyone.',state.creditText??'Made by Monsta')+switchRow('showCredit','Show Made by Monsta credit','Show the Made by Monsta portal credit on the sign-in screen, sidebar bottom, footer/build marker, Help and Changelog.')+'</div>'+
  '<div class="card" style="margin-bottom:16px"><h3>Theme presets</h3><p class="small muted">One click applies a full colour theme for everyone. Original Navy/Gold is your exact original palette.</p><div class="preset-grid">'+Object.entries(THEME_PRESETS).map(([id,t])=>'<button class="preset-card" style="background:linear-gradient(150deg,'+t.colours.panel2+','+t.colours.bg+')" onclick="applyThemePreset(\''+id+'\')"><b>'+t.name+'</b><div class="preset-dots"><span style="background:'+t.colours.bg+'"></span><span style="background:'+t.colours.panel2+'"></span><span style="background:'+t.colours.accent+'"></span><span style="background:'+t.colours.text+'"></span></div><span class="small muted">'+t.desc+'</span>'+(state.themePreset===id?' <span class="pill">Active</span>':'')+'</button>').join('')+'</div>'+
  '<div class="toolbar" style="margin-top:14px"><button class="secondary" onclick="randomiseTheme()">🎲 Randomise harmonious theme</button><button class="secondary" onclick="exportTheme()">Export theme JSON</button><button class="secondary" onclick="importThemePrompt()">Import theme JSON</button></div>'+
  '<div class="settingline"><div><b>Sidebar gradient angle</b><div class="small muted">Direction of the sidebar gradient.</div></div><input type="range" min="0" max="360" step="5" value="'+(state.motion?.sidebarAngle??180)+'" onchange="setMotionSetting(\'sidebarAngle\',Number(this.value))"></div>'+
@@ -1900,7 +1908,7 @@ function renderAuth(){applyTheme();const remembered=localStorage.getItem('nsw_st
  '<button style="width:100%;margin-top:18px" onclick="'+(creating?'registerAccount()':'login()')+'">'+(creating?(state.requireAccountApproval?'Submit account request':'Create account & enter portal'):'Sign in')+' →</button>'+
  (state.allowRegistration===false&&!creating?'<p class="small muted" style="margin-top:16px;text-align:center">New account registration is closed. Contact an administrator.</p>':
  '<div style="text-align:center;margin-top:16px"><span class="muted small">'+(creating?'Already have an account?':'New to the portal?')+'</span> <button class="auth-link" onclick="setAuthMode(\''+(creating?'login':'create')+'\')">'+(creating?'Sign in':'Create an account')+'</button></div>')+
- '<p class="small muted" style="margin-top:13px;text-align:center;line-height:1.55">'+esc(state.registrationHelpText||'')+'</p>'+
+ '<p class="small muted" style="margin-top:13px;text-align:center;line-height:1.55">'+esc(state.registrationHelpText||'')+'</p>'+portalCreditHtml('portal-credit-auth')+
  '</div></div>'}
 async function finishSupabaseLogin(user){authUser=user;
  try{if(location.hash&&/access_token|refresh_token/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)}catch(e){}
@@ -2018,7 +2026,7 @@ function toggleChecklistItem(i,done){const p=me().preferences;if(p?.checklist?.[
 function deleteChecklistItem(i){const p=me().preferences;if(p?.checklist){p.checklist.splice(i,1);save({shared:false});render()}}
 
 
-function openHelp(){openModal('<h2>Portal help</h2><div class="md"><p>Use the <b>top bar</b> for Information and Discord bots, the <b>sidebar</b> for your workspace, and <b>My Settings</b> for your own motion, colour, font and checklist.</p><h3>Keyboard shortcuts</h3><ul><li><span class="kbd">Ctrl K</span> Search everything you can access</li><li><span class="kbd">g</span> then <span class="kbd">o</span> Overview, <span class="kbd">d</span> Directory, <span class="kbd">a</span> Actions, <span class="kbd">e</span> Editor, <span class="kbd">m</span> My Settings</li><li><span class="kbd">Esc</span> Close pop-ups</li></ul>'+(isAdmin()?'<h3>Admin</h3><p>Settings is Admin-only by default. Change motion in <b>Settings &gt; Motion</b>, colours/themes in <b>Appearance &amp; Colours</b>, and who can see settings sections in <b>Settings Access</b>.</p>':'<p>Portal settings are managed by administrators. Your personal settings are in My Settings.</p>')+'</div><div class="actions"><button onclick="closeModal()">Got it</button></div>')}
+function openHelp(){openModal('<h2>Portal help</h2><div class="md"><p>Use the <b>top bar</b> for Information and Discord bots, the <b>sidebar</b> for your workspace, and <b>My Settings</b> for your own motion, colour, font and checklist.</p><h3>Keyboard shortcuts</h3><ul><li><span class="kbd">Ctrl K</span> Search everything you can access</li><li><span class="kbd">g</span> then <span class="kbd">o</span> Overview, <span class="kbd">d</span> Directory, <span class="kbd">a</span> Actions, <span class="kbd">e</span> Editor, <span class="kbd">m</span> My Settings</li><li><span class="kbd">Esc</span> Close pop-ups</li></ul>'+(isAdmin()?'<h3>Admin</h3><p>Settings is Admin-only by default. Change motion in <b>Settings &gt; Motion</b>, colours/themes in <b>Appearance &amp; Colours</b>, and who can see settings sections in <b>Settings Access</b>.</p>':'<p>Portal settings are managed by administrators. Your personal settings are in My Settings.</p>')+portalCreditHtml('portal-credit-help')+'</div><div class="actions"><button onclick="closeModal()">Got it</button></div>')}
 
 
 /* ===== Overnight prepared batches 11-13 (local, awaiting morning push approval) ===== */
@@ -25506,7 +25514,7 @@ changelogView=function(){return '<div class="card" style="margin-bottom:16px"><h
 
 /* ===== Settings search: find every setting ===== */
 let _setSearchQ='',_setSearchIdx=0,_setSearchCache=null,_mySetSearchQ='';
-const SET_SEARCH_SYN={color:'colour',colors:'colour',discord:'discord join server invite',exam:'exam exams assessment schedule',registration:'registration account approval instant access sign up',icon:'icon portal icon crest logo image upload',mouse:'mouse glow yellow cursor',sound:'sound sounds volume pack',theme:'theme colour preset appearance',login:'login sign in registration account',approve:'approval account registration pending',join:'join discord invite'};
+const SET_SEARCH_SYN={color:'colour',colors:'colour',discord:'discord join server invite',exam:'exam exams assessment schedule',registration:'registration account approval instant access sign up',icon:'icon portal icon crest logo image upload',mouse:'mouse glow yellow cursor',sound:'sound sounds volume pack',theme:'theme colour preset appearance',login:'login sign in registration account',approve:'approval account registration pending',join:'join discord invite',credit:'credit made by monsta footer sign-in sidebar',monsta:'monsta credit made by footer'};
 function stripTags(h){const d=document.createElement('div');d.innerHTML=h;return (d.textContent||'').replace(/\s+/g,' ').trim()}
 function buildSettingsIndex(){
  if(_setSearchCache)return _setSearchCache;
@@ -25528,7 +25536,7 @@ function buildSettingsIndex(){
   });
  });
  // Key settings that must always be findable
- [['Join our Discord','controls','Discord invite link, button label, colour and placement'],['Require account approval','controls','Registration approval or instant access for new accounts'],['Portal icon','appearance','Upload icon image for the sidebar crest / logo'],['Colour editor','appearance','Edit every colour and theme preset'],['Motion presets','motion','Animation style, transitions, ripple and mouse glow'],['Yellow mouse glow','motion','Yellow colour following the mouse'],['Schedule exams','content','Exams are scheduled by Admins only; staff can view'],['Shift Leaderboard','content','Leaderboard in Staff Tools'],['Right-click add menu','controls','Right-click anywhere to add things'],['Sidebar search','controls','Search anything from the sidebar']].forEach(([title,section,desc])=>{
+ [['Join our Discord','controls','Discord invite link, button label, colour and placement'],['Require account approval','controls','Registration approval or instant access for new accounts'],['Portal icon','appearance','Upload icon image for the sidebar crest / logo'],['Colour editor','appearance','Edit every colour and theme preset'],['Motion presets','motion','Animation style, transitions, ripple and mouse glow'],['Yellow mouse glow','motion','Yellow colour following the mouse'],['Schedule exams','content','Exams are scheduled by Admins only; staff can view'],['Shift Leaderboard','content','Leaderboard in Staff Tools'],['Right-click add menu','controls','Right-click anywhere to add things'],['Sidebar search','controls','Search anything from the sidebar'],['Made by Monsta credit','appearance','Made by Monsta portal credit text and show or hide toggle']].forEach(([title,section,desc])=>{
   if(!out.some(x=>x.title.toLowerCase()===title.toLowerCase()))out.push({title,section,sectionLabel:(SETTINGS_SECTIONS.find(x=>x[0]===section)||[])[1]||section,desc,keywords:(title+' '+desc).toLowerCase()});
  });
  _setSearchCache=out;return out}
@@ -26162,7 +26170,7 @@ openHelp=function(){
  +'<li>Drafts in pop-up forms save automatically on this device.</li></ul>'
  +'<h3>Keyboard shortcuts</h3><ul><li><span class="kbd">Ctrl K</span> Search</li><li><span class="kbd">?</span> Shortcuts help</li><li><span class="kbd">Esc</span> Close pop-ups</li></ul>'
  +(isAdmin()?'<h3>Admin</h3><p>Settings is Admin-only by default. Check <b>Settings &gt; Advanced &gt; Portal health</b> for save status and counts.</p>':'<p>Portal settings are managed by administrators. Your personal settings are in My Settings.</p>')
- +'</div><div class="actions"><button class="secondary" onclick="openShortcuts30()">⌨️ Shortcuts</button><button onclick="closeModal()">Got it</button></div>');
+ +portalCreditHtml('portal-credit-help')+'</div><div class="actions"><button class="secondary" onclick="openShortcuts30()">⌨️ Shortcuts</button><button onclick="closeModal()">Got it</button></div>');
 };
 const _enhance30b=enhance30;
 enhance30=function(){
@@ -27293,6 +27301,28 @@ window.addEventListener('resize',musicPositionPersistent);
 const _changelogMusicSimplified=changelogView;
 changelogView=function(){
   return '<div class="card" style="margin-bottom:16px"><h3>🎵 Music player simplified</h3><p class="muted">A connected music service was removed at admin request. YouTube full songs, Audius/no-ads tracks, previews and paste-a-link still play for you only and keep playing when the panel closes. Build: '+esc(MUSIC_BUILD)+'.</p></div>'+_changelogMusicSimplified();
+};
+
+/* Made by Monsta credit: build marker, build footer and Changelog. */
+const _ensureMusicButtonCredit=ensureFloatingMusicButton;
+ensureFloatingMusicButton=function(){
+ _ensureMusicButtonCredit();
+ const marker=document.getElementById('portalBuildMarker');
+ if(marker){
+  const base='Build: '+MUSIC_BUILD;
+  marker.textContent=state.showCredit===false?base:portalCreditText()+' · '+base;
+  marker.style.maxWidth='min(92vw,560px)';
+ }
+};
+const _enhanceCredit=enhance30;
+enhance30=function(){
+ _enhanceCredit();
+ const f=document.getElementById('buildFooter30');
+ if(f&&state.showCredit!==false&&!f.textContent.includes(portalCreditText()))f.textContent+=' · '+portalCreditText();
+};
+const _changelogCredit=changelogView;
+changelogView=function(){
+ return (state.showCredit===false?'':'<div class="card" style="margin-bottom:16px"><h3>'+esc(portalCreditText())+'</h3><p class="muted">Portal credit added to the sign-in screen, sidebar bottom, footer/build marker and Help. Admins can edit or hide it in Settings &gt; Appearance &amp; Colours &gt; Portal identity.</p></div>')+_changelogCredit();
 };
 
 bootSharedPortal();
