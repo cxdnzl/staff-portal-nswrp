@@ -25495,7 +25495,7 @@ function settingsSearchResults(q){
 function settingsSearchHtml(){
  if(!isAdmin()&&!visibleSettingsSections().length)return '';
  const recent=JSON.parse(localStorage.getItem('nswrp_settings_recent')||'[]');
- return '<div class="card" style="margin-bottom:16px;position:sticky;top:84px;z-index:30"><h3 style="margin:0 0 8px">🔎 Search every setting</h3>'
+ return '<div class="card" style="margin-bottom:16px;position:static"><h3 style="margin:0 0 8px">🔎 Search every setting</h3>'
  +'<div class="row" style="flex-wrap:nowrap"><input id="settingsSearchInput" placeholder="Search every setting…" value="'+esc(_setSearchQ)+'" autocomplete="off" oninput="settingsSearchInput(this.value)" onkeydown="settingsSearchKey(event)"><button class="secondary" onclick="settingsSearchClear()">Clear</button></div>'
  +'<div id="settingsSearchResults" style="margin-top:10px">'+(_setSearchQ?settingsSearchResultsHtml(_setSearchQ):(recent.length?'<div class="small muted">Recent: '+recent.map(r=>'<button class="secondary small" onclick="settingsSearchInput(\''+esc(r)+'\',true)">'+esc(r)+'</button>').join(' ')+'</div>':'<div class="small muted">Type to find any setting — try “discord”, “colour”, “motion”, “exam”, “registration” or “icon”.</div>'))+'</div></div>'}
 function settingsSearchResultsHtml(q){

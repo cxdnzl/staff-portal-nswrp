@@ -3824,3 +3824,5 @@ The music button is a floating pill fixed at the top right of every screen (sign
 - A connected music service was removed from the website at admin request: no connect button, no account linking, no Client ID setting, and any previously stored tokens/profile for it are cleared from the browser on load.
 - Music remains personal only: YouTube full songs, Audius/Internet Archive ad-free full tracks with the "No ads only" toggle, iTunes previews as a labelled fallback, and paste-a-link playback. Songs keep playing when the panel closes, via the mini-player.
 - Build marker: "Build: Music no Spotify · 27 Dec 2026".
+
+- Settings search bar is now static at the top of Settings (scrolls away naturally, does not follow down the screen).
