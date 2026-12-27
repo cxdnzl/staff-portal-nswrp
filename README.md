@@ -3819,13 +3819,8 @@ The music button is a floating pill fixed at the top right of every screen (sign
 - Build marker: "Build: Music keeps playing · 27 Dec 2026".
 
 
-## Connect your Spotify (27 Dec 2026)
+## Music player simplified (27 Dec 2026)
 
-Each staff member can connect their own Spotify from the 🎵 Music panel ("Connect Spotify"). OAuth Authorization Code with PKCE, no client secret; tokens are stored only in that person's browser localStorage, never in shared portal state, and Disconnect removes them.
-
-Admin setup once:
-1. Go to https://developer.spotify.com/dashboard and create an app.
-2. Add Redirect URI exactly: `https://cxdnzl.github.io/staff-portal-nswrp/`
-3. Copy the app Client ID into portal **Settings > Advanced > Music player > Spotify Client ID** and save.
-
-Then staff connect their own accounts. Spotify search results appear in music search (badge "Spotify"), plus My playlists & liked songs. Full in-portal playback via the Web Playback SDK (device "NSWRP Portal") requires Spotify Premium and keeps playing when the panel closes; free accounts use the Spotify embed / Open in Spotify, with ads per their Spotify plan. Scopes: user-read-private, user-read-email, user-read-playback-state, user-modify-playback-state, streaming, user-library-read, playlist-read-private.
+- A connected music service was removed from the website at admin request: no connect button, no account linking, no Client ID setting, and any previously stored tokens/profile for it are cleared from the browser on load.
+- Music remains personal only: YouTube full songs, Audius/Internet Archive ad-free full tracks with the "No ads only" toggle, iTunes previews as a labelled fallback, and paste-a-link playback. Songs keep playing when the panel closes, via the mini-player.
+- Build marker: "Build: Music no Spotify · 27 Dec 2026".
