@@ -3766,3 +3766,5 @@ Directory: show page, allow anonymous, Overview widget.
   announcement templates (training/event/maintenance/welcome).
   Exhaustive QA: all 153 sidebar pages render for Admin and Viewer
   with no thin pages or errors (170 ms / 77 ms headless).
+- Batch 9: Admin Test save + Copy diagnostics in Settings > Advanced,
+  restart guided tour button.

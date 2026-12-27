@@ -26342,6 +26342,30 @@ settingsAdvanced=function(){
  +'<button class="secondary" onclick="announcementTemplate30(\'welcome\')">Welcome new staff</button></div></div>'+base;
 };
 
+
+/* ===== 30-min polish Batch 9: test save, copy diagnostics, restart tour ===== */
+function testSave30(){
+ if(!isAdmin())return toast('Test save is for administrators only.');
+ state._healthCheckAt=Date.now();logActivity('Ran test save from Portal health');save();
+ toast('Test save sent — check Save diagnostics for the result.');
+ setTimeout(()=>{if(state.page==='Settings')render()},1800);
+}
+function copyDiagnostics30(){
+ if(!isAdmin())return toast('Diagnostics are for administrators only.');
+ const text='NSWRP portal diagnostics\nBuild: '+PORTAL_BUILD30+'\nAccount: '+(me()?.email||'')+' ('+accountRoles(me()).join(', ')+')\nArea: '+state.selectedArea+'\nLast save: '+(lastSaveDiag?.status||'—')+'\nPayload: '+(lastSaveDiag?.payloadKB||'—')+' KB\nError: '+(lastSaveDiag?.error||'none');
+ if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text).then(()=>toast('Diagnostics copied.')).catch(()=>promptAction('Copy diagnostics',text,()=>{}));
+ else promptAction('Copy diagnostics',text,()=>{});
+}
+const _adv30f=settingsAdvanced;
+settingsAdvanced=function(){
+ const base=_adv30f();if(!isAdmin())return base;
+ return '<div class="card" style="margin-bottom:16px"><h3>🧪 Save test &amp; diagnostics</h3>'
+ +'<p class="small muted">Send a tiny test save to Supabase, or copy a diagnostics summary to send for help.</p>'
+ +'<div class="toolbar"><button onclick="testSave30()">Test save now</button>'
+ +'<button class="secondary" onclick="copyDiagnostics30()">Copy diagnostics</button>'
+ +'<button class="secondary" onclick="if(typeof startTour===\'function\'){closeModal();startTour(0)}else toast(\'Tour unavailable.\')">Restart guided tour</button></div></div>'+base;
+};
+
 bootSharedPortal();
 </script>
 </body>
