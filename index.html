@@ -828,7 +828,7 @@ const defaultState={version:2,accounts:[],staffMembers:[],staffActions:[],activi
   {id:'information',label:'Information',icon:'ℹ',heading:'Information',body:'# Information\nWelcome to the **New South Wales Roleplay** staff portal.\n\n> [!] Check announcements regularly for updates.\n\n- Be respectful to all staff and players\n- Follow the chain of command\n- Ask a team leader if you are unsure',enabled:true,visibleRoles:[]},
   {id:'discord-bots',label:'Discord bots',icon:'🤖',heading:'Discord bots',body:'# Discord bots\nInformation about our Discord bots will be posted here.\n\n- Bot commands\n- Bot status\n- How to request a new bot',enabled:true,visibleRoles:[]}],
  messages:[{id:'welcome-msg',title:'Welcome to the new portal',body:'The staff portal has been rebuilt. Check the Information and Discord bots pages in the top bar.',colour:'#e0b52d',pinned:true,visibleRoles:[],at:Date.now()}],
- allowRegistration:true,requireAccountApproval:true,defaultUserRole:'Viewer',showDiscordSignIn:false,discordButtonLabel:'Continue with Discord',showLinkDiscord:true,showJoinDiscord:true,joinDiscordLabel:'Join our Discord',joinDiscordUrl:'https://discord.gg/',joinDiscordDescription:'Join our Discord server to chat with staff, get updates and take part in sessions.',joinDiscordColour:'#5865F2',joinDiscordSidebar:true,joinDiscordMySettings:true,joinDiscordTopBar:false,joinDiscordSignIn:false,showSidebarSearch:true,sidebarSearchPlaceholder:'Search anything…',showRightClickMenu:true,rightClickLongPress:true,
+ allowRegistration:true,requireAccountApproval:false,instantRegistrationV:1,defaultUserRole:'Viewer',showDiscordSignIn:false,discordButtonLabel:'Continue with Discord',showLinkDiscord:true,showJoinDiscord:true,joinDiscordLabel:'Join our Discord',joinDiscordUrl:'https://discord.gg/',joinDiscordDescription:'Join our Discord server to chat with staff, get updates and take part in sessions.',joinDiscordColour:'#5865F2',joinDiscordSidebar:true,joinDiscordMySettings:true,joinDiscordTopBar:false,joinDiscordSignIn:false,showSidebarSearch:true,sidebarSearchPlaceholder:'Search anything…',showRightClickMenu:true,rightClickLongPress:true,
  announcementEnabled:false,announcementMessage:'',announcementColour:'#e0b52d',announcementDismissible:true,announcementVisibleRoles:[],
  confirmPageDelete:true,showStaffDirectory:true,
  pages:[
@@ -842,7 +842,7 @@ const defaultState={version:2,accounts:[],staffMembers:[],staffActions:[],activi
  topBarHeight:70,topBarSticky:true,showTopBar:true,defaultLandingPage:'Overview',
  welcomeMessage:'',footerText:'New South Wales Roleplay — Staff Portal',loginHeading:'Welcome back',
  loginSubtext:'Sign in to access the shared NSW Roleplay staff portal.',
- registrationHelpText:'New staff can request an account; access is granted after administrator approval.',
+ registrationHelpText:'New staff can create an account and get instant access. An administrator assigns roles and sections afterwards.',
  maintenanceMessage:'The portal is temporarily unavailable while administrators carry out maintenance. Please try again later.',
  quotaTarget:10,staffActionTypes:['Warning','Promotion','Demotion','Training','Commendation','Note'],
  directoryShowRanks:true,directorySearchEnabled:true,confirmStaffDelete:true,pageEditorAutosave:false,
@@ -1370,7 +1370,7 @@ function settingsControls(){return '<div class="card" style="margin-bottom:16px"
  switchRow('showOverviewStats','Show Overview stat cards','Staff, pages and account counts on Overview.')+
  switchRow('showOverviewMessages','Show Overview messages','Announcements & messages list on Overview.')+
  switchRow('showOverviewPages','Show Overview pages','Department pages grid on Overview.')+
- switchRow('requireAccountApproval','Require admin approval for new accounts','On: new accounts wait for approval. Off: approved immediately.')+
+ switchRow('requireAccountApproval','Require account approval (currently '+(state.requireAccountApproval?'on':'off — instant access')+')','Off (default for now): new accounts get instant access as '+(state.defaultUserRole||'Viewer')+', no waiting. On: new accounts wait for admin approval.')+
  '<div class="settingline"><div><b>Default account role</b><div class="small muted">Role assigned to new registrations.</div></div><select style="width:180px" onchange="setAdminSetting(\'defaultUserRole\',this.value)">'+state.roles.filter(r=>r!=='Admin').map(r=>'<option '+(state.defaultUserRole===r?'selected':'')+'>'+esc(r)+'</option>').join('')+'</select></div>'+
  switchRow('confirmPageDelete','Confirm before deleting pages','Ask before a page is removed.')+
  switchRow('showStaffDirectory','Show staff directory','Show the Staff Directory workspace page.')+
@@ -1688,7 +1688,7 @@ async function loadSharedPortal(initial=false){
  const current=state.current,accounts=state.accounts,page=state.page,selectedArea=state.selectedArea,needsAreaSelection=state.needsAreaSelection;
  const freshDefaults=saved.version!==2;
  const base=freshDefaults?{...structuredClone(defaultState),portalName:saved.portalName||defaultState.portalName}:{...structuredClone(defaultState),...saved};
- state={...base,accounts,current};state._rev=_lastServerRev;
+ state={...base,accounts,current};state._rev=_lastServerRev;if(saved.instantRegistrationV!==1){state.requireAccountApproval=false;state.instantRegistrationV=1} /* instant registration migration: admin can re-enable later */
  state.roles=Array.isArray(state.roles)&&state.roles.length?state.roles:structuredClone(defaultState.roles);
  state.areas=Array.isArray(state.areas)&&state.areas.length?state.areas:structuredClone(defaultState.areas);
  state.areaRoles={...defaultState.areaRoles,...(state.areaRoles||{})};
@@ -1808,13 +1808,13 @@ function connectedProviders(){const p=authUser?.app_metadata?.providers;return A
 function renderAuth(){applyTheme();const remembered=localStorage.getItem('nsw_staff_portal_remember_email')||'';const creating=authMode==='create';
  document.getElementById('app').innerHTML='<div class="auth"><div class="authbox">'+
  '<div class="brand">'+crestHtml()+'<div><b>'+esc(state.portalName||defaultState.portalName)+'</b><small>'+esc(state.portalSubtitle||'Staff Access Portal')+'</small></div></div>'+
- '<h2>'+(creating?'Request an account':esc(state.loginHeading||'Welcome back'))+'</h2>'+
- '<p class="muted small" style="line-height:1.55">'+(creating?'Create your staff login. Your account will remain pending until an administrator approves it.':esc(state.loginSubtext||'Sign in to access the shared NSW Roleplay staff portal.'))+'</p>'+
+  '<h2>'+(creating?(state.requireAccountApproval?'Request an account':'Create your account — instant access'):esc(state.loginHeading||'Welcome back'))+'</h2>'+
+ '<p class="muted small" style="line-height:1.55">'+(creating?(state.requireAccountApproval?'Create your staff login. Your account will remain pending until an administrator approves it.':'Create your staff login and get in straight away — no waiting for approval. An administrator will assign your roles and sections afterwards.'):esc(state.loginSubtext||'Sign in to access the shared NSW Roleplay staff portal.'))+'</p>'+
  (state.loginNoticeEnabled&&state.loginNoticeText?'<div class="notice">'+esc(state.loginNoticeText)+'</div>':'')+
  discordButtonHtml()+'<label for="email">Email address</label><input id="email" type="email" autocomplete="username" placeholder="name@example.com" value="'+esc(remembered)+'">'+
  '<label for="password">Password</label><input id="password" type="password" autocomplete="'+(creating?'new-password':'current-password')+'" placeholder="'+(creating?'Create a password (at least 8 characters)':'Enter password')+'" onkeydown="if(event.key===\'Enter\')'+(creating?'registerAccount()':'login()')+'">'+
  (creating?'<label for="confirmPassword">Confirm password</label><input id="confirmPassword" type="password" autocomplete="new-password" placeholder="Re-enter your password" onkeydown="if(event.key===\'Enter\')registerAccount()">':'<div class="rememberrow"><input id="rememberEmail" type="checkbox" '+(remembered?'checked':'')+'><label for="rememberEmail" style="margin:0">Remember my email on this device</label></div>')+
- '<button style="width:100%;margin-top:18px" onclick="'+(creating?'registerAccount()':'login()')+'">'+(creating?'Submit account request':'Sign in')+' →</button>'+
+ '<button style="width:100%;margin-top:18px" onclick="'+(creating?'registerAccount()':'login()')+'">'+(creating?(state.requireAccountApproval?'Submit account request':'Create account & enter portal'):'Sign in')+' →</button>'+
  (state.allowRegistration===false&&!creating?'<p class="small muted" style="margin-top:16px;text-align:center">New account registration is closed. Contact an administrator.</p>':
  '<div style="text-align:center;margin-top:16px"><span class="muted small">'+(creating?'Already have an account?':'New to the portal?')+'</span> <button class="auth-link" onclick="setAuthMode(\''+(creating?'login':'create')+'\')">'+(creating?'Sign in':'Create an account')+'</button></div>')+
  '<p class="small muted" style="margin-top:13px;text-align:center;line-height:1.55">'+esc(state.registrationHelpText||'')+'</p>'+
@@ -1823,7 +1823,8 @@ async function finishSupabaseLogin(user){authUser=user;
  try{if(location.hash&&/access_token|refresh_token/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)}catch(e){}
  const {data:p,error}=await sb.from('profiles').select('*').eq('id',user.id).single();
  if(error||!p){console.error('Profile lookup failed:',error);await sb.auth.signOut();toast('Profile lookup failed: '+(error?.message||'No profile row was returned'));renderAuth();return}
- if(p.status==='Pending'){await sb.auth.signOut();document.getElementById('app').innerHTML='<div class="auth"><div class="authbox"><div class="brand">'+crestHtml()+'<div><b>'+esc(state.portalName)+'</b><small>Staff Access Portal</small></div></div><div class="notice"><b>Approval pending</b><br>Your account request has been received. An administrator must approve it before you can enter the portal.</div><button style="width:100%" onclick="setAuthMode(\'login\')">Back to sign in</button></div></div>';return}
+ if(p.status==='Pending'&&state.requireAccountApproval===false){try{await sb.from('profiles').update({status:'Active',role:state.defaultUserRole||'Viewer',roles:[state.defaultUserRole||'Viewer']}).eq('id',user.id);const r=await sb.from('profiles').select('*').eq('id',user.id).single();if(r.data)p=r.data}catch(e){console.warn('Instant activation not enabled in backend yet',e)}}
+ if(p.status==='Pending'){await sb.auth.signOut();document.getElementById('app').innerHTML='<div class="auth"><div class="authbox"><div class="brand">'+crestHtml()+'<div><b>'+esc(state.portalName)+'</b><small>Staff Access Portal</small></div></div><div class="notice"><b>'+(state.requireAccountApproval===false?'Instant access is nearly ready':'Approval pending')+'</b><br>'+(state.requireAccountApproval===false?'Your account has been created. Instant registration still needs to be switched on in the database (admin: run supabase-instant-registration.sql), then sign in again and you will go straight in — no approval wait.':'Your account request has been received. An administrator must approve it before you can enter the portal.')+'</div><button style="width:100%" onclick="setAuthMode(\'login\')">Back to sign in</button></div></div>';return}
  if(p.status==='Rejected'){await sb.auth.signOut();toast('This account was not approved. Please contact an administrator.');renderAuth();return}
  state.current=user.id;state.accounts=[localAccountFromProfile(p)];
  try{await loadSharedPortal(true);await refreshProfiles();remoteBootComplete=true;await flushPendingSharedSave();
@@ -1845,9 +1846,10 @@ async function registerAccount(){const email=document.getElementById('email')?.v
  if(button){button.disabled=true;button.textContent='Submitting…'}
  try{const {data,error}=await sb.auth.signUp({email,password,options:{data:{requested_role:state.defaultUserRole||'Viewer'}}});
   if(error)throw error;
+  if(state.requireAccountApproval===false&&data.session&&data.user){await finishSupabaseLogin(data.user);return}
   if(data.session)await sb.auth.signOut();
-  document.getElementById('app').innerHTML='<div class="auth"><div class="authbox"><div class="brand">'+crestHtml()+'<div><b>'+esc(state.portalName)+'</b><small>Staff Access Portal</small></div></div><div class="notice"><b>Account request submitted</b><br>Your account has been created and is waiting for administrator approval. You can sign in once it has been approved.</div><button style="width:100%" onclick="setAuthMode(\'login\')">Back to sign in</button></div></div>'}
- catch(e){toast('Could not submit account request: '+(e.message||'Please try again.'));if(button){button.disabled=false;button.textContent='Submit account request'}}}
+  document.getElementById('app').innerHTML='<div class="auth"><div class="authbox"><div class="brand">'+crestHtml()+'<div><b>'+esc(state.portalName)+'</b><small>Staff Access Portal</small></div></div><div class="notice"><b>'+(state.requireAccountApproval===false?'Account created — instant access':'Account request submitted')+'</b><br>'+(state.requireAccountApproval===false?'Your account has been created. Sign in now and you will go straight into the portal — no waiting for approval.':'Your account has been created and is waiting for administrator approval. You can sign in once it has been approved.')+'</div><button style="width:100%" onclick="setAuthMode(\'login\')">Back to sign in</button></div></div>'}
+ catch(e){toast('Could not create account: '+(e.message||'Please try again.'));if(button){button.disabled=false;button.textContent=state.requireAccountApproval?'Submit account request':'Create account & enter portal'}}}
 function createFirst(){return registerAccount()}
 async function logout(){authUser=null;remoteBootComplete=false;state.current=null;state.accounts=[];if(sharedChannel){sb.removeChannel(sharedChannel);sharedChannel=null}await sb.auth.signOut();authMode='login';renderAuth()}
 function setSignedIn(id){state.current=id;render()}
@@ -25374,6 +25376,50 @@ changelogView=function(){return '<div class="card" style="margin-bottom:16px"><h
  +'roster shifts and Admin manual adjustments. Admins can add or correct shift hours in Staff Tools, and control it in Settings.</p></div>'
  +_changelogSL()};
 
+
+/* ===== Everything in each page + instant registration ===== */
+let _pageExtraQuery='';
+const PAGE_EXTRA_HELP={'Main':'Start here: check announcements, messages and quick links, then jump to the section you need.','People & Staff':'People records, recognition and support. Keep entries respectful, current and roleplay-focused.','Training & Exams':'Learning, assessments and qualifications. Admins schedule exams; everyone can view the schedule.','Operations':'Day-to-day duty tools: who is on, what is happening, and what needs attention next.','Records & Reports':'Fictional in-game records. Be accurate, factual and only share with roles who need access.','Resources':'Guides, codes, templates and reference material for all staff.','Community':'News, events and community engagement for staff and players.','Admin & Management':'Management, facilities and oversight. Restricted items stay hidden from normal staff.'};
+function pageExtraSeeds(page){
+ const sec=typeof navSectionTitle==='function'?navSectionTitle(page):'Portal';
+ const templates={
+  'Main':[['Welcome checklist','Check announcements, join Discord, read Information and set up My Settings.','Start here'],['Today at a glance','Review messages, countdowns and anything pinned before your shift.','Daily'],['Need help?','Search anything in the sidebar or open the Portal Guide.','Help']],
+  'People & Staff':[['Example staff record','Example only — edit or delete. Keep rank, section and notes up to date.','Example'],['Recognition reminder','Shout out good work: commendations and awards boost morale.','Culture'],['Support pathway','If someone needs help, point them to Wellbeing or a team leader.','Support']],
+  'Training & Exams':[['Example training session','Example only — schedule real sessions with date, trainer and location.','Example'],['Before you assess','Read the SOP, bring notes, and arrive 10 minutes early in-game.','Guide'],['After completion','Record results and certificates so promotions stay fair.','Process']],
+  'Operations':[['Example duty entry','Example only — log real duty with callsign, area and status.','Example'],['Shift handover','Pass on active jobs, risks and staffing gaps at end of shift.','Handover'],['Safety first','Call for backup early and log incidents accurately.','Safety']],
+  'Records & Reports':[['Example record','Example only — fictional roleplay record. Edit or delete before real use.','Example'],['Writing good records','Who, what, where, when — facts only, no opinions.','Guide'],['Access reminder','Restricted records are only visible to permitted roles.','Privacy']],
+  'Resources':[['Example resource','Example only — replace with your real guide, code or template.','Example'],['Keep it current','Review resources monthly and archive outdated versions.','Process'],['Share the link','Use sidebar search to find and share resources fast.','Tip']],
+  'Community':[['Example community post','Example only — post real news, events and shout-outs here.','Example'],['Engagement idea','Run a poll, photo contest or community event this week.','Idea'],['Be welcoming','New players remember their first interaction — make it good.','Culture']],
+  'Admin & Management':[['Example management item','Example only — track real budgets, audits, assets and actions here.','Example'],['Weekly admin check','Review requests, data health, backups and pending items.','Checklist'],['Restricted access','Admin settings and sensitive records stay hidden from normal staff.','Security']]};
+ const rows=(templates[sec]||templates['Main']).map((r,i)=>({id:'seed-'+page.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-'+i,title:page+': '+r[0],body:r[1],tag:r[2],seed:true}));
+ return rows}
+function pageExtras(page){
+ const deleted=new Set(((state.pageExtrasDeleted||{})[page])||[]);
+ const stored=((state.pageExtras||{})[page])||[];
+ const seeds=pageExtraSeeds(page).filter(x=>!deleted.has(x.id)&&!stored.some(y=>y.id===x.id));
+ return [...stored,...seeds]}
+function pageExtraSave(page,items){state.pageExtras=state.pageExtras||{};state.pageExtras[page]=items.filter(x=>!x.seed);save()}
+function addPageExtra(page){if(!canEdit())return toast('Editors and Admins can add page content.');promptAction('Add to '+page+' — title','',t=>{if(!t.trim())return;promptAction('Details','',b=>{const items=pageExtras(page);items.unshift({id:uid('extra'),title:t.trim(),body:b.trim(),tag:'Added',at:Date.now(),by:me()?.email||''});pageExtraSave(page,items);render();toast('Added to '+page)})})}
+function editPageExtra(page,id){if(!canEdit())return toast('Editors and Admins can edit page content.');const items=pageExtras(page),x=items.find(y=>y.id===id);if(!x)return;promptAction('Edit title',x.title,t=>{if(!t.trim())return;promptAction('Edit details',x.body||'',b=>{x.title=t.trim();x.body=b.trim();x.seed=false;pageExtraSave(page,items);render();toast('Saved')})})}
+function deletePageExtra(page,id){if(!canEdit())return toast('Editors and Admins can delete page content.');confirmAction('Delete item?','Remove this item from '+page+' for everyone?',()=>{state.pageExtrasDeleted=state.pageExtrasDeleted||{};state.pageExtrasDeleted[page]=[...new Set([...(state.pageExtrasDeleted[page]||[]),id])];pageExtraSave(page,pageExtras(page).filter(x=>x.id!==id));render();toast('Deleted')})}
+function pageExtraSearch(v){_pageExtraQuery=v;render();const i=document.getElementById('pageExtraSearch');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}
+function everythingPanel(page){
+ if(!page||page==='Settings'||page==='My Settings'||page.startsWith('top:')||page.startsWith('page:'))return '';
+ const sec=typeof navSectionTitle==='function'?navSectionTitle(page):'Portal';
+ const related=(typeof NAV_SECTIONS!=='undefined'?(NAV_SECTIONS.find(s=>s[2]===sec)?.[3].split('|')||[]):[]).filter(x=>x!==page).slice(0,8);
+ const q=_pageExtraQuery.toLowerCase();
+ const items=pageExtras(page).filter(x=>!q||(x.title+' '+(x.body||'')+' '+(x.tag||'')).toLowerCase().includes(q));
+ const manage=canEdit();
+ return '<div class="card" style="margin-top:16px"><div class="row between" style="flex-wrap:wrap;gap:10px"><div><h3 style="margin:0">✨ Everything in '+esc(page)+'</h3><div class="small muted" style="margin-top:4px">'+esc(PAGE_EXTRA_HELP[sec]||PAGE_EXTRA_HELP['Main'])+'</div></div>'+(manage?'<button onclick="addPageExtra(\''+esc(page)+'\')">＋ Add to this page</button>':'<span class="pill">View only</span>')+'</div>'
+ +'<div class="grid" style="margin:14px 0"><div class="card"><div class="stat">'+items.length+'</div><div class="muted small">Items on this page</div></div><div class="card"><div class="stat" style="font-size:20px">'+esc(sec)+'</div><div class="muted small">Section</div></div><div class="card"><div class="stat">'+related.length+'</div><div class="muted small">Related pages</div></div><div class="card"><div class="stat" style="font-size:20px">'+(isAdmin()?'Admin':esc(role()))+'</div><div class="muted small">Your access</div></div></div>'
+ +'<input id="pageExtraSearch" placeholder="Search '+esc(page)+'…" value="'+esc(_pageExtraQuery)+'" oninput="pageExtraSearch(this.value)" style="margin-bottom:12px">'
+ +(items.length?'<div class="list">'+items.map(x=>'<div class="item" style="align-items:flex-start"><div style="flex:1;min-width:0"><b>'+esc(x.title)+'</b> <span class="pill">'+esc(x.tag||'Info')+'</span>'+(x.seed?'<span class="pill grey">Example — editable</span>':'')+'<div class="muted" style="margin-top:5px;line-height:1.55">'+esc(x.body||'')+'</div></div>'+(manage?'<div class="toolbar"><button class="secondary small" onclick="editPageExtra(\''+esc(page)+'\',\''+esc(x.id)+'\')">Edit</button><button class="danger small" onclick="deletePageExtra(\''+esc(page)+'\',\''+esc(x.id)+'\')">Delete</button></div>':'')+'</div>').join('')+'</div>':'<div class="empty">Nothing matches. '+(manage?'Use ＋ Add to this page to add the first item.':'Ask an Editor or Admin to add content here.')+'</div>')
+ +(related.length?'<div style="margin-top:14px"><div class="small muted" style="margin-bottom:8px">Related pages in '+esc(sec)+'</div><div class="toolbar" style="flex-wrap:wrap">'+related.map(r=>'<button class="secondary small" onclick="go(\''+esc(r)+'\')">'+esc(r)+'</button>').join('')+'</div></div>':'')
+ +'<div class="small muted" style="margin-top:12px">Tip: right-click anywhere for quick add options, or use the sidebar search to find anything.</div></div>'}
+const _viewEverything=view;
+view=function(){const html=_viewEverything();try{return html+everythingPanel(state.page)}catch(e){console.warn('Everything panel failed',e);return html}};
+const _changelogEverything=changelogView;
+changelogView=function(){return '<div class="card" style="margin-bottom:16px"><h3>✨ Everything in each page + instant registration</h3><p class="muted">Every page now has complete content: guides, examples you can edit or delete, search, stats and related pages. Account registration no longer waits for approval — new staff get instant access as Viewer and admins assign roles afterwards. Admins can re-enable approval in Settings.</p></div>'+_changelogEverything()};
 
 bootSharedPortal();
 </script>

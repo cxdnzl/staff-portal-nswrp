@@ -3663,3 +3663,23 @@ All 148 built-in pages appear exactly once. Settings remains Admin-only and hidd
 - All staff can view it. **Admins only** can add/adjust shift hours manually in Staff Tools (staff member, hours, shifts, date, audit note; negative numbers deduct) — adjustments save shared for everyone and are recorded in the activity log.
 - Admin settings in Settings > Content & Directory: show/hide the leaderboard, show this week's top 5 on Overview, and choose the default ranking metric.
 - Sidebar search / Ctrl K: "Shift Leaderboard" opens Staff Tools.
+
+## Everything in each page + instant registration (27 Dec 2026)
+- Every one of the 148 pages now includes an "Everything in …" panel:
+  section guide, stats, searchable seeded examples (clearly labelled,
+  editable/deletable by Editors/Admins, deletions persist and do not
+  resurrect), add/edit/delete, and related-page shortcuts. Seeds live
+  in code; only user changes are saved, keeping shared payloads slim.
+- Account registration approval is OFF for the time being: new staff
+  create an account and enter immediately as Viewer (default role
+  setting applies); admins assign roles/sections afterwards. Existing
+  Pending accounts auto-activate on sign-in once the backend is
+  updated. Admins can re-enable approval in Settings > Portal
+  Controls > Require account approval.
+- Backend step: run `supabase-instant-registration.sql` once in the
+  Supabase SQL Editor so new profiles are created Active and existing
+  Pending profiles are activated.
+- Security note: instant access means anyone with the portal link can
+  register as Viewer. Restricted pages/settings remain role-hidden;
+  admins should assign roles promptly and can re-enable approval or
+  close registration in Settings at any time.
