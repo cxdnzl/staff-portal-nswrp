@@ -3898,3 +3898,26 @@ Layout & motion > PC content width (PC only).
   menu. Right-clicking empty space still opens the Add things menu.
 - In edit pop-ups, Ctrl/⌘ + Enter saves and Esc cancels. Everything
   items now edit title and details together in one pop-up.
+
+## Mouse glow matches portal colours (28 Dec 2026)
+
+- The colour that follows the mouse now matches the portal automatically.
+  **Match portal colours (auto)** is on by default in
+  Settings > Motion (admin, saves for everyone) and in My Settings
+  (personal override).
+- The glow centre follows the effective accent colour: theme preset
+  (e.g. Midnight Purple · Hot Pink Gradient gives a hot pink centre with
+  a purple outer gradient, Emerald Ops gives mint/green, Original
+  Navy/Gold gives gold), custom Colour editor accent, an explicit
+  per-area accent, or a personal accent colour. The outer gradient
+  follows the theme glow colour, tinted by the IA (purple),
+  Leadership (blue) or Quota (green) area accent when in those areas.
+  Colour changes transition smoothly.
+- Picking a manual mouse glow colour (admin or personal) turns Match
+  portal colours off and uses that colour instead; turning Match
+  portal colours back on (or the Match colours button) resumes auto.
+  The old saved yellow is ignored while auto is on. Mouse glow
+  on/off, size, intensity, speed, trail and Reduced Motion behave as
+  before, and the cursor trail uses the same matching colours.
+- Settings search finds it by searching **mouse glow**, **match** or
+  **auto**.
