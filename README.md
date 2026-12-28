@@ -3845,3 +3845,16 @@ The music button is a floating pill fixed at the top right of every screen (sign
 - Credit changed from Monsta to **@Monsta** at Lucas's request; existing saved
   "Made by Monsta" credit migrates once to "Made by @Monsta" and later
   admin edits are respected.
+
+## PC full-width content (28 Dec 2026)
+
+On computers (screens 1024px and wider) the portal content now fits the
+whole page area beside the sidebar instead of a narrow centred column,
+with slightly larger text (16.5px base, bigger headings) for readability.
+Card grids use the extra width with more columns. This is desktop-only:
+mobile and tablet layout are unchanged, and colours, areas, settings and
+features are untouched. Wide is the default and overrides the old narrow
+caps (including reading-mode/compact widths) on PC. Staff can choose
+Standard (old centred column) in My Settings > PC content width; admins
+can set the shared default in Settings > Appearance & Colours >
+Layout & motion > PC content width (PC only).

@@ -880,6 +880,49 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .music-now{margin-top:10px;font-size:14px}
 @media(max-width:640px){.music-panel{top:calc(env(safe-area-inset-top,0px) + 64px);right:10px}}
 @media(prefers-reduced-motion:reduce){.music-btn .eq i{animation:none}}
+
+/* ===== PC full-width content (desktop only, 28 Dec 2026) =====
+   Lucas: writing should fit the whole page area on PC and be easier to
+   read. Applies ONLY at min-width:1024px; mobile/tablet untouched.
+   Wide is the default and overrides old narrow caps (1180px base,
+   760px reading mode, 900px compact dashboard) on PC. Choosing
+   Standard in My Settings (or the admin default) restores the cap. */
+@media(min-width:1024px){
+ body:not(.pc-content-standard) .content{max-width:none!important;width:100%;margin:0;padding:36px 32px 52px;font-size:calc(16.5px*var(--font-scale));line-height:1.65}
+ body:not(.pc-content-standard) .banner{margin:16px 32px 0}
+ body:not(.pc-content-standard) .footer{padding:20px 32px}
+ body:not(.pc-content-standard) .topbar{padding-left:32px;padding-right:32px}
+ body:not(.pc-content-standard) .content h1{font-size:calc(36px*var(--font-scale));margin-bottom:8px}
+ body:not(.pc-content-standard) .content h2{font-size:calc(26px*var(--font-scale))}
+ body:not(.pc-content-standard) .content h3{font-size:calc(19px*var(--font-scale))}
+ body:not(.pc-content-standard) .content .small{font-size:calc(13.5px*var(--font-scale))}
+ body:not(.pc-content-standard) .content p{line-height:1.65}
+ body:not(.pc-content-standard) .heading{margin-bottom:24px}
+ body:not(.pc-content-standard) .grid{grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+ body:not(.pc-content-standard) .area-grid{grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+ body:not(.pc-content-standard) .colour-grid{grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+ body:not(.pc-content-standard) .two{gap:18px}
+ body:not(.pc-content-standard) .card{padding:26px}
+ body:not(.pc-content-standard) .item{padding:16px 18px}
+ body:not(.pc-content-standard) .list{gap:12px}
+ body:not(.pc-content-standard) .settings-layout{grid-template-columns:280px minmax(0,1fr);gap:22px}
+ body:not(.pc-content-standard) .content table{width:100%;font-size:calc(15.5px*var(--font-scale))}
+ body:not(.pc-content-standard) .content input,body:not(.pc-content-standard) .content select,body:not(.pc-content-standard) .content textarea{padding:14px 15px}
+ body:not(.pc-content-standard) .content button{padding:11px 17px}
+ body:not(.pc-content-standard) .content button.small{padding:8px 12px}
+ body:not(.pc-content-standard) .stat{font-size:calc(38px*var(--font-scale))}
+ body.bc-reading:not(.pc-content-standard) .content{font-size:calc(17.5px*var(--font-scale));line-height:1.8}
+ body:not(.pc-content-standard) .content>*{min-width:0}
+ body:not(.pc-content-standard) .grid>*,body:not(.pc-content-standard) .two>*,body:not(.pc-content-standard) .settings-layout>*{min-width:0}
+ body:not(.pc-content-standard) .content img{max-width:100%}
+}
+@media(min-width:1800px){
+ body:not(.pc-content-standard) .content{padding:42px 44px 60px}
+ body:not(.pc-content-standard) .banner{margin:16px 44px 0}
+ body:not(.pc-content-standard) .footer{padding:20px 44px}
+ body:not(.pc-content-standard) .topbar{padding-left:44px;padding-right:44px}
+ body:not(.pc-content-standard) .grid{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+}
 </style>
 </head>
 <body>
@@ -911,7 +954,7 @@ const defaultState={version:2,accounts:[],staffMembers:[],staffActions:[],activi
   {id:4,title:'Quota Information',area:'Quota',visibleRoles:[],body:'# Quota\nQuota tracking and performance information lives here.'}],
  accent:'#e0b52d',colours:{...ORIGINAL_COLOURS},portalName:'New South Wales Staff Portal',
  portalSubtitle:'Staff Access',crestLetters:'NSW',portalIcon:'',portalIconShape:'rounded',portalIconFit:'cover',portalIconBg:'#101b2d',
- sidebarWidth:264,mobileSidebarWidth:220,cornerRadius:16,fontScale:1,glowIntensity:13,shadowIntensity:32,
+ sidebarWidth:264,mobileSidebarWidth:220,pcContentWidth:'wide',cornerRadius:16,fontScale:1,glowIntensity:13,shadowIntensity:32,
  topBarHeight:70,topBarSticky:true,showTopBar:true,defaultLandingPage:'Overview',
  welcomeMessage:'',footerText:'New South Wales Roleplay — Staff Portal',creditText:'Made by @Monsta',creditAtMonstaV:0,showCredit:true,loginHeading:'Welcome back',
  loginSubtext:'Sign in to access the shared NSW Roleplay staff portal.',
@@ -1069,7 +1112,7 @@ function applyTheme(){const p=me()?.preferences||{};const light=(p.theme||'dark'
  r.setProperty('--glow',(state.glowIntensity??13)+'%');r.setProperty('--shadow-a',String((state.shadowIntensity??32)/100));
  const speed=p.animationSpeed??state.animationSpeed??1;r.setProperty('--anim',String(speed===0?0.01:1/speed));
  const scale=(state.fontScale||1)*({small:.92,medium:1,large:1.08}[p.textSize||'medium']||1);r.setProperty('--font-scale',String(scale));
- document.body.classList.toggle('compact-layout',p.compactLayout??!!state.compactDefault);
+ document.body.classList.toggle('compact-layout',p.compactLayout??!!state.compactDefault);const pcw=p.pcContentWidth||state.pcContentWidth||'wide';document.body.classList.toggle('pc-content-standard',pcw==='standard');document.body.classList.toggle('pc-content-wide',pcw!=='standard');
  document.body.classList.toggle('reduced-motion',!!(p.reducedMotion??state.reducedMotion));
  const mo=effectiveMotion();document.body.dataset.motion=(p.reducedMotion||state.reducedMotion)?'off':mo.preset;document.body.dataset.transition=mo.transition||'rise';document.body.dataset.modal=mo.modalStyle||'pop';document.body.dataset.toast=mo.toastStyle||'rise';document.body.dataset.spinner=mo.spinner||'ring';
  r.setProperty('--page-dur',((mo.pageDuration??420)/1000)+'s');r.setProperty('--hover-lift',(-(mo.hoverLift??2))+'px');r.setProperty('--ripple-opacity',String((mo.rippleOpacity??55)/100));r.setProperty('--stagger',(mo.staggerDelay??45)+'ms');r.setProperty('--sidebar-angle',(mo.sidebarAngle??180)+'deg');r.setProperty('--btn-angle',(mo.buttonAngle??135)+'deg');
@@ -1289,7 +1332,8 @@ function settingsAppearance(){const c={...ORIGINAL_COLOURS,...(state.colours||{}
  switchRow('cursorTrail','Cursor trail','A soft trail follows the mouse for everyone.',false)+'</div>'+
  '<div class="card"><h3>Layout & motion</h3>'+
  rangeRow('sidebarWidth','Sidebar width','Width of the left navigation on desktop.',200,340,2,'px')+rangeRow('mobileSidebarWidth','Mobile sidebar width (mobile only)','Default width of the left sidebar drawer on phones only (screens up to 768px). Does not affect desktop or tablet layout. Staff can override it for themselves in My Settings or with the size buttons in the sidebar.',180,320,5,'px')+
- rangeRow('cornerRadius','Corner radius','How rounded cards and panels are.',0,30,1,'px')+
+ '<div class="settingline"><div><b>PC content width (PC only)</b><div class="small muted">Wide makes writing and cards fit the whole page area on computers (screens 1024px and up) with larger, easier-to-read text. Standard keeps the narrower centred column. Does not affect mobile or tablet. Staff can override it for themselves in My Settings.</div></div><select style="width:190px" onchange="setAdminSetting(\'pcContentWidth\',this.value)" aria-label="PC content width"><option value="wide" '+((state.pcContentWidth||'wide')!=='standard'?'selected':'')+'>Wide — full page</option><option value="standard" '+(state.pcContentWidth==='standard'?'selected':'')+'>Standard — centred</option></select></div>'+
+  rangeRow('cornerRadius','Corner radius','How rounded cards and panels are.',0,30,1,'px')+
  rangeRow('fontScale','Global text size','Text size for everyone (personal text size adds on top).',0.85,1.25,0.05,'×')+
  rangeRow('glowIntensity','Background glow','Strength of the accent glow behind the portal.',0,40,1,'%')+
  rangeRow('shadowIntensity','Card shadow','Depth of card shadows.',0,70,1,'%')+
@@ -1565,7 +1609,8 @@ function mySettingsInner(){const p=me()?.preferences||{};
  line('Reduced motion','Turn off animations and movement.',sw('reducedMotion',!!p.reducedMotion))+
  line('Animation speed','Your personal animation speed.','<select style="width:150px" onchange="setUserPreference(\'animationSpeed\',Number(this.value))">'+[[0.5,'Slow'],[1,'Normal'],[1.75,'Fast']].map(([v,l])=>'<option value="'+v+'" '+((p.animationSpeed??1)===v?'selected':'')+'>'+l+'</option>').join('')+'</select>')+
  line('Compact layout','Use tighter spacing to fit more content.',sw('compactLayout',p.compactLayout??!!state.compactDefault))+
- line('Text size','Adjust text size across the portal.','<select style="width:150px" onchange="setUserPreference(\'textSize\',this.value)">'+['small','medium','large'].map(s=>'<option '+(p.textSize===s?'selected':'')+'>'+s+'</option>').join('')+'</select>')+
+ line('PC content width','On a computer, Wide makes the writing fit the whole page area and easier to read. Standard keeps the narrower centred column. PC only — your phone and tablet stay exactly the same.','<select style="width:190px" onchange="setUserPreference(\'pcContentWidth\',this.value)"><option value="wide" '+(((p.pcContentWidth||state.pcContentWidth||'wide')!=='standard')?'selected':'')+'>Wide — full page</option><option value="standard" '+(((p.pcContentWidth||state.pcContentWidth)==='standard')?'selected':'')+'>Standard — centred</option></select>')+
+  line('Text size','Adjust text size across the portal.','<select style="width:150px" onchange="setUserPreference(\'textSize\',this.value)">'+['small','medium','large'].map(s=>'<option '+(p.textSize===s?'selected':'')+'>'+s+'</option>').join('')+'</select>')+
  line('Hide announcements','Hide announcements on your screen only.',sw('hideAnnouncements',!!p.hideAnnouncements))+
  line('Hide section description','Hide the description above workspace pages.',sw('hideAreaDescription',!!p.hideAreaDescription))+
  line('Remember my last section','Return to the last section you visited.',sw('rememberArea',!!p.rememberArea))+
@@ -3288,7 +3333,7 @@ const _mySettingsBatchC=mySettingsInner;mySettingsInner=function(){const base=_m
   +[['standard','Standard'],['compact','Compact'],['wide','Wide']].map(([v,l])=>'<option value="'+v+'" '+((p.bcDashboardLayout||'standard')===v?'selected':'')+'>'+l+'</option>').join('')+'</select>')
  +line('Larger touch targets','Bigger buttons and inputs (at least 48px) for you only.',sw('bcLargeTouch',!!p.bcLargeTouch))
  +line('Focus mode','Hide the sidebar and top bar. An exit button stays on screen.','<button class="secondary small" onclick="bcToggleFocus()">'+(p.bcFocusMode?'Turn off':'Turn on')+'</button>')
- +line('Reading mode','Narrower, larger text on content pages.','<button class="secondary small" onclick="bcToggleReading()">'+(p.bcReadingMode?'Turn off':'Turn on')+'</button>')
+ +line('Reading mode','Larger text on content pages.','<button class="secondary small" onclick="bcToggleReading()">'+(p.bcReadingMode?'Turn off':'Turn on')+'</button>')
  +line('Read page aloud','Text-to-speech for the current page, with a stop button.','<span class="toolbar"><button class="secondary small" onclick="bcSpeakPage()">🔊 Read aloud</button><button class="secondary small" onclick="bcStopSpeech()">⏹ Stop</button></span>')
  +'<p class="small muted">On mobile, a bottom navigation bar (Home, Directory, Search, My Settings, Menu) appears automatically.</p></div>'};
 const _settingsAccountsBatchC=settingsAccounts;settingsAccounts=function(){const base=_settingsAccountsBatchC();
@@ -26766,7 +26811,7 @@ setInterval(ensureFloatingMusicButton,1000);
    embed) and Audius full tracks; iTunes rows are labelled Preview
    and only shown as fallback. Personal only, nothing shared. */
 let musicYtPlayer=null,musicYtReady=false,musicYtPlaying=false,musicCurrent=null,musicYtTimer=null;
-const MUSIC_BUILD='Music no Spotify · 27 Dec 2026';
+const MUSIC_BUILD='PC full-width content · 28 Dec 2026';
 const MUSIC_INVIDIOUS=['inv.nadeko.net','invidious.nerdvpn.de','yt.chocolatemoo53.com','invidious.privacyredirect.com','invidious.perennialte.ch','invidious.reallyaweso.me','invidious.private.coffee','inv.tux.pizza','invidious.darkness.services','invidious.einfachzocken.eu'];
 const MUSIC_PIPED=['pipedapi.kavin.rocks','pipedapi.adminforge.de','pipedapi-libre.kavin.rocks','api.piped.yt','pipedapi.smnz.de','pipedapi.ducks.party'];
 function musicFetchTimeout(url,ms){
@@ -27324,6 +27369,12 @@ enhance30=function(){
 const _changelogCredit=changelogView;
 changelogView=function(){
  return (state.showCredit===false?'':'<div class="card" style="margin-bottom:16px"><h3>'+esc(portalCreditText())+'</h3><p class="muted">Portal credit added to the sign-in screen, sidebar bottom, footer/build marker and Help. Admins can edit or hide it in Settings &gt; Appearance &amp; Colours &gt; Portal identity.</p></div>')+_changelogCredit();
+};
+
+/* PC full-width content: Changelog entry. */
+const _changelogPcWide=changelogView;
+changelogView=function(){
+ return '<div class="card" style="margin-bottom:16px"><h3>🖥️ PC full-width content</h3><p class="muted">On a computer the writing and cards now fit the whole page area beside the sidebar, with slightly larger, easier-to-read text. Mobile and tablet are unchanged. Prefer the old narrower column? Choose Standard under My Settings &gt; PC content width (admins can set the default in Settings &gt; Appearance &amp; Colours &gt; Layout &amp; motion). Build: '+esc(MUSIC_BUILD)+'.</p></div>'+_changelogPcWide();
 };
 
 bootSharedPortal();
