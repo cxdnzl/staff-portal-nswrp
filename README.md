@@ -3921,3 +3921,29 @@ Layout & motion > PC content width (PC only).
   before, and the cursor trail uses the same matching colours.
 - Settings search finds it by searching **mouse glow**, **match** or
   **auto**.
+
+## Collapsible sections for everyone (28 Dec 2026)
+
+- Everyone can collapse sections — not only admins. Every signed-in
+  role (Viewer, General Staff, IA, Leadership, Quota, Editor, Admin)
+  can collapse/expand the sidebar meaning-based sections (Main,
+  People & Staff, Training & Exams, Operations, Records & Reports,
+  Resources, Community, Admin & Management when visible to that
+  person, Custom Pages, Favourites, Recent) by tapping the section
+  heading chevron. Expand all / Collapse all buttons in the sidebar
+  are visible to everyone, on PC and in the mobile drawer.
+- Major page content sections/cards also get a chevron on their
+  heading, with Expand all / Collapse all at the top of pages that
+  have sections. Header buttons are keyboard accessible with
+  `aria-expanded` / `aria-controls`.
+- Collapse choices are saved per person only (personal preferences
+  plus a local fallback) — never shared and never admin-controlled.
+  The section containing the page you are on auto-expands, and
+  sidebar / Ctrl-K search still finds pages in collapsed sections.
+  Settings search auto-expands page sections so the setting it jumps
+  to is never hidden.
+- No permission changes: collapsing never reveals admin-only pages
+  or Settings to normal staff. Admin Settings sections remain
+  admin-only; an admin's collapse choices are personal like
+  everyone else's. A "Collapsible sections" card in My Settings
+  explains it and offers Expand/Collapse all sidebar sections.

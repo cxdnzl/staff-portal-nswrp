@@ -930,6 +930,23 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  body:not(.pc-content-standard) .topbar{padding-left:44px;padding-right:44px}
  body:not(.pc-content-standard) .grid{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
 }
+
+/* Collapsible sections for everyone (Lucas 28 Dec): sidebar + page cards.
+   Personal per person, every role. No permission changes. */
+.navlabel .nav-sec-toggle{min-height:34px;border-radius:8px}
+.navlabel .nav-sec-toggle:focus-visible,.collapse-sec-toggle:focus-visible,.collapse-all-tools button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.nav-sec-tools button{min-height:34px}
+.collapse-all-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.collapse-all-tools .collapse-all-label{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.collapse-all-tools button{padding:7px 12px;font-size:12px}
+.card.collapsible-card>.collapse-head-row{cursor:pointer}
+.collapse-sec-toggle{float:right;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;margin:-4px -4px 4px 10px;padding:0;border-radius:9px;background:transparent;border:1px solid var(--line);color:inherit;box-shadow:none;cursor:pointer;font-size:15px;line-height:1}
+.collapse-sec-toggle:hover{border-color:var(--accent);transform:none;filter:none}
+.collapse-sec-chev{display:inline-block;transition:transform calc(.25s*var(--anim,1)) ease}
+.card.collapsible-card.collapsed-card .collapse-sec-chev{transform:rotate(-90deg)}
+.card.collapsible-card.collapsed-card>.collapse-body{display:none}
+@media print{.collapse-all-tools,.collapse-sec-toggle{display:none!important}.card.collapsible-card.collapsed-card>.collapse-body{display:block!important}}
+@media(max-width:768px){.navlabel .nav-sec-toggle{min-height:40px}.collapse-sec-toggle{width:40px;height:40px}}
 </style>
 </head>
 <body>
@@ -26949,7 +26966,7 @@ setInterval(ensureFloatingMusicButton,1000);
    embed) and Audius full tracks; iTunes rows are labelled Preview
    and only shown as fallback. Personal only, nothing shared. */
 let musicYtPlayer=null,musicYtReady=false,musicYtPlaying=false,musicCurrent=null,musicYtTimer=null;
-const MUSIC_BUILD='Mouse glow matches portal colours · 28 Dec 2026';
+const MUSIC_BUILD='Collapsible sections for everyone · 28 Dec 2026';
 const MUSIC_INVIDIOUS=['inv.nadeko.net','invidious.nerdvpn.de','yt.chocolatemoo53.com','invidious.privacyredirect.com','invidious.perennialte.ch','invidious.reallyaweso.me','invidious.private.coffee','inv.tux.pizza','invidious.darkness.services','invidious.einfachzocken.eu'];
 const MUSIC_PIPED=['pipedapi.kavin.rocks','pipedapi.adminforge.de','pipedapi-libre.kavin.rocks','api.piped.yt','pipedapi.smnz.de','pipedapi.ducks.party'];
 function musicFetchTimeout(url,ms){
@@ -27527,7 +27544,204 @@ changelogView=function(){
  return '<div class="card" style="margin-bottom:16px"><h3>🖱️ Mouse glow matches portal colours</h3><p class="muted">The colour that follows your mouse now matches the portal automatically: switch theme preset (for example Midnight Purple · Hot Pink Gradient gives a pink and purple glow), change the custom accent, or switch area and the glow changes colour smoothly with it. It is on by default under Settings &gt; Motion &gt; Match portal colours (auto), and in My Settings for your own override. Picking a manual colour turns auto off until you turn it back on. Build: '+esc(MUSIC_BUILD)+'.</p></div>'+_changelogMouseGlowMatch();
 };
 
+
+/* ===== Collapsible sections for everyone — not only admins (Lucas 28 Dec) =====
+   Every signed-in role (Viewer / General Staff / IA / Leadership / Quota /
+   Editor / Admin) can collapse and expand:
+   1. Sidebar meaning-based sections (Main, People & Staff, Training & Exams,
+      Operations, Records & Reports, Resources, Community, Admin & Management
+      when visible to that person, Custom Pages, Favourites, Recent,
+      area-featured) via the section header chevron, plus Expand all /
+      Collapse all buttons that are visible to everyone.
+   2. Major page content sections/cards via a chevron on the section heading,
+      plus Expand all / Collapse all for the page.
+   State is PERSONAL per person (preferences + a local fallback), never shared
+   and never admin-controlled. Collapsing never reveals anything: admin-only
+   pages/settings stay hidden from normal staff exactly as before, and the
+   active page's sidebar section always auto-expands. Sidebar/Ctrl-K search
+   reads the page list, not the collapsed DOM, so search still finds pages in
+   collapsed sections. Settings search auto-expands page sections so the
+   setting it jumps to is never hidden. Keyboard: header buttons are native
+   buttons with aria-expanded / aria-controls. */
+function collapseLocalKey(kind){return 'nswrp-collapse-'+kind+'-'+(state.current||'guest')}
+function collapseReadLocal(kind){try{const v=JSON.parse(localStorage.getItem(collapseLocalKey(kind))||'{}');return v&&typeof v==='object'?v:{}}catch(e){return{}}}
+function collapseMap(kind){
+ const pref=(me()?.preferences?.[kind])||{};
+ return {...collapseReadLocal(kind),...pref};
+}
+function collapseSaveMap(kind,map){
+ const a=me();if(!a)return;
+ a.preferences=a.preferences||{};a.preferences[kind]=map;
+ try{localStorage.setItem(collapseLocalKey(kind),JSON.stringify(map))}catch(e){}
+ save({shared:false});
+}
+/* --- Sidebar sections: everyone, personal state --- */
+navCollapsedMap=function(){return collapseMap('navCollapsed')};
+function collapsePreserveSidebar(fn,focusGroupId){
+ const sb=document.querySelector('.sidebar');const top=sb?sb.scrollTop:0;
+ fn();
+ const sb2=document.querySelector('.sidebar');if(sb2)sb2.scrollTop=top;
+ if(focusGroupId){const btn=document.querySelector('.navlabel[data-group-id="'+CSS.escape(focusGroupId)+'"] .nav-sec-toggle');if(btn)btn.focus({preventScroll:true})}
+}
+toggleNavSection=function(id){
+ const a=me();if(!a)return; /* no admin check: every signed-in staff member */
+ const map={...collapseMap('navCollapsed')};
+ const group=navItems().find(g=>g.group.id===id);
+ const containsActive=!!(group&&(group.items||[]).includes(state.page));
+ const effectiveCollapsed=!!map[id]&&!containsActive;
+ map[id]=!effectiveCollapsed;
+ collapseSaveMap('navCollapsed',map);
+ collapsePreserveSidebar(()=>render(),id);
+};
+setAllNavSections=function(collapsed){
+ const a=me();if(!a)return; /* visible to and usable by everyone */
+ const map={...collapseMap('navCollapsed')};
+ navItems().forEach(({group})=>{map[group.id]=!!collapsed});
+ collapseSaveMap('navCollapsed',map);
+ collapsePreserveSidebar(()=>render(),null);
+ const tools=document.querySelector('.nav-sec-tools button');if(tools)tools.focus({preventScroll:true});
+};
+/* --- Page content sections/cards: everyone, personal state --- */
+function contentCollapseKey(page,heading,occ){return page+'\u0001'+heading+'\u0001'+occ}
+function applyContentCardState(card,collapsed){
+ card.classList.toggle('collapsed-card',!!collapsed);
+ const btn=card.querySelector(':scope .collapse-sec-toggle');
+ if(btn){btn.setAttribute('aria-expanded',String(!collapsed));
+  btn.title=(collapsed?'Expand':'Collapse')+' this section';
+  btn.setAttribute('aria-label',(collapsed?'Expand':'Collapse')+' section: '+(card.dataset.collapseHeading||''))}
+}
+function toggleContentSection(btn){
+ const card=btn.closest('.card');if(!card||!me())return;
+ const key=card.dataset.collapseKey;if(!key)return;
+ const map={...collapseMap('contentCollapsed')};
+ map[key]=!card.classList.contains('collapsed-card');
+ collapseSaveMap('contentCollapsed',map);
+ applyContentCardState(card,map[key]);
+}
+function setAllContentSections(collapsed){
+ if(!me())return;
+ const map={...collapseMap('contentCollapsed')};
+ document.querySelectorAll('#pageContent .card.collapsible-card').forEach(card=>{
+  if(card.dataset.collapseKey)map[card.dataset.collapseKey]=!!collapsed;
+  applyContentCardState(card,!!collapsed);
+ });
+ collapseSaveMap('contentCollapsed',map);
+}
+function enhanceCollapsibleSections(){
+ if(!state.current||!me())return;
+ /* Sidebar: label the everyone-controls for keyboard/screen-reader users */
+ document.querySelectorAll('.nav-sec-tools button').forEach(b=>{
+  b.type='button';
+  const collapse=/collapse/i.test(b.textContent);
+  b.setAttribute('aria-label',(collapse?'Collapse':'Expand')+' all sidebar sections (just for you)');
+  b.title=(collapse?'Collapse':'Expand')+' all sidebar sections — saved for you only';
+ });
+ document.querySelectorAll('.navlabel[data-group-id]').forEach((label,i)=>{
+  const btn=label.querySelector('.nav-sec-toggle');if(!btn)return;
+  btn.type='button';
+  const title=label.dataset.groupTitle||'section';
+  const expanded=btn.getAttribute('aria-expanded')!=='false';
+  btn.title=(expanded?'Collapse':'Expand')+' '+title+' — saved for you only';
+  btn.setAttribute('aria-label',(expanded?'Collapse':'Expand')+' '+title+' section');
+  const nav=label.nextElementSibling;
+  if(nav&&nav.classList.contains('nav-sec-items')){
+   if(!nav.id)nav.id='nav-sec-items-'+i;
+   btn.setAttribute('aria-controls',nav.id);
+  }
+ });
+ /* Page content cards */
+ const root=document.getElementById('pageContent');if(!root)return;
+ const map=collapseMap('contentCollapsed');
+ const seenHeadings={};
+ let made=0;
+ [...root.querySelectorAll('.card')].forEach(card=>{
+  if(card.classList.contains('collapsible-card')){made++;return}
+  if(card.parentElement&&card.parentElement.closest('.card'))return; /* top-level cards only */
+  if(card.classList.contains('clickable')||card.hasAttribute('onclick'))return;
+  const heading=[...card.querySelectorAll('h2,h3,h4')].find(h=>h.closest('.card')===card&&h.textContent.trim().length>=2&&h.textContent.trim().length<=140);
+  if(!heading)return;
+  if(heading.closest('button,a'))return;
+  /* top-level node that contains the heading stays visible (with any
+     action buttons beside the heading); everything else becomes the body */
+  let headRow=heading;
+  while(headRow.parentElement&&headRow.parentElement!==card)headRow=headRow.parentElement;
+  const bodyNodes=[...card.childNodes].filter(n=>n!==headRow&&!(n.nodeType===3&&!n.textContent.trim()));
+  if(!bodyNodes.length)return;
+  const headingText=heading.textContent.replace(/\s+/g,' ').trim();
+  const occ=seenHeadings[headingText]||0;seenHeadings[headingText]=occ+1;
+  const key=contentCollapseKey(state.page||'',headingText,occ);
+  const body=document.createElement('div');
+  body.className='collapse-body';
+  body.id='collapse-body-'+Math.random().toString(36).slice(2,9);
+  card.insertBefore(body,bodyNodes[0]);
+  bodyNodes.forEach(n=>body.appendChild(n));
+  headRow.classList.add('collapse-head-row');
+  const btn=document.createElement('button');
+  btn.type='button';btn.className='collapse-sec-toggle';
+  btn.innerHTML='<span class="collapse-sec-chev" aria-hidden="true">▾</span>';
+  btn.setAttribute('aria-controls',body.id);
+  btn.addEventListener('click',e=>{e.stopPropagation();toggleContentSection(btn)});
+  heading.insertBefore(btn,heading.firstChild);
+  headRow.addEventListener('click',e=>{
+   if(e.target===headRow||e.target===heading)toggleContentSection(btn);
+  });
+  card.classList.add('collapsible-card');
+  card.dataset.collapseKey=key;
+  card.dataset.collapseHeading=headingText;
+  applyContentCardState(card,!!map[key]);
+  made++;
+ });
+ if(made>=2&&!root.querySelector(':scope > .collapse-all-tools')){
+  const tools=document.createElement('div');
+  tools.className='collapse-all-tools';
+  tools.innerHTML='<span class="collapse-all-label">Sections</span>'
+   +'<button type="button" class="secondary" aria-label="Expand all sections on this page (just for you)">Expand all</button>'
+   +'<button type="button" class="secondary" aria-label="Collapse all sections on this page (just for you)">Collapse all</button>'
+   +'<span class="small muted">Tap a section heading chevron to collapse it — saved for you only, every role.</span>';
+  const [expandBtn,collapseBtn]=tools.querySelectorAll('button');
+  expandBtn.addEventListener('click',()=>setAllContentSections(false));
+  collapseBtn.addEventListener('click',()=>setAllContentSections(true));
+  root.insertBefore(tools,root.firstChild);
+ }
+}
+const _renderCollapsible=render;
+render=function(){
+ _renderCollapsible();
+ try{enhanceCollapsibleSections()}catch(e){console.warn('Collapsible sections enhance failed',e)}
+};
+/* Settings search must never land on a hidden (collapsed) setting */
+if(typeof jumpToSetting==='function'){
+ const _jumpToSettingCollapse=jumpToSetting;
+ jumpToSetting=function(section,title){
+  _jumpToSettingCollapse(section,title);
+  setTimeout(()=>setAllContentSections(false),30);
+ };
+}
+if(typeof jumpToMySetting==='function'){
+ const _jumpToMySettingCollapse=jumpToMySetting;
+ jumpToMySetting=function(title){
+  _jumpToMySettingCollapse(title);
+  setTimeout(()=>setAllContentSections(false),30);
+ };
+}
+/* My Settings card for everyone explaining + controlling collapse */
+const _mySettingsCollapsible=mySettingsInner;
+mySettingsInner=function(){
+ return '<div class="card" style="margin-bottom:16px"><h3>▾ Collapsible sections</h3>'
+  +'<p class="small muted">Everyone can collapse sections — not only admins. Tap a sidebar section heading (Main, People &amp; Staff, Operations…) or the chevron on a page section to collapse or expand it. Your choices are saved for you only and never change what anyone else sees. Search still finds pages in collapsed sections, and the section for the page you are on opens automatically.</p>'
+  +'<div class="toolbar" style="flex-wrap:wrap">'
+  +'<button class="secondary" onclick="setAllNavSections(false)">Expand all sidebar sections</button>'
+  +'<button class="secondary" onclick="setAllNavSections(true)">Collapse all sidebar sections</button>'
+  +'</div></div>'
+  +_mySettingsCollapsible();
+};
+const _changelogCollapsible=changelogView;
+changelogView=function(){
+ return '<div class="card" style="margin-bottom:16px"><h3>▾ Collapsible sections for everyone</h3><p class="muted">Everyone can now collapse sections, not only admins: tap a sidebar section heading (Main, People &amp; Staff, Training &amp; Exams, Operations, Records &amp; Reports, Resources, Community, Custom Pages, Favourites, Recent) or the chevron on a page section card to collapse or expand it, with Expand all / Collapse all in the sidebar and at the top of pages with sections. Your choices are saved for you only, search still finds pages in collapsed sections, and the section for the page you are on opens automatically. Nothing about who can see admin pages or Settings has changed. Build: '+esc(MUSIC_BUILD)+'.</p></div>'+_changelogCollapsible();
+};
+
 bootSharedPortal();
+
 
 </script>
 </body>
