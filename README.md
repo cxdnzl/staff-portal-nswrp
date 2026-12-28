@@ -3876,3 +3876,25 @@ Layout & motion > PC content width (PC only).
 - Settings search finds it by searching **midnight**, **purple**, **pink**
   or **gradient**. Normal staff see the theme once applied but not the
   admin-only Settings section.
+
+## Right-click edit text (28 Dec 2026)
+
+- Right-click (or long-press on touch) any already-created text —
+  announcements/messages, events, exams, training, roster shifts,
+  suggestions, "Everything in…" items (including seeded examples) and
+  other data-backed entries — and choose **✏️ Edit this text** at the
+  top of the menu. It opens that item's existing editor prefilled with
+  its title/body, and saving uses the normal shared save path
+  (Saved / save-pending feedback) so edits persist after reload.
+- The announcement banner text and custom/top-bar page text open their
+  real editors too. Other plain text can be edited by Admins; the edit
+  is stored scoped to that page and that occurrence, so identical text
+  elsewhere is untouched.
+- Permissions are unchanged: Admins can edit any text, Editors use the
+  editors their role already allows, and normal staff can only edit
+  their own items (e.g. their own suggestions). Settings/admin-only
+  text stays admin-only. Text inputs keep the normal browser
+  right-click menu, and Shift + right-click always gives the browser
+  menu. Right-clicking empty space still opens the Add things menu.
+- In edit pop-ups, Ctrl/⌘ + Enter saves and Esc cancels. Everything
+  items now edit title and details together in one pop-up.

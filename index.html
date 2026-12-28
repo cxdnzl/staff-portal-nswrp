@@ -1002,7 +1002,7 @@ const defaultState={version:2,accounts:[],staffMembers:[],staffActions:[],activi
  bjBookings:null,bjLostFound:null,bjVisitors:null,bjSafety:null,bjResources:null,bjTemplates:null,showDutyBoard:true,showBookings:true,showLostFound:true,showVisitorLog:true,showSafety:true,showTemplates:true,
  bkMessages:null,bkNotices:null,bkPhotos:null,bkPhotoTheme:null,bkCountdowns:null,bkBookmarks:null,bkQuotes:null,bkQuotePin:null,showInbox:true,showNoticeboard:true,showPhotoContest:true,showCountdowns:true,showBookmarks:true,showDailyQuote:true,showOverviewQuote:true,
  blOnboardTasks:null,blOffboardTasks:null,blOffboards:null,blProbations:null,blLicences:null,blUniforms:null,blUniformOrders:null,blCarpools:null,blLicenceAlertDays:30,blProbationMonths:3,showOnboarding:true,showOffboarding:true,showProbation:true,showLicences:true,showUniform:true,showCarpool:true,
- current:null,selectedArea:'General Staff',page:'Overview',contentEdits:{}};
+ current:null,selectedArea:'General Staff',page:'Overview',contentEdits:{},contentEditsScoped:{}};
 let state=structuredClone(defaultState);
 let authMode='login',authUser=null,settingsSection='appearance',directoryQuery='',directoryRank='',actionQuery='',actionTypeFilter='',auditQuery='',auditUser='',dismissedBanner=false,tourShown=false;
 function esc(s=''){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -1036,7 +1036,7 @@ function openModal(html){document.getElementById('modal-root').innerHTML='<div c
 function closeModal(){document.getElementById('modal-root').innerHTML='';modalCallback=null}
 function confirmAction(title,msg,cb,danger=true){modalCallback=cb;openModal('<h2>'+esc(title)+'</h2><p class="muted" style="line-height:1.6">'+esc(msg)+'</p><div class="actions"><button class="secondary" onclick="closeModal()">Cancel</button><button class="'+(danger?'danger':'')+'" onclick="runModalCallback()">Yes, continue</button></div>')}
 function runModalCallback(){const cb=modalCallback;closeModal();if(cb)cb()}
-function promptAction(title,value,cb){modalCallback=cb;openModal('<h2>'+esc(title)+'</h2><label>Value</label><input id="promptValue" value="'+esc(value||'')+'" onkeydown="if(event.key===\'Enter\')submitPrompt()"><div class="actions"><button class="secondary" onclick="closeModal()">Cancel</button><button onclick="submitPrompt()">Save</button></div>');setTimeout(()=>document.getElementById('promptValue')?.focus(),60)}
+function promptAction(title,value,cb){modalCallback=cb;const v=String(value||'');const long=v.length>80||v.includes('\n');openModal('<h2>'+esc(title)+'</h2><label>Text</label>'+(long?'<textarea id="promptValue" rows="6">'+esc(v)+'</textarea>':'<input id="promptValue" value="'+esc(v)+'" onkeydown="if(event.key===\'Enter\')submitPrompt()">')+'<div class="small muted" style="margin-top:6px">Ctrl/⌘ + Enter to save · Esc to cancel</div><div class="actions"><button class="secondary" onclick="closeModal()">Cancel</button><button onclick="submitPrompt()">Save</button></div>');setTimeout(()=>{const el=document.getElementById('promptValue');if(el){el.focus();try{el.setSelectionRange(el.value.length,el.value.length)}catch(e){}}},60)}
 function submitPrompt(){const v=document.getElementById('promptValue').value;const cb=modalCallback;closeModal();if(cb)cb(v)}
 const SOUND_PACKS={classic:{click:[660],hover:[880],success:[660,880,990],error:[220,180],nav:[520,660],type:'sine'},soft:{click:[440],hover:[550],success:[523,659,784],error:[196,165],nav:[392,523],type:'sine'},arcade:{click:[880,1320],hover:[990],success:[784,988,1175,1568],error:[330,262,196],nav:[659,988],type:'square'},radio:{click:[1200,900],hover:[1000],success:[900,1200,900],error:[500,500],nav:[800,1100],type:'triangle'},chime:{click:[1047],hover:[1319],success:[1047,1319,1568],error:[392,330],nav:[784,1047],type:'sine'},silent:{click:[],hover:[],success:[],error:[],nav:[],type:'sine'},police:{click:[880,660],hover:[740],success:[660,880,660,880],error:[440,440],nav:[880,660],type:'triangle'},nature:{click:[523,659],hover:[587],success:[523,659,784,1047],error:[349,330],nav:[440,659],type:'sine'},retro:{click:[440,880],hover:[660],success:[523,784,1047],error:[262,196],nav:[392,784],type:'square'},dispatch:{click:[990,990],hover:[880],success:[990,1320,990],error:[660,660],nav:[880,1175],type:'triangle'},bell:{click:[1568],hover:[2093],success:[1568,2093,2637],error:[784,659],nav:[1319,1568],type:'sine'}};
 function effectiveSound(){const p=me()?.preferences||{};return{pack:p.soundPack||state.sound?.pack||'classic',pitch:(p.soundPitch??state.sound?.pitch??100)/100,hover:p.soundHover??state.sound?.hover??false,success:state.sound?.success!==false,error:state.sound?.error!==false,nav:state.sound?.nav!==false}}
@@ -1634,15 +1634,15 @@ function mySettingsInner(){const p=me()?.preferences||{};
  line('Show sidebar search','Search box at the top of the sidebar. Hide it for you only.',sw('showSidebarSearch',p.showSidebarSearch!==false))+
  line('Mobile sidebar size','Make the left sidebar smaller on your phone. Small 190px, Medium 220px, Large 280px, or use the slider. Applies instantly and only for you.','<div style="min-width:190px"><div class="sidebar-size-tools" style="display:flex">'+[['Small',190],['Medium',220],['Large',280]].map(([l,v])=>'<button type="button" class="secondary small" onclick="setMobileSidebarPreset('+v+')">'+l+'</button>').join('')+'</div><div class="row" style="flex-wrap:nowrap;margin-top:8px"><input type="range" min="180" max="320" step="5" value="'+mobileSidebarWidthPx()+'" aria-label="My mobile sidebar width" oninput="setMobileSidebarWidth(this.value)" onchange="setMobileSidebarPreset(this.value)"><span class="pill grey">'+mobileSidebarWidthPx()+'px</span></div></div>')+
  line('Slim sidebar on mobile','Icon-style narrow sidebar with tiny labels on your phone. Tap Normal in the sidebar to expand.',sw('mobileSidebarSlim',!!p.mobileSidebarSlim))+
- line('Right-click add menu','Right-click anywhere for quick add options. Turn off for you only.',sw('rightClickMenu',p.rightClickMenu!==false))+
+ line('Right-click add menu','Right-click any created text to edit it, or anywhere else for quick add options. Turn off for you only.',sw('rightClickMenu',p.rightClickMenu!==false))+
  '</div>'}
 function setUserPreference(key,value){if(!me())return;me().preferences=me().preferences||{};me().preferences[key]=value;save({shared:false});render()}
 function setPreference(key,value){setUserPreference(key,value)}
 function saveDisplayName(){if(!me())return;me().displayName=document.getElementById('myDisplayName').value.trim().slice(0,50);save({shared:false});render();toast('Display name saved.')}
-function applyContentEdits(){const edits=state.contentEdits||{};if(!Object.keys(edits).length)return;
- document.querySelectorAll('#app h1,#app h2,#app h3,#app p,#app b,#app span').forEach(el=>{if(el.children.length===0&&edits[el.textContent])el.textContent=edits[el.textContent]})}
-document.addEventListener('contextmenu',e=>{if(typeof rcMenuEnabled==='function'&&rcMenuEnabled())return;if(!isAdmin()||!state.current)return;const el=e.target.closest('h1,h2,h3,p,b,span');if(!el||el.children.length||!el.textContent.trim()||el.closest('button,input,textarea,select'))return;
- e.preventDefault();const old=el.textContent;promptAction('Edit text (admin)',old,v=>{if(v.trim()&&v!==old){state.contentEdits=state.contentEdits||{};state.contentEdits[old]=v.trim();save();render();toast('Text updated for everyone.')}})});
+function rcLeafTextEls(){return [...document.querySelectorAll('#app h1,#app h2,#app h3,#app h4,#app h5,#app h6,#app p,#app b,#app strong,#app span,#app div,#app td,#app th,#app li,#app label,#app small,#app em')].filter(el=>el.children.length===0&&el.textContent.trim()&&!el.closest('button,input,textarea,select,.rc-menu,#modal-root'))}
+function applyContentEdits(){const edits=state.contentEdits||{};const scoped=state.contentEditsScoped||{};if(!Object.keys(edits).length&&!Object.keys(scoped).length)return;
+ const seen={};rcLeafTextEls().forEach(el=>{const txt=el.textContent;const occ=seen[txt]||0;seen[txt]=occ+1;const key=(state.page||'')+'\u0001'+txt+'\u0001'+occ;if(scoped[key]!==undefined)el.textContent=scoped[key];else if(edits[txt])el.textContent=edits[txt]})}
+document.addEventListener('contextmenu',e=>{if(e.shiftKey||(typeof rcMenuEnabled==='function'&&rcMenuEnabled()))return;if(!state.current||(e.target.closest&&e.target.closest('input,textarea,select,[contenteditable="true"]')))return;const found=(typeof rcFindEditTarget==='function')?rcFindEditTarget(e.target):null;if(!found)return;e.preventDefault();rcOpenEditTarget(found)});
 
 
 function moveWidget(i,dir){if(!isAdmin())return;const order=[...(state.widgetOrder||defaultState.widgetOrder)];const j=i+dir;if(j<0||j>=order.length)return;[order[i],order[j]]=[order[j],order[i]];state.widgetOrder=order;save();render()}
@@ -25116,14 +25116,91 @@ function rcGuard(ok,msg){if(ok)return true;toast(msg||'That option is not availa
 function rcAddHeading(){if(!rcGuard(isAdmin(),'Only Admins can add sidebar headings.'))return;promptAction('New sidebar heading','',v=>{const title=(v||'').trim().slice(0,40);if(!title)return;if((state.sidebarGroups||[]).some(g=>g.title.toLowerCase()===title.toLowerCase()))return toast('That heading already exists.');state.sidebarGroups.push({id:uid('group'),title,items:[]});logActivity('Created sidebar heading '+title);save();render();toast('Heading added for everyone.')})}
 function rcRefreshData(){toast('Refreshing portal data…');Promise.resolve(typeof refreshProfiles==='function'?refreshProfiles():null).then(()=>{render();toast('Portal data refreshed.')}).catch(()=>{render();toast('Refresh failed — check your connection.')})}
 function rcCopy(text){const done=()=>toast('Copied: '+text);if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done).catch(()=>toast(text));else toast(text)}
-function rcEditText(el){if(!rcGuard(isAdmin(),'Only Admins can edit text.'))return;const old=el.textContent;promptAction('Edit text (admin)',old,v=>{if(v.trim()&&v!==old){state.contentEdits=state.contentEdits||{};state.contentEdits[old]=v.trim();save();render();toast('Text updated for everyone.')}})}
+function rcEditFnName(btn){const oc=(btn&&btn.getAttribute&&btn.getAttribute('onclick'))||'';const m=oc.match(/^\s*([A-Za-z_$][\w$]*)\s*\(([\s\S]*)\)\s*;?\s*$/);return m?{name:m[1],args:m[2].trim()}:null}
+function rcIsEditButton(btn){const f=rcEditFnName(btn);if(!f||!f.args)return false;if(/add|new|delete|save|duplicate|toggle|remove|archive/i.test(f.name))return false;return /edit/i.test(f.name)||f.name==='openStaffForm'}
+function rcCanUseEditButton(btn){const f=rcEditFnName(btn);if(!f)return false;if(isAdmin()||canEdit())return true;if(f.name==='editSuggestion')return true;if(typeof suggCanManage==='function'&&suggCanManage()&&f.name==='editSuggestion')return true;return false}
+function rcFindDataEditButton(target){
+ if(!target||!target.closest||target.closest('input,textarea,select,[contenteditable="true"],.rc-menu,#modal-root,.sidebar'))return null;
+ let node=target;
+ while(node&&node!==document.body){
+  if(node.matches&&node.matches('.item,tr,li,.card,article,section')){
+   const btns=[...node.querySelectorAll('button[onclick],a[onclick]')].filter(b=>rcIsEditButton(b)&&rcCanUseEditButton(b)&&(!b.getClientRects||b.getClientRects().length));
+   const distinct=[...new Map(btns.map(b=>[b.getAttribute('onclick'),b])).values()];
+   if(distinct.length===1)return distinct[0];
+   if(distinct.length>1&&node.matches('.item,tr,li')){
+    const labelled=distinct.find(b=>/edit|✎|✏/i.test(b.textContent||''));
+    if(labelled)return labelled;
+   }
+   if(node.matches('.card,article,section')&&distinct.length>1)return null;
+  }
+  if(node.id==='app')break;
+  node=node.parentElement;
+ }
+ return null;
+}
+function rcFindTextEl(target){
+ if(!target||!target.closest||target.closest('input,textarea,select,button,a,[contenteditable="true"],.rc-menu,#modal-root,.sidebar,.topbar'))return null;
+ let node=target;
+ while(node&&node!==document.body){
+  if(node.children&&node.children.length===0&&node.textContent&&node.textContent.trim()&&node.textContent.trim().length<=2000&&node.matches&&node.matches('h1,h2,h3,h4,h5,h6,p,b,strong,span,div,td,th,li,label,small,em'))return node;
+  if(node.id==='app')break;
+  node=node.parentElement;
+ }
+ return null;
+}
+function rcFindEditTarget(target){
+ if(!state.current||!me())return null;
+ if(target&&target.closest&&target.closest('.banner')&&isAdmin()){
+  const el=rcFindTextEl(target);
+  if(el&&el.textContent.trim()!=='Announcement')return{kind:'announcement',el};
+ }
+ const btn=rcFindDataEditButton(target);
+ if(btn)return{kind:'data',btn};
+ const pg=state.page||'';
+ if(pg.startsWith('page:')&&typeof canEditPage==='function'&&canEditPage()&&rcFindTextEl(target))return{kind:'page',id:pg.slice(5)};
+ if(pg.startsWith('top:')&&isAdmin()&&rcFindTextEl(target))return{kind:'top',id:pg.slice(4)};
+ if(isAdmin()){
+  const el=rcFindTextEl(target);
+  if(el)return{kind:'text',el};
+ }
+ return null;
+}
+function rcOpenEditTarget(found){
+ if(!found)return;
+ if(found.kind==='data'){found.btn.click();return}
+ if(found.kind==='page'){openPageEditor(found.id);return}
+ if(found.kind==='top'){editTopBarPage(found.id);return}
+ if(found.kind==='announcement'){
+  if(!rcGuard(isAdmin(),'Only Admins can edit the announcement.'))return;
+  promptAction('✏️ Edit announcement text',state.announcementMessage||'',v=>{const t=v.trim();if(!t||t===state.announcementMessage)return;state.announcementMessage=t;dismissedBanner=false;if(typeof logActivity==='function')logActivity('Edited announcement banner (right-click)');save();render();toast('Announcement updated for everyone ✓')});
+  return;
+ }
+ rcEditText(found.el);
+}
+function rcEditText(el){
+ if(!rcGuard(isAdmin(),'Only Admins can edit this text.'))return;
+ const old=el.textContent;
+ const leaves=(typeof rcLeafTextEls==='function')?rcLeafTextEls():[];
+ let occ=0,seenOld=0;
+ for(const leaf of leaves){if(leaf===el){occ=seenOld;break}if(leaf.textContent===old)seenOld++}
+ promptAction('✏️ Edit this text',old,v=>{
+  const t=v.trim();if(!t||t===old)return;
+  state.contentEdits=state.contentEdits||{};state.contentEditsScoped=state.contentEditsScoped||{};
+  const page=state.page||'';
+  let key=null;
+  for(const k of Object.keys(state.contentEditsScoped)){if(k.startsWith(page+'\u0001')&&state.contentEditsScoped[k]===old){key=k;break}}
+  if(!key)key=page+'\u0001'+old+'\u0001'+occ;
+  state.contentEditsScoped[key]=t;
+  if(typeof logActivity==='function')logActivity('Edited text on '+page+' (right-click)');
+  save();render();toast('Text updated for everyone ✓');
+ });
+}
 function rcAddBlock(kind){const pg=(state.pages||[]).find(x=>String(x.id)===String((state.page||'').slice(5)));if(!pg||!rcGuard(canEditPage(),'Page editing is not available for your role.'))return;openPageEditor(pg.id);setTimeout(()=>{if(kind==='heading')insertText('\n# New heading\n');else if(kind==='callout')insertText('\n> [!] Important note\n');else insertText('\nWrite something…\n')},80)}
 function rcMenuItems(target){
  const items=[];const add=(icon,label,fn,hint)=>items.push({icon,label,fn,hint:hint||''});
  const sep=()=>items.push({sep:true});
  const admin=isAdmin(),editor=canEdit();
- const textEl=target&&target.closest?target.closest('h1,h2,h3,p,b,span'):null;
- const editableText=textEl&&!textEl.children.length&&textEl.textContent.trim()&&!textEl.closest('button,input,textarea,select,a');
+ const editTarget=(typeof rcFindEditTarget==='function')?rcFindEditTarget(target):null;
  const inSidebar=!!(target&&target.closest&&target.closest('.sidebar'));
  const navLabel=target&&target.closest?target.closest('.navlabel'):null;
  let staffId=null;
@@ -25131,7 +25208,7 @@ function rcMenuItems(target){
  const pageId=(state.page||'').startsWith('page:')?state.page.slice(5):null;
  const topId=(state.page||'').startsWith('top:')?state.page.slice(4):null;
  const cp=typeof customPageByName==='function'?customPageByName(state.page):null;
- if(admin&&editableText)add('✎','Edit this text',()=>rcEditText(textEl),'Admin');
+ if(editTarget){add('✏️','Edit this text',()=>rcOpenEditTarget(editTarget),editTarget.kind==='data'?'':'Admin');sep()}
  if(staffId){add('👤','View staff profile',()=>openStaffProfile(staffId));if(canManageDirectory())add('✎','Edit staff member',()=>openStaffForm(staffId));if(editor)add('📋','Add staff action',()=>openActionForm());sep()}
  if(pageId){if(canEditPage()){add('✎','Edit this page',()=>openPageEditor(pageId));add('＋','Add heading to page',()=>rcAddBlock('heading'));add('💡','Add callout to page',()=>rcAddBlock('callout'));add('📌','Pin / unpin page',()=>togglePinPage(pageId))}if(canCreatePage())add('⧉','Duplicate this page',()=>duplicatePage(pageId));sep()}
  if(topId&&admin){add('✎','Edit this top-bar page',()=>editTopBarPage(topId));sep()}
@@ -25169,7 +25246,7 @@ function openRightClickMenu(x,y,target){
  closeRightClickMenu();
  const items=rcMenuItems(target);rcActions=items.map(i=>i.fn||null);rcActiveIndex=items.findIndex(i=>!i.sep&&i.fn);
  const menu=document.createElement('div');menu.className='rc-menu';menu.setAttribute('role','menu');menu.setAttribute('aria-label','Right-click add menu');
- menu.innerHTML='<div class="rc-head">＋ Add things</div>'+items.map((i,idx)=>i.sep?'<div class="rc-sep"></div>':'<button type="button" class="rc-item'+(idx===rcActiveIndex?' rc-active':'')+'" data-rc="'+idx+'" role="menuitem"><span class="rc-ico">'+esc(i.icon)+'</span><span>'+esc(i.label)+'</span>'+(i.hint?'<span class="rc-hint">'+esc(i.hint)+'</span>':'')+'</button>').join('')+'<div class="rc-foot">Right-click anywhere for quick add options.<br>Shift + right-click for the browser menu.</div>';
+ menu.innerHTML='<div class="rc-head">＋ Add things</div>'+items.map((i,idx)=>i.sep?'<div class="rc-sep"></div>':'<button type="button" class="rc-item'+(idx===rcActiveIndex?' rc-active':'')+'" data-rc="'+idx+'" role="menuitem"><span class="rc-ico">'+esc(i.icon)+'</span><span>'+esc(i.label)+'</span>'+(i.hint?'<span class="rc-hint">'+esc(i.hint)+'</span>':'')+'</button>').join('')+'<div class="rc-foot">Right-click any created text to edit it.<br>Right-click anywhere else for quick add options.<br>Shift + right-click for the browser menu.</div>';
  document.body.appendChild(menu);
  const pos=rcClamp(x,y,menu.offsetWidth||264,menu.offsetHeight||420);menu.style.left=pos.x+'px';menu.style.top=pos.y+'px';
  menu.querySelectorAll('[data-rc]').forEach(btn=>{btn.addEventListener('click',ev=>{ev.stopPropagation();rcRun(Number(btn.dataset.rc))});btn.addEventListener('mouseenter',()=>{rcActiveIndex=Number(btn.dataset.rc);menu.querySelectorAll('.rc-item').forEach(b=>b.classList.toggle('rc-active',Number(b.dataset.rc)===rcActiveIndex))})});
@@ -25190,8 +25267,35 @@ document.addEventListener('keydown',e=>{
  else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const dir=e.key==='ArrowDown'?1:-1;let pos=btns.findIndex(b=>Number(b.dataset.rc)===rcActiveIndex);pos=(pos+dir+btns.length)%btns.length;rcActiveIndex=Number(btns[pos].dataset.rc);btns.forEach(b=>b.classList.toggle('rc-active',Number(b.dataset.rc)===rcActiveIndex));btns[pos].scrollIntoView({block:'nearest'})}
  else if(e.key==='Enter'){e.preventDefault();rcRun(rcActiveIndex)}
 });
+document.addEventListener('keydown',e=>{
+ const root=document.getElementById('modal-root');
+ if(!root||!root.innerHTML.trim())return;
+ if(e.key==='Escape'){e.preventDefault();closeModal();return}
+ if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){
+  e.preventDefault();
+  if(document.getElementById('promptValue')&&typeof submitPrompt==='function'){submitPrompt();return}
+  const btns=[...root.querySelectorAll('button')].filter(b=>!b.classList.contains('secondary')&&!b.classList.contains('danger'));
+  const saveBtn=btns.find(b=>/save|submit|apply|update/i.test(b.textContent||''))||btns[btns.length-1];
+  if(saveBtn)saveBtn.click();
+ }
+});
+document.addEventListener('mouseover',e=>{
+ const t=e.target;
+ if(!t||!t.closest||t.closest('input,textarea,select,button,a,.rc-menu,#modal-root'))return;
+ if(t.title)return;
+ if(typeof rcFindEditTarget==='function'&&rcFindEditTarget(t))t.title='Right-click to edit this text';
+});
 document.addEventListener('touchstart',e=>{
- if(!rcMenuEnabled()||state.rightClickLongPress===false)return;
+ if(state.rightClickLongPress===false)return;
+ if(!rcMenuEnabled()){
+  const t0=e.touches&&e.touches[0];if(!t0)return;const target0=e.target;
+  if(target0.closest&&target0.closest('input,textarea,select,button,a'))return;
+  const found=(typeof rcFindEditTarget==='function')?rcFindEditTarget(target0):null;
+  if(!found)return;
+  clearTimeout(rcLongTimer);rcLongFired=false;
+  rcLongTimer=setTimeout(()=>{rcLongFired=true;rcOpenEditTarget(found)},550);
+  return;
+ }
  const t=e.touches&&e.touches[0];if(!t)return;const target=e.target;
  if(target.closest&&target.closest('input,textarea,select,button,a'))return;
  clearTimeout(rcLongTimer);rcLongFired=false;
@@ -25545,7 +25649,8 @@ function pageExtras(page){
  return [...stored,...seeds]}
 function pageExtraSave(page,items){state.pageExtras=state.pageExtras||{};state.pageExtras[page]=items.filter(x=>!x.seed);save()}
 function addPageExtra(page){if(!canEdit())return toast('Editors and Admins can add page content.');promptAction('Add to '+page+' — title','',t=>{if(!t.trim())return;promptAction('Details','',b=>{const items=pageExtras(page);items.unshift({id:uid('extra'),title:t.trim(),body:b.trim(),tag:'Added',at:Date.now(),by:me()?.email||''});pageExtraSave(page,items);render();toast('Added to '+page)})})}
-function editPageExtra(page,id){if(!canEdit())return toast('Editors and Admins can edit page content.');const items=pageExtras(page),x=items.find(y=>y.id===id);if(!x)return;promptAction('Edit title',x.title,t=>{if(!t.trim())return;promptAction('Edit details',x.body||'',b=>{x.title=t.trim();x.body=b.trim();x.seed=false;pageExtraSave(page,items);render();toast('Saved')})})}
+function editPageExtra(page,id){if(!canEdit())return toast('Editors and Admins can edit page content.');const items=pageExtras(page),x=items.find(y=>y.id===id);if(!x)return;openModal('<h2>✏️ Edit this text</h2><label>Title</label><input id="pageExtraTitle" value="'+esc(x.title||'')+'"><label>Details</label><textarea id="pageExtraBody" rows="6">'+esc(x.body||'')+'</textarea><div class="small muted" style="margin-top:6px">Ctrl/⌘ + Enter to save · Esc to cancel</div><div class="actions"><button class="secondary" onclick="closeModal()">Cancel</button><button onclick="savePageExtraEdit(\''+esc(page)+'\',\''+esc(id)+'\')">Save</button></div>');setTimeout(()=>document.getElementById('pageExtraTitle')?.focus(),60)}
+function savePageExtraEdit(page,id){if(!canEdit())return toast('Editors and Admins can edit page content.');const items=pageExtras(page),x=items.find(y=>y.id===id);if(!x)return closeModal();const t=document.getElementById('pageExtraTitle').value.trim();if(!t)return toast('Enter a title.');x.title=t;x.body=document.getElementById('pageExtraBody').value.trim();x.seed=false;closeModal();pageExtraSave(page,items);render();toast('Saved ✓')}
 function deletePageExtra(page,id){if(!canEdit())return toast('Editors and Admins can delete page content.');confirmAction('Delete item?','Remove this item from '+page+' for everyone?',()=>{state.pageExtrasDeleted=state.pageExtrasDeleted||{};state.pageExtrasDeleted[page]=[...new Set([...(state.pageExtrasDeleted[page]||[]),id])];pageExtraSave(page,pageExtras(page).filter(x=>x.id!==id));render();toast('Deleted')})}
 function pageExtraSearch(v){_pageExtraQuery=v;render();const i=document.getElementById('pageExtraSearch');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}
 function everythingPanel(page){
@@ -25590,7 +25695,7 @@ function buildSettingsIndex(){
   });
  });
  // Key settings that must always be findable
- [['Join our Discord','controls','Discord invite link, button label, colour and placement'],['Require account approval','controls','Registration approval or instant access for new accounts'],['Portal icon','appearance','Upload icon image for the sidebar crest / logo'],['Colour editor','appearance','Edit every colour and theme preset'],['Motion presets','motion','Animation style, transitions, ripple and mouse glow'],['Yellow mouse glow','motion','Yellow colour following the mouse'],['Schedule exams','content','Exams are scheduled by Admins only; staff can view'],['Shift Leaderboard','content','Leaderboard in Staff Tools'],['Right-click add menu','controls','Right-click anywhere to add things'],['Sidebar search','controls','Search anything from the sidebar'],['Made by @Monsta credit','appearance','Made by @Monsta Monsta portal credit text and show or hide toggle'],['Midnight Purple · Hot Pink Gradient','appearance','Midnight purple hot pink gradient theme preset colour — apply in Theme presets']].forEach(([title,section,desc])=>{
+ [['Join our Discord','controls','Discord invite link, button label, colour and placement'],['Require account approval','controls','Registration approval or instant access for new accounts'],['Portal icon','appearance','Upload icon image for the sidebar crest / logo'],['Colour editor','appearance','Edit every colour and theme preset'],['Motion presets','motion','Animation style, transitions, ripple and mouse glow'],['Yellow mouse glow','motion','Yellow colour following the mouse'],['Schedule exams','content','Exams are scheduled by Admins only; staff can view'],['Shift Leaderboard','content','Leaderboard in Staff Tools'],['Right-click add menu','controls','Right-click anywhere to add things, or right-click created text to edit it — Edit this text'],['Sidebar search','controls','Search anything from the sidebar'],['Made by @Monsta credit','appearance','Made by @Monsta Monsta portal credit text and show or hide toggle'],['Midnight Purple · Hot Pink Gradient','appearance','Midnight purple hot pink gradient theme preset colour — apply in Theme presets']].forEach(([title,section,desc])=>{
   if(!out.some(x=>x.title.toLowerCase()===title.toLowerCase()))out.push({title,section,sectionLabel:(SETTINGS_SECTIONS.find(x=>x[0]===section)||[])[1]||section,desc,keywords:(title+' '+desc).toLowerCase()});
  });
  _setSearchCache=out;return out}
@@ -26819,7 +26924,7 @@ setInterval(ensureFloatingMusicButton,1000);
    embed) and Audius full tracks; iTunes rows are labelled Preview
    and only shown as fallback. Personal only, nothing shared. */
 let musicYtPlayer=null,musicYtReady=false,musicYtPlaying=false,musicCurrent=null,musicYtTimer=null;
-const MUSIC_BUILD='Midnight Purple Hot Pink theme · 28 Dec 2026';
+const MUSIC_BUILD='Right-click edit text · 28 Dec 2026';
 const MUSIC_INVIDIOUS=['inv.nadeko.net','invidious.nerdvpn.de','yt.chocolatemoo53.com','invidious.privacyredirect.com','invidious.perennialte.ch','invidious.reallyaweso.me','invidious.private.coffee','inv.tux.pizza','invidious.darkness.services','invidious.einfachzocken.eu'];
 const MUSIC_PIPED=['pipedapi.kavin.rocks','pipedapi.adminforge.de','pipedapi-libre.kavin.rocks','api.piped.yt','pipedapi.smnz.de','pipedapi.ducks.party'];
 function musicFetchTimeout(url,ms){
