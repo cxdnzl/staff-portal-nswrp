@@ -3858,3 +3858,21 @@ caps (including reading-mode/compact widths) on PC. Staff can choose
 Standard (old centred column) in My Settings > PC content width; admins
 can set the shared default in Settings > Appearance & Colours >
 Layout & motion > PC content width (PC only).
+
+## Midnight Purple / Hot Pink Gradient theme (28 Dec 2026)
+
+- New theme preset **Midnight Purple · Hot Pink Gradient** in
+  **Settings > Appearance & Colours > Theme presets**, with a purple-to-pink
+  gradient swatch preview.
+- Midnight purple base (#160a2e background, #1e0f3d / #2a1450 panels) with
+  hot pink (#ff2e9a / #ff5ec4) accents: gradient background, sidebar, top bar
+  and buttons, pink glow/borders, white text.
+- Adding it changes nothing by itself: current/default colours and saved
+  themes stay exactly as they are until an Admin selects the preset.
+  Applying it saves for everyone like the other presets; choosing any
+  previous preset or **Reset original colours** restores the old colours.
+  Personal light theme and personal accent choices are still respected, and
+  per-area accent colours still show in the active nav highlight.
+- Settings search finds it by searching **midnight**, **purple**, **pink**
+  or **gradient**. Normal staff see the theme once applied but not the
+  admin-only Settings section.
